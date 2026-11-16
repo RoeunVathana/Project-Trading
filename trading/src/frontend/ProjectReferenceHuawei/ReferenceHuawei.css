@@ -65,6 +65,8 @@
 .hr-button--outline:hover { background: var(--hr-control); border-color: var(--hr-red); }
 
 .hr-filters { padding-block: 24px 22px; border-bottom: 1px solid var(--hr-border); background: var(--hr-filter); scroll-margin-top: 94px; }
+.hr-filter-toggle { display: none; }
+.hr-filter-content { display: block; }
 .hr-filter-row { display: flex; align-items: center; gap: 12px; }
 .hr-search { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 160px; min-height: 38px; padding: 0 12px; border: 1px solid var(--hr-border); border-radius: 4px; background: var(--hr-panel); color: var(--hr-faint); }
 .hr-search:focus-within { border-color: var(--hr-focus); box-shadow: 0 0 0 1px var(--hr-focus); }
@@ -230,6 +232,8 @@
 .hr-dialog-body { padding: 28px; }
 .hr-dialog-body > h2 { margin-top: 7px; color: var(--hr-red); font-size: 28px; line-height: 1.2; }
 .hr-dialog-id { margin-block: 12px !important; color: var(--hr-muted); font-size: var(--text-caption-size); }
+.hr-dialog-location { display: grid; gap: 3px; margin-block: 12px !important; color: var(--hr-muted); font-size: var(--text-small-size); line-height: 1.5; }
+.hr-dialog-location strong { color: var(--hr-ink); font-size: var(--text-caption-size); text-transform: uppercase; }
 .hr-dialog-body > .hr-status { margin-bottom: 8px; }
 .hr-dialog .hr-specs { gap: 18px 24px; padding-block: 18px; border-block: 1px solid var(--hr-border); }
 .hr-dialog .hr-specs dt { font-size: var(--text-caption-size); }
@@ -281,6 +285,10 @@
   .hr-overview-actions { width: 100%; margin-left: 0; gap: 10px; }
   .hr-overview-actions .hr-button { flex: 1; min-height: 40px; font-size: var(--text-control-size) !important; }
   .hr-filters { padding-block: 20px 18px; }
+  .hr-filter-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid var(--hr-red); background: transparent; color: var(--hr-ink); font-size: 17px; font-weight: 750; text-align: left; text-transform: capitalize; }
+  .hr-filter-toggle-icon { color: var(--hr-red); font-size: 24px; font-weight: 400; line-height: 1; }
+  .hr-filter-content { display: none; }
+  .hr-filters.is-open .hr-filter-content { display: block; padding-top: 16px; }
   .hr-filter-row { gap: 10px; }
   .hr-search { gap: 8px; padding-inline: 10px; }
   .hr-search,

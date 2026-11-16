@@ -529,4 +529,12 @@
   .huawei-product-page .product-filter {
     width: 100%;
   }
+
+  .huawei-product-page .mobile-filter-toggle {
+    border-bottom-color: #45c9a0;
+  }
+
+  .huawei-product-page .mobile-filter-toggle-icon {
+    color: #45c9a0;
+  }
 }

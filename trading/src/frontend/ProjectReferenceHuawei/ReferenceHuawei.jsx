@@ -5,11 +5,16 @@ import { downloadHuaweiLedger } from "./exportHuaweiLedger";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
 import "./ReferenceHuawei.css";
 
-const imageUrl = (name) => `${import.meta.env.BASE_URL}moreAccssories/${encodeURIComponent(name)}`;
+const imageUrl = (name) => /^https?:\/\//i.test(name)
+  ? name
+  : `${import.meta.env.BASE_URL}moreAccssories/${encodeURIComponent(name)}`;
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCustomerHauwei/${encodeURIComponent(name)}`;
-const emptyFilters = { search: "", voltage: "", sector: "", region: "" };
+const emptyFilters = { search: "", capacity: "", sector: "", region: "" };
 const sectors = [...new Set(huaweiReferences.map((project) => project.sector))];
 const regions = [...new Set(huaweiReferences.map((project) => project.region))];
+const portfolioCapacityMw = huaweiReferences.reduce((total, project) => total + project.capacityKw, 0) / 1000;
+const portfolioLocations = huaweiReferences.reduce((total, project) => total + (project.locationCount || 1), 0);
+const portfolioStorageKwh = huaweiReferences.reduce((total, project) => total + (project.storageKwh || 0), 0);
 const customerLogos = [
   "Logo - EGE.png",
   "Logo - Master MEP.jpg",
@@ -76,6 +81,7 @@ const ReferenceHuawei = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
   const [compact, setCompact] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const searchRef = useRef(null);
   const dialogRef = useRef(null);
@@ -102,7 +108,7 @@ const ReferenceHuawei = () => {
   const query = filters.search.trim().toLocaleLowerCase();
   const filteredProjects = huaweiReferences.filter((project) => (
     (!query || [project.id, project.title, project.country, project.region, project.sector, ...project.specs.flat()].join(" ").toLocaleLowerCase().includes(query))
-    && (!filters.voltage || project.maxVoltage >= Number(filters.voltage))
+    && (!filters.capacity || project.capacityKw >= Number(filters.capacity))
     && (!filters.sector || project.sector === filters.sector)
     && (!filters.region || project.region === filters.region)
   ));
@@ -112,7 +118,7 @@ const ReferenceHuawei = () => {
   const lastResult = Math.min(page * pageSize, filteredProjects.length);
   const activeFilters = [
     ["sector", filters.sector && `Sector: ${filters.sector}`],
-    ["voltage", filters.voltage && `Voltage: ${filters.voltage}kV+`],
+    ["capacity", filters.capacity && `System size: ${filters.capacity}kW+`],
     ["region", filters.region && `Geography: ${filters.region}`],
     ["search", query && `Search: ${filters.search.trim()}`],
   ].filter(([, label]) => label);
@@ -122,6 +128,13 @@ const ReferenceHuawei = () => {
     setPage(number);
   };
   const exportProject = (project) => downloadHuaweiLedger([project], `Huawei-${project.id}-specifications.xlsx`);
+  const focusFilters = () => {
+    setFiltersOpen(true);
+    window.setTimeout(() => {
+      searchRef.current?.scrollIntoView({ block: "center" });
+      searchRef.current?.focus({ preventScroll: true });
+    }, 0);
+  };
 
   return (
     <main className="huawei-reference-page" aria-labelledby="huawei-reference-title">
@@ -129,28 +142,33 @@ const ReferenceHuawei = () => {
       <section className="hr-overview" aria-label="Global project overview">
         <div className="hr-container hr-overview-inner">
           <dl className="hr-metrics">
-            <div><dt>Registered Projects</dt><dd><AnimatedNumber value={3284} /> <small>+142 YTD</small></dd></div>
-            <div><dt>Grid Capacity</dt><dd><AnimatedNumber value={78.4} decimals={1} suffix=" GW" /></dd></div>
-            <div><dt>Global Reach</dt><dd><AnimatedNumber value={140} suffix="+ Countries" /></dd></div>
-            <div><dt>Substations (UHV)</dt><dd><AnimatedNumber value={1840} suffix="+" /></dd></div>
+            <div><dt>Projects in Portfolio</dt><dd><AnimatedNumber value={huaweiReferences.length} /> <small>2026</small></dd></div>
+            <div><dt>Grid Capacity</dt><dd><AnimatedNumber value={portfolioCapacityMw} decimals={2} suffix=" MW" /></dd></div>
+            <div><dt>Sites Covered</dt><dd><AnimatedNumber value={portfolioLocations} suffix=" locations" /></dd></div>
+            <div><dt>Battery Storage</dt><dd><AnimatedNumber value={portfolioStorageKwh} suffix=" kWh" /></dd></div>
           </dl>
           <div className="hr-overview-actions">
             <button className="hr-button hr-button--primary" type="button" disabled={!filteredProjects.length} onClick={() => downloadHuaweiLedger(filteredProjects)}>Export Ledger (.XLSX)</button>
-            <button className="hr-button hr-button--light" type="button" onClick={() => { searchRef.current?.scrollIntoView({ block: "center" }); searchRef.current?.focus({ preventScroll: true }); }}>Filter View</button>
+            <button className="hr-button hr-button--light" type="button" onClick={focusFilters}>Filter View</button>
           </div>
         </div>
       </section>
 
-      <section className="hr-filters" id="huawei-reference-filters" aria-label="Filter project references">
+      <section className={`hr-filters${filtersOpen ? " is-open" : ""}`} id="huawei-reference-filters" aria-label="Filter project references">
         <div className="hr-container">
-          <div className="hr-filter-row">
+          <button className="hr-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="huawei-reference-filter-content" onClick={() => setFiltersOpen((open) => !open)}>
+            <span>Filter by</span>
+            <span className="hr-filter-toggle-icon" aria-hidden="true">{filtersOpen ? "−" : "+"}</span>
+          </button>
+          <div className="hr-filter-content" id="huawei-reference-filter-content">
+            <div className="hr-filter-row">
             <label className="hr-search">
               <Icon name="search" /><span className="hr-sr-only">Search projects</span>
               <input ref={searchRef} type="search" aria-label="Search projects" placeholder="Search by Project Name, ID, or Specification..." value={filters.search} onChange={(event) => setFilter("search", event.target.value)} />
               {filters.search && <button className="hr-search-clear" type="button" aria-label="Clear search" onClick={() => { setFilter("search", ""); searchRef.current?.focus(); }}><Icon name="close" /></button>}
             </label>
             <div className="hr-filter-selects">
-              <FilterSelect label="Voltage Rating" value={filters.voltage} options={[110, 220, 500, 1000].map((value) => [String(value), `${value}kV+`])} onChange={(value) => setFilter("voltage", value)} />
+              <FilterSelect label="System Size" value={filters.capacity} options={[10, 100, 250, 500, 1000, 2000].map((value) => [String(value), `${value}kW+`])} onChange={(value) => setFilter("capacity", value)} />
               <FilterSelect label="Industry Sector" value={filters.sector} options={sectors.map((value) => [value, value])} onChange={(value) => setFilter("sector", value)} />
               <FilterSelect label="Geography" value={filters.region} options={regions.map((value) => [value, value])} onChange={(value) => setFilter("region", value)} />
             </div>
@@ -158,10 +176,11 @@ const ReferenceHuawei = () => {
               <button className={!compact ? "is-active" : ""} type="button" aria-label="Detailed view" aria-pressed={!compact} onClick={() => setCompact(false)}><Icon name="sliders" /></button>
               <button className={compact ? "is-active" : ""} type="button" aria-label="Compact view" aria-pressed={compact} onClick={() => setCompact(true)}><Icon name="grid" /></button>
             </div>
-          </div>
-          <div className="hr-active-filters">
-            <span className="hr-filter-caption">Active Filters:</span>
-            {activeFilters.length ? <>{activeFilters.map(([key, label]) => <button className="hr-filter-chip" type="button" key={key} aria-label={`Remove ${label} filter`} onClick={() => setFilter(key, "")}><span>{label}</span><Icon name="close" /></button>)}<button className="hr-clear-all" type="button" onClick={clearFilters}>Clear All</button></> : <span className="hr-filter-hint">All projects</span>}
+            </div>
+            <div className="hr-active-filters">
+              <span className="hr-filter-caption">Active Filters:</span>
+              {activeFilters.length ? <>{activeFilters.map(([key, label]) => <button className="hr-filter-chip" type="button" key={key} aria-label={`Remove ${label} filter`} onClick={() => setFilter(key, "")}><span>{label}</span><Icon name="close" /></button>)}<button className="hr-clear-all" type="button" onClick={clearFilters}>Clear All</button></> : <span className="hr-filter-hint">All projects</span>}
+            </div>
           </div>
         </div>
       </section>
@@ -213,9 +232,10 @@ const ReferenceHuawei = () => {
             <p className="hr-country">{selectedProject.country} · {selectedProject.sector}</p>
             <h2 id="hr-dialog-title">{selectedProject.title}</h2>
             <p className="hr-dialog-id">Project ID: {selectedProject.id}</p>
+            <p className="hr-dialog-location"><strong>Project Location</strong>{selectedProject.location}</p>
             <Status value={selectedProject.status} />
             <Specifications project={selectedProject} />
-            <div className="hr-dialog-actions"><button className="hr-button hr-button--primary" type="button" onClick={() => exportProject(selectedProject)}><Icon name="download" />Download Specifications</button><Link className="hr-button hr-button--outline" to={`/contact?project=${encodeURIComponent(selectedProject.title)}`}>Discuss This Project</Link></div>
+            <div className="hr-dialog-actions"><button className="hr-button hr-button--primary" type="button" onClick={() => exportProject(selectedProject)}><Icon name="download" />Download Specifications</button><Link className="hr-button hr-button--outline" to={`/contact?project=${encodeURIComponent(selectedProject.title)}`}>Discuss This Project</Link>{selectedProject.sourceUrl && <a className="hr-button hr-button--outline" href={selectedProject.sourceUrl} target="_blank" rel="noreferrer">Project Source</a>}</div>
           </div>
         </>}
       </dialog>

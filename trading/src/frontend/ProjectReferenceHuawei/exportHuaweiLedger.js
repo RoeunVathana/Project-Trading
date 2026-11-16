@@ -65,11 +65,20 @@ const zip = (files) => {
 };
 
 export const downloadHuaweiLedger = (projects, filename = "Huawei-project-ledger.xlsx") => {
-  const rows = [["Project ID", "Project Name", "Country", "Region", "Industry Sector", "Status", "Voltage", "Architecture", "Standards", "Additional Specification"]];
+  const rows = [["Project ID", "Project Name", "Country", "Region", "Industry Sector", "Status", "System Capacity", "Battery Storage", "Project Location", "Specifications"]];
   projects.forEach((project) => {
-    const specifications = Object.fromEntries(project.specs ?? []);
-    const additional = (project.specs ?? []).filter(([label]) => !["Voltage", "Architecture", "Standards"].includes(label));
-    rows.push([project.id, project.title, project.country, project.region, project.sector, project.status, specifications.Voltage, specifications.Architecture, specifications.Standards, additional.map(([label, value]) => `${label}: ${value}`).join("; ")]);
+    rows.push([
+      project.id,
+      project.title,
+      project.country,
+      project.region,
+      project.sector,
+      project.status,
+      project.capacityKw ? `${project.capacityKw} kW` : "",
+      project.storageKwh ? `${project.storageKwh} kWh` : "",
+      project.location,
+      (project.specs ?? []).map(([label, value]) => `${label}: ${value}`).join("; "),
+    ]);
   });
   const sheetData = rows.map((row, rowIndex) => `<row r="${rowIndex + 1}">${row.map((value, columnIndex) => `<c r="${String.fromCharCode(65 + columnIndex)}${rowIndex + 1}" t="inlineStr"${rowIndex === 0 ? ' s="1"' : ""}><is><t xml:space="preserve">${xml(value)}</t></is></c>`).join("")}</row>`).join("");
   const namespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";

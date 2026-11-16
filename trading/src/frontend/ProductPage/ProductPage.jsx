@@ -200,6 +200,7 @@ const ProductPage = () => {
   const [appliedSearch, setAppliedSearch] = useState(initialSearchQuery);
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [topCategories, setTopCategories] = useState([]);
+  const [filterOpen, setFilterOpen] = useState(false);
   const loadRequestRef = useRef(0);
 
   const loadMachines = useCallback(
@@ -601,6 +602,18 @@ const ProductPage = () => {
                     ================================================= */}
 
           <aside className="product-filter">
+            <button
+              type="button"
+              className="mobile-filter-toggle"
+              aria-expanded={filterOpen}
+              aria-controls="product-filter-content"
+              onClick={() => setFilterOpen((open) => !open)}
+            >
+              <span>Filter by</span>
+              <span className="mobile-filter-toggle-icon" aria-hidden="true">{filterOpen ? "−" : "+"}</span>
+            </button>
+
+            <div className={`product-filter-content${filterOpen ? " is-open" : ""}`} id="product-filter-content">
             <h3>FILTER PARAMETERS</h3>
 
             {/* CATEGORY */}
@@ -738,6 +751,7 @@ const ProductPage = () => {
                 <span>⇩</span>
                 DOWNLOAD CATALOG
               </button>
+            </div>
             </div>
           </aside>
 
@@ -919,11 +933,11 @@ const ProductPage = () => {
               </div>
             ) : totalPages > 1 && (
               <nav className="product-pagination" aria-label="Chint product pages">
-                <button type="button" onClick={() => loadMachines(currentPage - 1)} disabled={loading || currentPage === 1} aria-label="Previous page">â€¹</button>
+                <button type="button" onClick={() => loadMachines(currentPage - 1)} disabled={loading || currentPage === 1} aria-label="Previous page">‹</button>
                 {getPaginationItems(totalPages, currentPage).map((item) => item === "ellipsis-start" || item === "ellipsis-end"
-                  ? <span key={item} aria-hidden="true">â€¦</span>
+                  ? <span key={item} aria-hidden="true">…</span>
                   : <button type="button" key={item} className={item === currentPage ? "pagination-active" : ""} onClick={() => loadMachines(item)} disabled={loading} aria-current={item === currentPage ? "page" : undefined}>{item}</button>)}
-                <button type="button" onClick={() => loadMachines(currentPage + 1)} disabled={loading || currentPage === totalPages} aria-label="Next page">â€º</button>
+                <button type="button" onClick={() => loadMachines(currentPage + 1)} disabled={loading || currentPage === totalPages} aria-label="Next page">›</button>
               </nav>
             )}
           </div>

@@ -105,7 +105,7 @@ const DashboardOverview = ({
         ).map(([label, value, icon, caption]) => (
           <article className="dashboard-metric-card" key={label}>
             <div className="metric-card-top"><span>{label}</span><b>{icon}</b></div>
-            <strong>{loading ? "â€”" : value}</strong>
+            <strong>{loading ? "—" : value}</strong>
             <small>{caption}</small>
           </article>
         ))}
@@ -136,7 +136,7 @@ const DashboardOverview = ({
         <article className="dashboard-panel category-ranking-panel">
           <div className="dashboard-panel-heading">
             <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>{isHuawei ? "Products by category" : "Most viewed categories"}</h2></div>
-            <button type="button" className="text-button" onClick={() => setCurrentSection(categoryResource)}>View all <span>â†’</span></button>
+            <button type="button" className="text-button" onClick={() => setCurrentSection(categoryResource)}>View all <span>→</span></button>
           </div>
           <div className="category-bars">
             {activeTopCategories.length ? activeTopCategories.slice(0, 5).map((category, index) => {
@@ -161,7 +161,7 @@ const DashboardOverview = ({
         <article className="dashboard-panel overview-machine-panel">
           <div className="dashboard-panel-heading">
             <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>Recently added {isHuawei ? "products" : "machines"}</h2></div>
-            <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>View all <span>â†’</span></button>
+            <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>View all <span>→</span></button>
           </div>
           {recordsForRecent.length ? (
             <div className="recent-machine-list">
@@ -172,7 +172,7 @@ const DashboardOverview = ({
                 return (
                   <div className="recent-machine-row" key={record.id}>
                     <div className="recent-machine-icon">{isHuawei ? "H" : title?.slice(0, 1).toUpperCase() || "M"}</div>
-                    <div className="recent-machine-info"><strong>{title}</strong><span>{model} Â· {category}</span></div>
+                    <div className="recent-machine-info"><strong>{title}</strong><span>{model} · {category}</span></div>
                     <span className="recent-machine-id">#{String(record.id).padStart(3, "0")}</span>
                   </div>
                 );

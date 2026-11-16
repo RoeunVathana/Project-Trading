@@ -257,6 +257,7 @@ const HuaweiCatalog = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -396,6 +397,18 @@ const HuaweiCatalog = () => {
       <section className="product-section">
         <div className="product-layout">
           <aside className="product-filter">
+            <button
+              type="button"
+              className="mobile-filter-toggle"
+              aria-expanded={filterOpen}
+              aria-controls="huawei-product-filter-content"
+              onClick={() => setFilterOpen((open) => !open)}
+            >
+              <span>Filter by</span>
+              <span className="mobile-filter-toggle-icon" aria-hidden="true">{filterOpen ? "−" : "+"}</span>
+            </button>
+
+            <div className={`product-filter-content${filterOpen ? " is-open" : ""}`} id="huawei-product-filter-content">
             <h3>FILTER PARAMETERS</h3>
             <div className="filter-group">
               <h4>HUAWEI CATEGORY</h4>
@@ -417,6 +430,7 @@ const HuaweiCatalog = () => {
               <button type="button" onClick={() => document.getElementById("huawei-product-search")?.focus()}>
                 SEARCH LIBRARY <span aria-hidden="true">→</span>
               </button>
+            </div>
             </div>
           </aside>
 
@@ -503,11 +517,11 @@ const HuaweiCatalog = () => {
 
             {!loading && !loadError && totalPages > 1 && (
               <nav className="product-pagination" aria-label="Huawei product pages">
-                <button type="button" onClick={() => setCurrentPage((page) => page - 1)} disabled={visiblePage === 1} aria-label="Previous page">â€¹</button>
+                <button type="button" onClick={() => setCurrentPage((page) => page - 1)} disabled={visiblePage === 1} aria-label="Previous page">‹</button>
                 {getPaginationItems(totalPages, visiblePage).map((item) => item === "ellipsis-start" || item === "ellipsis-end"
-                  ? <span key={item} aria-hidden="true">â€¦</span>
+                  ? <span key={item} aria-hidden="true">…</span>
                   : <button type="button" key={item} className={item === visiblePage ? "pagination-active" : ""} onClick={() => setCurrentPage(item)} aria-current={item === visiblePage ? "page" : undefined}>{item}</button>)}
-                <button type="button" onClick={() => setCurrentPage((page) => page + 1)} disabled={visiblePage === totalPages} aria-label="Next page">â€º</button>
+                <button type="button" onClick={() => setCurrentPage((page) => page + 1)} disabled={visiblePage === totalPages} aria-label="Next page">›</button>
               </nav>
             )}
           </div>
