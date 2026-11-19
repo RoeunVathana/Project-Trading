@@ -10,11 +10,11 @@ export const PERMISSION_ACTIONS = [
   { value: "delete", label: "Delete" },
 ];
 export const PERMISSION_OPTIONS = [
-  ["machines", "Machines"],
+  ["machines", "CHINT"],
   ["categories", "Categories"],
-  ["gallery", "Machine gallery"],
+  ["gallery", "CHINT gallery"],
   ["specs", "Specifications"],
-  ["pdfs", "Machine PDFs"],
+  ["pdfs", "CHINT PDFs"],
   ["huawei", "Huawei products"],
   ["huaweiCategories", "Huawei categories"],
   ["huaweiImages", "Huawei gallery"],
@@ -40,29 +40,29 @@ export const MACHINE_TYPE_OPTIONS = [
 
 export const RESOURCE_CONFIG = {
   machines: {
-    title: "Machines",
-    singular: "machine",
-    description: "Manage machine inventory, categories, and technical details.",
+    title: "CHINT",
+    singular: "CHINT product",
+    description: "Manage CHINT inventory, categories, and technical details.",
     endpoint: "/api/machines",
     icon: "M",
     fields: [
-      { name: "name", label: "Machine name", required: true, placeholder: "Precision Pro 5K" },
+      { name: "name", label: "CHINT name", required: true, placeholder: "Precision Pro 5K" },
       { name: "model", label: "Model", required: true, placeholder: "EFS-CNC-5000" },
       { name: "categoryId", label: "Category", type: "relation", resource: "categories", required: true },
-      { name: "machineType", label: "Machine type", type: "select", options: MACHINE_TYPE_OPTIONS },
+      { name: "machineType", label: "CHINT type", type: "select", options: MACHINE_TYPE_OPTIONS },
       { name: "power", label: "Power", placeholder: "35 kW" },
       { name: "precision", label: "Precision", placeholder: "0.001 mm" },
       { name: "availability", label: "Availability", placeholder: "In stock" },
       { name: "badge", label: "Badge", placeholder: "New arrival" },
-      { name: "imageFile", label: "Machine image", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
-      { name: "videoFile", label: "Machine video", type: "file", apiField: "video", accept: "video/*", maxSize: UPLOAD_LIMITS.video.bytes, maxSizeLabel: UPLOAD_LIMITS.video.label, currentKey: "video", clearField: "removeVideo" },
-      { name: "description", label: "Description", type: "textarea", placeholder: "Describe the machine and its intended application." },
+      { name: "imageFile", label: "CHINT image", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
+      { name: "videoFile", label: "CHINT video", type: "file", apiField: "video", accept: "video/*", maxSize: UPLOAD_LIMITS.video.bytes, maxSizeLabel: UPLOAD_LIMITS.video.label, currentKey: "video", clearField: "removeVideo" },
+      { name: "description", label: "Description", type: "textarea", placeholder: "Describe the CHINT product and its intended application." },
     ],
   },
   categories: {
     title: "Categories",
     singular: "category",
-    description: "Group machines and control which categories are active.",
+    description: "Group CHINT products and control which categories are active.",
     endpoint: "/api/categories",
     icon: "C",
     fields: [
@@ -83,11 +83,11 @@ export const RESOURCE_CONFIG = {
   gallery: {
     title: "Gallery",
     singular: "gallery image",
-    description: "Upload, order, and manage machine gallery images.",
+    description: "Upload, order, and manage CHINT gallery images.",
     endpoint: "/api/machine-galleries",
     icon: "G",
     fields: [
-      { name: "machineId", label: "Machine", type: "relation", resource: "machines", required: true },
+      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
       { name: "sortOrder", label: "Sort order", type: "number", min: 0, required: true, placeholder: "0" },
       {
         name: "imageFile",
@@ -106,11 +106,11 @@ export const RESOURCE_CONFIG = {
   specs: {
     title: "Specifications",
     singular: "specification",
-    description: "Build the specification sections and bullet points shown with each machine. Add one row per bullet, or enter multiple values on separate lines.",
+    description: "Build the specification sections and bullet points shown with each CHINT product. Add one row per bullet, or enter multiple values on separate lines.",
     endpoint: "/api/machine-specs",
     icon: "S",
     fields: [
-      { name: "machineId", label: "Machine", type: "relation", resource: "machines", required: true },
+      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
       { name: "section", label: "Section", required: true, placeholder: "Electrical and Control Characteristics" },
       { name: "value", label: "Specification value", type: "textarea", rows: 4, required: true, placeholder: "IEC/EN 60947-1\nIEC/EN 60947-2", helpText: "Enter one value per line. Each line is displayed as a separate bullet." },
       { name: "sortOrder", label: "Display order", type: "number", min: 0, defaultValue: 0, placeholder: "0" },
@@ -123,7 +123,7 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/machine-pdfs",
     icon: "P",
     fields: [
-      { name: "machineId", label: "Machine", type: "relation", resource: "machines", required: true },
+      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
       { name: "fileName", label: "Document name", placeholder: "Service manual.pdf" },
       {
         name: "pdfFile",
@@ -133,7 +133,7 @@ export const RESOURCE_CONFIG = {
         accept: ".pdf,application/pdf",
         multiple: true,
         requiredOnCreate: true,
-        helpText: "Select multiple PDF documents to add them to this machine in one step.",
+        helpText: "Select multiple PDF documents to add them to this CHINT product in one step.",
         maxSize: UPLOAD_LIMITS.pdf.bytes,
         maxSizeLabel: UPLOAD_LIMITS.pdf.label,
       },
@@ -277,7 +277,7 @@ export const NAV_ITEMS = [
 export const TABLE_COLUMNS = {
   machines: [
     { key: "image", label: "Image" },
-    { key: "name", label: "Machine" },
+    { key: "name", label: "CHINT" },
     { key: "model", label: "Model" },
     { key: "description", label: "Description" },
     { key: "category", label: "Category" },
@@ -293,18 +293,18 @@ export const TABLE_COLUMNS = {
   ],
   gallery: [
     { key: "image", label: "Image" },
-    { key: "machine", label: "Machine" },
+    { key: "machine", label: "CHINT" },
     { key: "sortOrder", label: "Sort order" },
   ],
   specs: [
-    { key: "machine", label: "Machine" },
+    { key: "machine", label: "CHINT" },
     { key: "section", label: "Section" },
     { key: "label", label: "Item" },
     { key: "value", label: "Value" },
     { key: "sortOrder", label: "Order" },
   ],
   pdfs: [
-    { key: "machine", label: "Machine" },
+    { key: "machine", label: "CHINT" },
     { key: "document", label: "Document" },
     { key: "fileSize", label: "Size" },
   ],

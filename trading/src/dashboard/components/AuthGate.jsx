@@ -1,5 +1,7 @@
 import { useState } from "react";
 import SnttLogo from "../../assets/SNTT.png";
+import LanguageFlag from "../../frontend/components/LanguageFlag";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 import { UPLOAD_LIMITS } from "../dashboardConfig";
 
 const PasswordVisibilityIcon = ({ visible }) => (
@@ -33,12 +35,32 @@ const AuthGate = ({
   toggleTheme,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
+  const { language, toggleLanguage, translate: t } = useLanguage();
+
+  const translateAuthMessage = (message) => {
+    if (language !== "km" || !message) return message;
+
+    const messages = {
+      "Account created successfully. Please sign in to continue.": t(
+        "dashboard.auth.accountCreated",
+        "Account created successfully. Please sign in to continue.",
+      ),
+      "Signed in successfully.": t("dashboard.auth.signedIn", "Signed in successfully."),
+      "Unable to sign in.": t("dashboard.auth.unableToSignIn", "Unable to sign in."),
+    };
+
+    return messages[message] || message;
+  };
 
   const handleProfileImageChange = (event) => {
     const input = event.target;
     const file = input.files?.[0] || null;
     if (file && file.size > UPLOAD_LIMITS.image.bytes) {
-      input.setCustomValidity(`Profile image must be ${UPLOAD_LIMITS.image.label} or smaller.`);
+      const message = t(
+        "dashboard.auth.profileImageTooLarge",
+        "Profile image must be {size} or smaller.",
+      ).replace("{size}", UPLOAD_LIMITS.image.label);
+      input.setCustomValidity(message);
       input.value = "";
       setAccountForm((current) => ({ ...current, profileImage: null }));
       return;
@@ -54,7 +76,7 @@ const AuthGate = ({
         <section className="dashboard-auth-loading">
           <img className="dashboard-auth-loading-logo" src={SnttLogo} alt="SNTT Power Systems" />
           <span className="dashboard-spinner" />
-          <strong>Checking your account...</strong>
+          <strong>{t("dashboard.authChecking", "Checking your account...")}</strong>
         </section>
       </main>
     );
@@ -62,8 +84,18 @@ const AuthGate = ({
 
   return (
     <main className="dashboard-auth-screen" data-theme={theme}>
+      <button type="button" className="dashboard-auth-language" onClick={toggleLanguage}>
+        <LanguageFlag country="gb" active={language === "en"} />
+        <span>{language === "en" ? "EN" : "ខ្មែរ"}</span>
+        <span aria-hidden="true">/</span>
+        <LanguageFlag country="kh" active={language === "km"} />
+        <span>{language === "km" ? "EN" : "ខ្មែរ"}</span>
+      </button>
       <button type="button" className="dashboard-auth-theme" onClick={toggleTheme}>
-        Switch to {theme === "dark" ? "light" : "dark"} mode
+        {t(
+          theme === "dark" ? "dashboard.themeSwitchToLight" : "dashboard.themeSwitchToDark",
+          `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
+        )}
       </button>
       <section className="dashboard-auth-card">
         <aside className="dashboard-auth-aside">
@@ -71,52 +103,64 @@ const AuthGate = ({
             <img className="dashboard-auth-logo" src={SnttLogo} alt="SNTT Power Systems" />
           </div>
           <div className="dashboard-auth-aside-copy">
-            <span>SECURE WORKSPACE</span>
-            <h1>Inventory<br />management</h1>
-            <p>Sign in to manage machines, technical resources, and your catalog.</p>
+            <span>{t("dashboard.secureWorkspace", "SECURE WORKSPACE")}</span>
+            <h1>{t("dashboard.inventoryManagementTitle", "Inventory management")}</h1>
+            <p>{t("dashboard.signInCatalog", "Sign in to manage CHINT, technical resources, and your catalog.")}</p>
           </div>
-          <div className="dashboard-auth-aside-foot">MACHINE CATALOG · ADMINISTRATION</div>
+          <div className="dashboard-auth-aside-foot">
+            {t("dashboard.auth.machineCatalogAdministration", "MACHINE CATALOG · ADMINISTRATION")}
+          </div>
         </aside>
 
         <section className="dashboard-auth-form-panel">
           <div className="dashboard-auth-form-heading">
-            <span className="dashboard-eyebrow">SNTT CONTROL DESK</span>
-            <h2>{accountMode === "login" ? "Welcome back" : "Create your account"}</h2>
-            <p>{accountMode === "login" ? "Sign in to continue to your dashboard." : "Register to get access to the inventory workspace."}</p>
+            <span className="dashboard-eyebrow">
+              {t("dashboard.auth.controlDesk", "SNTT CONTROL DESK")}
+            </span>
+            <h2>
+              {accountMode === "login"
+                ? t("dashboard.auth.welcomeBack", "Welcome back")
+                : t("dashboard.auth.createYourAccount", "Create your account")}
+            </h2>
+            <p>
+              {accountMode === "login"
+                ? t("dashboard.auth.signInDashboard", "Sign in to continue to your dashboard.")
+                : t("dashboard.auth.registerWorkspace", "Register to get access to the inventory workspace.")}
+            </p>
           </div>
 
-          {error && <div className="dashboard-auth-error" role="alert">{error}</div>}
-          {success && <div className="dashboard-auth-success" role="status">{success}</div>}
+          {error && <div className="dashboard-auth-error" role="alert">{translateAuthMessage(error)}</div>}
+          {success && <div className="dashboard-auth-success" role="status">{translateAuthMessage(success)}</div>}
 
           <form className="dashboard-auth-form" onSubmit={submitAccount}>
             {accountMode === "register" ? (
               <>
                 <label className="dashboard-field">
-                  <span>Name</span>
-                  <input required placeholder="Enter your name" value={accountForm.name} onChange={(event) => setAccountForm((current) => ({ ...current, name: event.target.value }))} autoComplete="username" />
+                  <span>{t("dashboard.auth.name", "Name")}</span>
+                  <input required placeholder={t("dashboard.auth.enterName", "Enter your name")} value={accountForm.name} onChange={(event) => setAccountForm((current) => ({ ...current, name: event.target.value }))} autoComplete="username" />
                 </label>
                 <label className="dashboard-field">
-                  <span>Email</span>
+                  <span>{t("dashboard.auth.email", "Email")}</span>
                   <input type="email" required placeholder="name@example.com" value={accountForm.email} onChange={(event) => setAccountForm((current) => ({ ...current, email: event.target.value }))} autoComplete="email" />
                 </label>
               </>
             ) : (
               <label className="dashboard-field">
-                <span>Name or email</span>
-                <input required placeholder="Enter your name or email" value={accountForm.identifier} onChange={(event) => setAccountForm((current) => ({ ...current, identifier: event.target.value }))} autoComplete="username" />
+                <span>{t("dashboard.auth.nameOrEmail", "Name or email")}</span>
+                <input required placeholder={t("dashboard.auth.enterNameOrEmail", "Enter your name or email")} value={accountForm.identifier} onChange={(event) => setAccountForm((current) => ({ ...current, identifier: event.target.value }))} autoComplete="username" />
               </label>
             )}
             <label className="dashboard-field">
-              <span>Password</span>
+              <span>{t("dashboard.auth.password", "Password")}</span>
               <div className="dashboard-password-input">
-                <input id="dashboard-auth-password" type={showPassword ? "text" : "password"} required minLength="8" placeholder={accountMode === "login" ? "Enter your password" : "Create a password (8+ characters)"} value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} autoComplete={accountMode === "login" ? "current-password" : "new-password"} />
+                <input id="dashboard-auth-password" type={showPassword ? "text" : "password"} required minLength="8" placeholder={accountMode === "login" ? t("dashboard.auth.enterPassword", "Enter your password") : t("dashboard.auth.createPassword", "Create a password (8+ characters)")} value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} autoComplete={accountMode === "login" ? "current-password" : "new-password"} />
                 <button
                   type="button"
                   className={`dashboard-password-toggle ${showPassword ? "is-visible" : ""}`}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("dashboard.auth.hidePassword", "Hide password") : t("dashboard.auth.showPassword", "Show password")}
                   aria-pressed={showPassword}
                   aria-controls="dashboard-auth-password"
-                  title={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? t("dashboard.auth.hidePassword", "Hide password") : t("dashboard.auth.showPassword", "Show password")}
                   onClick={() => setShowPassword((visible) => !visible)}
                 >
                   <PasswordVisibilityIcon visible={showPassword} />
@@ -126,26 +170,37 @@ const AuthGate = ({
 
             {accountMode === "register" && (
               <label className="dashboard-field">
-                <span>Profile image <small>(optional)</small></span>
+                <span>
+                  {t("dashboard.auth.profileImage", "Profile image")}{" "}
+                  <small>({t("dashboard.auth.optional", "optional")})</small>
+                </span>
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleProfileImageChange} />
-                <small>Maximum {UPLOAD_LIMITS.image.label}</small>
+                <small>{t("dashboard.auth.maximum", "Maximum")} {UPLOAD_LIMITS.image.label}</small>
               </label>
             )}
 
             <button type="submit" className="dashboard-primary-button dashboard-auth-submit" disabled={busy}>
-              {busy ? "Please wait..." : accountMode === "login" ? "Sign in" : "Create account"}
+              {busy
+                ? t("dashboard.auth.pleaseWait", "Please wait...")
+                : accountMode === "login"
+                  ? t("dashboard.auth.signIn", "Sign in")
+                  : t("dashboard.auth.createAccount", "Create account")}
             </button>
           </form>
 
           <div className="dashboard-auth-mode-switch">
-            {accountMode === "login" ? "New to EFSAN?" : "Already have an account?"}
+            {accountMode === "login"
+              ? t("dashboard.auth.newToEfsan", "New to EFSAN?")
+              : t("dashboard.auth.alreadyHaveAccount", "Already have an account?")}
             <button type="button" onClick={() => {
               setAccountMode((mode) => mode === "login" ? "register" : "login");
             }}>
-              {accountMode === "login" ? "Create an account" : "Sign in"}
+              {accountMode === "login"
+                ? t("dashboard.auth.createAccount", "Create an account")
+                : t("dashboard.auth.signIn", "Sign in")}
             </button>
           </div>
-          <a className="dashboard-auth-back" href="/">Return to website</a>
+          <a className="dashboard-auth-back" href="/">{t("dashboard.returnToWebsite", "Return to website")}</a>
         </section>
       </section>
     </main>

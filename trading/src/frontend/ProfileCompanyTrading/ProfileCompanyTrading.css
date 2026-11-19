@@ -114,6 +114,23 @@
 .profile-cta-button--outline { border: 1px solid rgba(255, 255, 255, .85); color: #fff; }
 .profile-cta-button--outline:hover { background: rgba(255, 255, 255, .12); }
 
+/* Khmer glyphs are naturally taller than the Latin headline, so use a calmer
+   display size while keeping the supporting copy at the normal reading scale. */
+:root[data-language="km"] .profile-company-page .profile-hero h1 {
+  max-width: 680px;
+  font-size: clamp(32px, 3.8vw, 54px);
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  line-height: 1.18;
+}
+
+:root[data-language="km"] .profile-company-page .profile-section-heading h2,
+:root[data-language="km"] .profile-company-page .profile-cta h2 {
+  font-size: clamp(28px, 3.2vw, 44px);
+  letter-spacing: 0 !important;
+  line-height: 1.35;
+}
+
 @media (max-width: 900px) {
   .profile-hero-grid { grid-template-columns: 1fr; min-height: 0; padding-block: 76px; }
   .profile-hero h1 { max-width: 720px; }
@@ -125,7 +142,7 @@
 @media (max-width: 600px) {
   .profile-container { width: calc(100% - 36px); }
   .profile-hero-grid { gap: 42px; padding-block: 58px 68px; }
-  .profile-hero h1 { font-size: clamp(40px, 12vw, 58px); }
+  .profile-hero h1 { font-size: clamp(30px, 9vw, 48px); line-height: 1.2; }
   .profile-hero-description { margin-top: 22px !important; font-size: 14px; }
   .profile-hero-actions { align-items: stretch; flex-direction: column; }
   .profile-button { width: 100%; }
@@ -148,6 +165,17 @@
   .profile-cta-inner { border-radius: 22px; padding: 32px 24px; }
   .profile-cta-actions { width: 100%; }
   .profile-cta-button { flex: 1; padding-inline: 14px; }
+}
+
+@media (max-width: 600px) {
+  :root[data-language="km"] .profile-company-page .profile-hero h1 {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+
+  :root[data-language="km"] .profile-company-page .profile-section-heading h2,
+  :root[data-language="km"] .profile-company-page .profile-cta h2 {
+    font-size: clamp(26px, 8vw, 36px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

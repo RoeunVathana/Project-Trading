@@ -74,8 +74,8 @@ const DashboardOverview = ({
       <section className="dashboard-page-heading overview-heading">
         <div>
           <span className="dashboard-eyebrow">EFSAN {brandLabel} / {isHuawei ? "PRODUCT" : "INVENTORY"}</span>
-          <h1>{isHuawei ? "Huawei Product Management" : "Chint Inventory Management"}</h1>
-          <p>{isHuawei ? "Manage Huawei products, categories, gallery images, and technical PDFs." : "Manage Chint machines, categories, and technical resources."}</p>
+          <h1>{isHuawei ? "Huawei Product Management" : "CHINT Inventory Management"}</h1>
+          <p>{isHuawei ? "Manage Huawei products, categories, gallery images, and technical PDFs." : "Manage CHINT inventory, categories, and technical resources."}</p>
         </div>
         <div className="dashboard-catalog-switcher" aria-label="Product catalog">
           <button type="button" className={!isHuawei ? "is-active" : ""} onClick={() => setCatalog("chint")}>CHINT</button>
@@ -83,7 +83,7 @@ const DashboardOverview = ({
         </div>
         {canCreateResource(primaryResource) && (
           <button type="button" className="dashboard-primary-button" onClick={() => openCreate(primaryResource)}>
-          <span>ï¼‹</span> Add {isHuawei ? "product" : "machine"}
+          <span>ï¼‹</span> Add {isHuawei ? "product" : "CHINT product"}
           </button>
         )}
       </section>
@@ -97,8 +97,8 @@ const DashboardOverview = ({
               ["PDF documents", records.huaweiPdfs.length, "P", "Technical library"],
             ]
           : [
-              ["Total machines", records.machines.length, "M", "Chint inventory"],
-              ["Categories", records.categories.length, "C", "Machine groups"],
+              ["Total CHINT products", records.machines.length, "M", "CHINT inventory"],
+              ["Categories", records.categories.length, "C", "CHINT product groups"],
               ["Gallery images", records.gallery.length, "G", "Visual resources"],
               ["PDF documents", records.pdfs.length, "P", "Technical library"],
             ]
@@ -114,12 +114,12 @@ const DashboardOverview = ({
       <section className="dashboard-overview-insights">
         <article className="dashboard-panel category-distribution-panel">
           <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} CATALOG MIX</span><h2>{isHuawei ? "Products by category" : "Machines by category"}</h2></div>
+            <div><span className="panel-kicker">{brandLabel} CATALOG MIX</span><h2>{isHuawei ? "Products by category" : "CHINT products by category"}</h2></div>
             <span className="insight-period">{isHuawei ? "Published catalog" : "All inventory"}</span>
           </div>
           <div className="category-distribution-content">
-            <div className="category-donut" style={{ background: activeDonutBackground }}>
-              <div><strong>{activeCategoryTotal}</strong><span>{isHuawei ? "products" : "machines"}</span></div>
+              <div className="category-donut" style={{ background: activeDonutBackground }}>
+              <div><strong>{activeCategoryTotal}</strong><span>products</span></div>
             </div>
             <div className="category-legend">
               {activeCategoryStats.length ? activeCategoryStats.slice(0, 5).map((category, index) => (
@@ -128,7 +128,7 @@ const DashboardOverview = ({
                   <span>{category.name}</span>
                   <strong>{category.value}</strong>
                 </div>
-              )) : <p className="dashboard-insight-empty">Add {isHuawei ? "Huawei products and categories" : "machines and categories"} to see the catalog mix.</p>}
+              )) : <p className="dashboard-insight-empty">Add {isHuawei ? "Huawei products and categories" : "CHINT products and categories"} to see the catalog mix.</p>}
             </div>
           </div>
         </article>
@@ -160,7 +160,7 @@ const DashboardOverview = ({
       <section className="dashboard-overview-grid">
         <article className="dashboard-panel overview-machine-panel">
           <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>Recently added {isHuawei ? "products" : "machines"}</h2></div>
+            <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>Recently added {isHuawei ? "products" : "CHINT products"}</h2></div>
             <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>View all <span>→</span></button>
           </div>
           {recordsForRecent.length ? (
@@ -179,7 +179,7 @@ const DashboardOverview = ({
               })}
             </div>
           ) : (
-            <div className="dashboard-empty-mini"><span>NO {brandLabel} RECORDS YET</span><p>Add your first {isHuawei ? "Huawei product" : "Chint machine"} to populate the catalog.</p></div>
+            <div className="dashboard-empty-mini"><span>NO {brandLabel} RECORDS YET</span><p>Add your first {isHuawei ? "Huawei product" : "CHINT product"} to populate the catalog.</p></div>
           )}
         </article>
 

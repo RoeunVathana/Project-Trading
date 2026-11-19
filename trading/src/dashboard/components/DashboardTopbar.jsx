@@ -1,4 +1,6 @@
 import { displayAccountName, publicFileUrl } from "../dashboardUtils";
+import LanguageFlag from "../../frontend/components/LanguageFlag";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 const DashboardTopbar = ({
   account,
@@ -13,20 +15,23 @@ const DashboardTopbar = ({
   setSidebarOpen,
 }) => {
   const accountName = displayAccountName(account, "back");
+  const { language, toggleLanguage, translate: t } = useLanguage();
+  const nextLanguage = language === "en" ? "km" : "en";
   const searchScope = {
-    overview: "inventory",
-    machines: "machines",
-    categories: "categories",
-    gallery: "gallery",
-    specs: "specifications",
-    pdfs: "PDF library",
-    huawei: "Huawei products",
-    huaweiCategories: "Huawei categories",
-    huaweiImages: "Huawei gallery",
-    huaweiPdfs: "Huawei PDF library",
-    users: "users",
-    permissions: "staff permissions",
-  }[activeSection] || "records";
+    overview: ["inventory", "dashboard.search.overview"],
+    machines: ["CHINT", "dashboard.search.machines"],
+    categories: ["categories", "dashboard.search.categories"],
+    gallery: ["gallery", "dashboard.search.gallery"],
+    specs: ["specifications", "dashboard.search.specs"],
+    pdfs: ["PDF library", "dashboard.search.pdfs"],
+    huawei: ["Huawei products", "dashboard.search.huawei"],
+    huaweiCategories: ["Huawei categories", "dashboard.search.huaweiCategories"],
+    huaweiImages: ["Huawei gallery", "dashboard.search.huaweiImages"],
+    huaweiPdfs: ["Huawei PDF library", "dashboard.search.huaweiPdfs"],
+    users: ["users", "dashboard.search.users"],
+    permissions: ["staff permissions", "dashboard.search.permissions"],
+  }[activeSection] || ["records", "dashboard.search.records"];
+  const searchScopeLabel = t(searchScope[1], searchScope[0]);
 
   return (
     <header className="dashboard-topbar">
@@ -38,8 +43,8 @@ const DashboardTopbar = ({
         onClick={() => setSidebarOpen(true)}
       >☰</button>
       <div className="dashboard-welcome">
-        <span>Dashboard</span>
-        <strong>Welcome {accountName}!</strong>
+        <span>{t("dashboard.dashboard", "Dashboard")}</span>
+        <strong>{t("dashboard.welcome", "Welcome")} {accountName}!</strong>
       </div>
     </div>
 
@@ -58,17 +63,44 @@ const DashboardTopbar = ({
             setSearch(event.target.value);
             if (activeSection === "overview") setActiveSection("machines");
           }}
-          placeholder={`Search ${searchScope}...`}
-          aria-label={`Search ${searchScope}`}
+          placeholder={`${t("dashboard.search", "Search")} ${searchScopeLabel}...`}
+          aria-label={`${t("dashboard.search", "Search")} ${searchScopeLabel}`}
         />
-        <button type="submit" className="dashboard-search-button" aria-label={`Search ${searchScope}`} title={`Search ${searchScope}`}>⌕</button>
+        <button type="submit" className="dashboard-search-button" aria-label={`${t("dashboard.search", "Search")} ${searchScopeLabel}`} title={`${t("dashboard.search", "Search")} ${searchScopeLabel}`}>⌕</button>
       </form>
+      <button
+        type="button"
+        className="dashboard-language-switch"
+        onClick={toggleLanguage}
+        aria-label={t(
+          nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+          nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+        )}
+        title={t(
+          nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+          nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+        )}
+        aria-pressed={language === "km"}
+        data-language-switch="dashboard"
+      >
+        <LanguageFlag country="gb" active={language === "en"} />
+        <span className={language === "en" ? "is-active" : ""}>{language === "en" ? "EN" : "ខ្មែរ"}</span>
+        <span aria-hidden="true">/</span>
+        <LanguageFlag country="kh" active={language === "km"} />
+        <span className={language === "km" ? "is-active" : ""}>{language === "km" ? "EN" : "ខ្មែរ"}</span>
+      </button>
       <button
         type="button"
         className="dashboard-icon-button theme-switch"
         onClick={toggleTheme}
-        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        aria-label={t(
+          theme === "dark" ? "dashboard.themeSwitchToLight" : "dashboard.themeSwitchToDark",
+          `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
+        )}
+        title={t(
+          theme === "dark" ? "dashboard.themeSwitchToLight" : "dashboard.themeSwitchToDark",
+          `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
+        )}
       >{theme === "dark" ? "☼" : "◐"}</button>
       <div className="dashboard-account">
         {account?.profileImage ? (
@@ -78,8 +110,8 @@ const DashboardTopbar = ({
         )}
         <span className="account-name">{accountName}</span>
         <span className="account-role">{account?.role === "admin" ? "Admin" : "Staff"}</span>
-        <button type="button" className="account-action account-profile-action" onClick={openProfile}>Profile</button>
-        <button type="button" className="account-action" onClick={signOut}>Sign out</button>
+        <button type="button" className="account-action account-profile-action" onClick={openProfile}>{t("dashboard.profile", "Profile")}</button>
+        <button type="button" className="account-action" onClick={signOut}>{t("dashboard.signOut", "Sign out")}</button>
       </div>
     </div>
   </header>

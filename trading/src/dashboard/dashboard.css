@@ -3,6 +3,14 @@
   background: var(--theme-surface-0);
 }
 
+:root[data-language="km"] .dashboard-shell,
+:root[data-language="km"] .dashboard-auth-screen {
+  font-family: var(--font-family-khmer);
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-variant-ligatures: contextual;
+}
+
 .dashboard-shell {
   --dash-accent: #00a866;
   --dash-accent-soft: rgba(0, 168, 102, 0.12);
@@ -2585,6 +2593,41 @@ img.profile-avatar {
   font-size: var(--text-caption-size);
 }
 
+.dashboard-sidebar-language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 38px;
+  margin: 12px 1px 0;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--dash-accent) 28%, var(--theme-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dash-accent-soft) 64%, var(--theme-surface-1));
+  color: var(--theme-text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-sidebar-language span.is-active {
+  color: var(--theme-success-text);
+}
+
+.dashboard-sidebar-language span:not(.is-active) {
+  color: var(--theme-text-primary);
+}
+
+.dashboard-sidebar-language:hover {
+  border-color: var(--dash-accent);
+  background: var(--dash-accent-soft);
+  color: var(--theme-success-text);
+  transform: translateY(-1px);
+}
+
 .dashboard-nav-label {
   margin: 27px 10px 12px;
   letter-spacing: 1.2px;
@@ -5099,6 +5142,43 @@ img.profile-avatar {
   box-shadow: inset 3px 0 0 var(--dash-accent), 0 7px 18px color-mix(in srgb, var(--dash-accent) 9%, transparent);
 }
 
+/* Khmer dashboard controls need breathing room for diacritics and wrapped labels. */
+:root[data-language="km"] .dashboard-shell,
+:root[data-language="km"] .dashboard-auth-screen {
+  font-family: var(--font-family-khmer);
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+:root[data-language="km"] .dashboard-shell :where(h1, h2, h3, h4, p, a, button, label, input, select, textarea, th, td, small, strong, span) {
+  letter-spacing: 0 !important;
+  font-kerning: normal;
+}
+
+:root[data-language="km"] .dashboard-shell :where(.dashboard-nav-item, .dashboard-nav-subitem, .dashboard-primary-button, .dashboard-secondary-button, .dashboard-danger-button, .row-action) {
+  min-height: 46px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root[data-language="km"] .dashboard-shell :where(.dashboard-nav-label, .dashboard-eyebrow, .panel-kicker, .dashboard-welcome > span) {
+  line-height: 1.55;
+  text-transform: none;
+}
+
+:root[data-language="km"] .dashboard-shell :where(.dashboard-page-heading h1, .dashboard-panel-heading h2, .dashboard-modal-heading h2) {
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  :root[data-language="km"] .dashboard-shell :where(.dashboard-primary-button, .dashboard-secondary-button, .dashboard-danger-button, .row-action) {
+    min-height: 48px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}
+
 .dashboard-nav-submenu {
   margin-left: 28px;
   padding-left: 11px;
@@ -5627,6 +5707,100 @@ img.profile-avatar {
   border-color: var(--dash-accent);
   background: var(--dash-accent-soft);
   color: var(--theme-success-text);
+}
+
+.dashboard-language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 106px;
+  height: 40px;
+  padding: 0 9px;
+  border: 1px solid var(--theme-border);
+  border-radius: 12px;
+  background: var(--theme-surface-2);
+  color: var(--theme-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  flex: 0 0 auto;
+  visibility: visible;
+  opacity: 1;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.dashboard-language-switch span.is-active {
+  color: var(--theme-text-strong);
+}
+
+.dashboard-language-switch:hover {
+  border-color: var(--dash-accent);
+  background: var(--dash-accent-soft);
+  color: var(--theme-success-text);
+  transform: translateY(-1px);
+}
+
+.dashboard-auth-language {
+  position: absolute;
+  top: 22px;
+  right: 151px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 112px;
+  padding: 9px 13px;
+  border: 1px solid var(--theme-border);
+  border-radius: 20px;
+  background: var(--theme-surface-1);
+  color: var(--theme-text-primary);
+  font-size: var(--text-caption-size);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-auth-language:hover {
+  border-color: var(--dash-accent);
+  color: var(--theme-success-text);
+}
+
+@media (max-width: 650px) {
+  .dashboard-topbar-actions {
+    grid-template-columns: minmax(0, 1fr) 112px 40px auto;
+  }
+
+  .dashboard-topbar-actions .dashboard-language-switch {
+    grid-column: 2;
+  }
+
+  .dashboard-topbar-actions .theme-switch {
+    grid-column: 3;
+  }
+
+  .dashboard-topbar-actions .dashboard-account {
+    grid-column: 4;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-topbar-actions {
+    grid-template-columns: minmax(0, 1fr) 106px 40px auto;
+  }
+
+  .dashboard-language-switch {
+    min-width: 106px;
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 9px;
+  }
+
+  .dashboard-auth-language {
+    top: 15px;
+    right: 128px;
+    padding: 8px 10px;
+  }
 }
 
 @media (max-width: 650px) {

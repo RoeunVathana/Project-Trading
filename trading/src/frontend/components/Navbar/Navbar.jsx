@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import SnttLogo from "../../../assets/SNTT.png";
 import { getHuaweiNavbarImage } from "../../ProductHuawei/productAssets";
+import LanguageFlag from "../LanguageFlag";
+import { useLanguage } from "../LanguageContext";
 import { useTheme } from "../ThemeContext";
 import "./Navbar.css";
 
@@ -161,31 +163,31 @@ const productCollections = [
 ];
 
 const locationLinks = [
-  { id: "Phnom Penh", label: "Phnom Penh" },
-  { id: "Banteay Meanchey", label: "Banteay Meanchey" },
-  { id: "Battambang", label: "Battambang" },
-  { id: "Kampong Cham", label: "Kampong Cham" },
-  { id: "Kampong Chhnang", label: "Kampong Chhnang" },
-  { id: "Kampong Speu", label: "Kampong Speu" },
-  { id: "Kampong Thom", label: "Kampong Thom" },
-  { id: "Kampot", label: "Kampot" },
-  { id: "Kandal", label: "Kandal" },
-  { id: "Kep", label: "Kep" },
-  { id: "Koh Kong", label: "Koh Kong" },
-  { id: "Kratie", label: "Kratie" },
-  { id: "Mondulkiri", label: "Mondulkiri" },
-  { id: "Oddar Meanchey", label: "Oddar Meanchey" },
-  { id: "Pailin", label: "Pailin" },
-  { id: "Preah Vihear", label: "Preah Vihear" },
-  { id: "Prey Veng", label: "Prey Veng" },
-  { id: "Pursat", label: "Pursat" },
-  { id: "Ratanakiri", label: "Ratanakiri" },
-  { id: "Siem Reap", label: "Siem Reap" },
-  { id: "Preah Sihanouk", label: "Preah Sihanouk" },
-  { id: "Stung Treng", label: "Stung Treng" },
-  { id: "Svay Rieng", label: "Svay Rieng" },
-  { id: "Takeo", label: "Takeo" },
-  { id: "Tbong Khmum", label: "Tbong Khmum" },
+  { id: "Phnom Penh", label: "Phnom Penh", labelKm: "ភ្នំពេញ" },
+  { id: "Banteay Meanchey", label: "Banteay Meanchey", labelKm: "បន្ទាយមានជ័យ" },
+  { id: "Battambang", label: "Battambang", labelKm: "បាត់ដំបង" },
+  { id: "Kampong Cham", label: "Kampong Cham", labelKm: "កំពង់ចាម" },
+  { id: "Kampong Chhnang", label: "Kampong Chhnang", labelKm: "កំពង់ឆ្នាំង" },
+  { id: "Kampong Speu", label: "Kampong Speu", labelKm: "កំពង់ស្ពឺ" },
+  { id: "Kampong Thom", label: "Kampong Thom", labelKm: "កំពង់ធំ" },
+  { id: "Kampot", label: "Kampot", labelKm: "កំពត" },
+  { id: "Kandal", label: "Kandal", labelKm: "កណ្ដាល" },
+  { id: "Kep", label: "Kep", labelKm: "កែប" },
+  { id: "Koh Kong", label: "Koh Kong", labelKm: "កោះកុង" },
+  { id: "Kratie", label: "Kratie", labelKm: "ក្រចេះ" },
+  { id: "Mondulkiri", label: "Mondulkiri", labelKm: "មណ្ឌលគិរី" },
+  { id: "Oddar Meanchey", label: "Oddar Meanchey", labelKm: "ឧត្តរមានជ័យ" },
+  { id: "Pailin", label: "Pailin", labelKm: "ប៉ៃលិន" },
+  { id: "Preah Vihear", label: "Preah Vihear", labelKm: "ព្រះវិហារ" },
+  { id: "Prey Veng", label: "Prey Veng", labelKm: "ព្រៃវែង" },
+  { id: "Pursat", label: "Pursat", labelKm: "ពោធិ៍សាត់" },
+  { id: "Ratanakiri", label: "Ratanakiri", labelKm: "រតនគិរី" },
+  { id: "Siem Reap", label: "Siem Reap", labelKm: "សៀមរាប" },
+  { id: "Preah Sihanouk", label: "Preah Sihanouk", labelKm: "ព្រះសីហនុ" },
+  { id: "Stung Treng", label: "Stung Treng", labelKm: "ស្ទឹងត្រែង" },
+  { id: "Svay Rieng", label: "Svay Rieng", labelKm: "ស្វាយរៀង" },
+  { id: "Takeo", label: "Takeo", labelKm: "តាកែវ" },
+  { id: "Tbong Khmum", label: "Tbong Khmum", labelKm: "ត្បូងឃ្មុំ" },
 ];
 
 const referenceLinks = [
@@ -206,7 +208,13 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { language, toggleLanguage, translate: t } = useLanguage();
   const nextTheme = theme === "dark" ? "light" : "dark";
+  const nextLanguage = language === "en" ? "km" : "en";
+
+  const collectionLabel = (collection) => t(`nav.collection.${collection.id}`, collection.label);
+  const solutionLabel = (solution) => t(`nav.solution.${solution.id}`, solution.label);
+  const productLabel = (product) => t(`nav.product.${product.id}`, product.label);
 
   const searchParams = new URLSearchParams(location.search);
   const routeCollectionId = location.pathname === "/low-voltage"
@@ -446,7 +454,7 @@ const Navbar = () => {
     <nav
       className={"navbar" + (open ? " is-menu-open" : "")}
       ref={navbarRef}
-      aria-label="Primary navigation"
+      aria-label={t("nav.primaryNavigation", "Primary navigation")}
       onKeyDown={(event) => {
         if (event.key === "Escape") closeMenu(true);
       }}
@@ -454,7 +462,7 @@ const Navbar = () => {
       <button
         type="button"
         className="navbar-backdrop"
-        aria-label="Close navigation"
+        aria-label={t("nav.closeNavigation", "Close navigation")}
         tabIndex={open ? 0 : -1}
         onClick={() => closeMenu(true)}
       />
@@ -474,29 +482,29 @@ const Navbar = () => {
         </NavLink>
 
         <div id="primary-navigation" className={"navbar-menu" + (open ? " active" : "")}>
-          {renderDropdown("home", "Home", (
+          {renderDropdown("home", t("nav.home", "Home"), (
             <div className="home-nav-tree">
               <div className="home-nav-tree__branches">
                 <div className="home-nav-tree__branch">
                   <button type="button" className="home-nav-tree__branch-title">
-                    SchneiTec Trading <span aria-hidden="true">{"\u2192"}</span>
+                    {t("nav.schneiTecTrading", "SchneiTec Trading")} <span aria-hidden="true">{"\u2192"}</span>
                   </button>
                   <div className="home-nav-tree__links">
                     <Link to="/product?division=trd&collection=chint" onClick={closeMenu}>
-                      Product CHINT
+                      {t("nav.productChint", "Product CHINT")}
                     </Link>
                     <Link to="/product-huawei" onClick={closeMenu}>
-                      Product HUAWEI
+                      {t("nav.productHuawei", "Product HUAWEI")}
                     </Link>
                   </div>
                 </div>
                 <div className="home-nav-tree__branch">
                   <button type="button" className="home-nav-tree__branch-title">
-                    Manufacturing <span aria-hidden="true">{"\u2192"}</span>
+                    {t("nav.manufacturing", "Manufacturing")} <span aria-hidden="true">{"\u2192"}</span>
                   </button>
                   <div className="home-nav-tree__links">
                     <Link to="/product?division=man&collection=factory" onClick={closeMenu}>
-                      Factory
+                      {t("nav.factory", "Factory")}
                     </Link>
                   </div>
                 </div>
@@ -504,10 +512,10 @@ const Navbar = () => {
             </div>
           ))}
 
-          {renderDropdown("product", "Product", (
+          {renderDropdown("product", t("nav.product", "Product"), (
             <div className="product-mega-menu">
-              <div className="product-mega-collections" aria-label="Product collections">
-                <p className="nav-menu-eyebrow">PRODUCT</p>
+              <div className="product-mega-collections" aria-label={t("nav.productCollections", "Product collections")}>
+                <p className="nav-menu-eyebrow">{t("nav.productLabel", "PRODUCT")}</p>
                 {productCollections.map((collection) => (
                   <button
                     type="button"
@@ -518,13 +526,13 @@ const Navbar = () => {
                     onFocus={() => activateCollection(collection.id)}
                     onClick={() => activateCollection(collection.id)}
                   >
-                    <span>{collection.label}</span>
+                    <span>{collectionLabel(collection)}</span>
                     <span className="product-mega-arrow" aria-hidden="true">{"\u2192"}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="product-mega-solutions" aria-label={selectedCollection.label + " solutions"}>
+              <div className="product-mega-solutions" aria-label={collectionLabel(selectedCollection) + " solutions"}>
                 <Link
                   className="product-mega-heading"
                   to={productPath({
@@ -533,8 +541,8 @@ const Navbar = () => {
                   })}
                   onClick={closeMenu}
                 >
-                  <span>{selectedCollection.label}</span>
-                  <small>View all {"\u2192"}</small>
+                  <span>{collectionLabel(selectedCollection)}</span>
+                  <small>{t("nav.viewAll", "View all")} {"\u2192"}</small>
                 </Link>
                 {selectedCollection.solutions.map((solution) => (
                   <button
@@ -557,13 +565,13 @@ const Navbar = () => {
                       }
                     }}
                   >
-                    <span>{solution.label}</span>
+                    <span>{solutionLabel(solution)}</span>
                     <span className="product-mega-arrow" aria-hidden="true">{"\u2192"}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="product-mega-products" aria-label={selectedSolution.label + " products"}>
+              <div className="product-mega-products" aria-label={solutionLabel(selectedSolution) + " products"}>
                 <Link
                   className="product-mega-heading"
                   to={productPath({
@@ -573,8 +581,8 @@ const Navbar = () => {
                   })}
                   onClick={closeMenu}
                 >
-                  <span>{selectedSolution.label}</span>
-                  <small>View all {"\u2192"}</small>
+                  <span>{solutionLabel(selectedSolution)}</span>
+                  <small>{t("nav.viewAll", "View all")} {"\u2192"}</small>
                 </Link>
                 {selectedSolution.products.map((product) => (
                   <Link
@@ -592,7 +600,7 @@ const Navbar = () => {
                       />
                     )}
                     <span>
-                      <strong>{product.label}</strong>
+                      <strong>{productLabel(product)}</strong>
                       {product.model && <small>Model: {product.model}</small>}
                     </span>
                   </Link>
@@ -601,10 +609,10 @@ const Navbar = () => {
             </div>
           ))}
 
-          {renderDropdown("distribution", "Distribution Partner", (
+          {renderDropdown("distribution", t("nav.distribution", "Distribution Partner"), (
             <div className="nav-tree-menu nav-tree-menu--progressive">
               <Link className="nav-tree-menu__heading" to="/distribution" onClick={closeMenu}>
-                Depot / Location <span aria-hidden="true">{"\u2192"}</span>
+                {t("nav.depotLocation", "Depot / Location")} <span aria-hidden="true">{"\u2192"}</span>
               </Link>
               <div className="nav-tree-menu__links">
                 {locationLinks.map((location) => (
@@ -613,15 +621,15 @@ const Navbar = () => {
                     onClick={closeMenu}
                     key={location.id}
                   >
-                    {location.label}
+                    {language === "km" ? location.labelKm : location.label}
                   </Link>
                 ))}
               </div>
-              <p className="nav-tree-menu__note">Sales, service &amp; support contacts</p>
+              <p className="nav-tree-menu__note">{t("nav.salesSupportContacts", "Sales, service & support contacts")}</p>
             </div>
           ))}
 
-          {renderDropdown("reference", "Project Reference", (
+          {renderDropdown("reference", t("nav.reference", "Project Reference"), (
             <div className="nav-tree-menu">
               <div className="nav-tree-menu__links">
                 {referenceLinks.map((reference) => (
@@ -630,53 +638,79 @@ const Navbar = () => {
                     onClick={closeMenu}
                     key={reference.id}
                   >
-                    {reference.label}
+                    {reference.id === "chint" ? t("nav.projectReferenceChint", reference.label) : reference.label}
                   </Link>
                 ))}
                 <Link to="/reference?category=huawei" onClick={closeMenu}>
-                  Project Reference (HUAWEI)
+                  {t("nav.projectReferenceHuawei", "Project Reference (HUAWEI)")}
                 </Link>
               </div>
             </div>
           ))}
 
-          {renderDropdown("about", "About Us", (
+          {renderDropdown("about", t("nav.about", "About Us"), (
             <div className="nav-tree-menu">
               <div className="nav-tree-menu__links">
-                <Link to="/profile-company-trading" onClick={closeMenu}>Profile Company SchneiTec Trading</Link>
-                <Link to="/profile-company-manufacturing" onClick={closeMenu}>Profile Company Manufacturing</Link>
+                <Link to="/profile-company-trading" onClick={closeMenu}>{t("nav.companyTradingProfile", "Profile Company SchneiTec Trading")}</Link>
+                <Link to="/profile-company-manufacturing" onClick={closeMenu}>{t("nav.companyManufacturingProfile", "Profile Company Manufacturing")}</Link>
               </div>
             </div>
           ))}
 
-          {renderDropdown("contact", "Contact", (
+          {renderDropdown("contact", t("nav.contact", "Contact"), (
             <div className="nav-tree-menu">
               <div className="nav-tree-menu__links">
-                <Link to="/contact#contact-form-title" onClick={closeMenu}>Contact form</Link>
-                <Link to="/contact#contact-details" onClick={closeMenu}>Phone, email &amp; address</Link>
+                <Link to="/contact#contact-form-title" onClick={closeMenu}>{t("nav.contactForm", "Contact form")}</Link>
+                <Link to="/contact#contact-details" onClick={closeMenu}>{t("nav.phoneEmailAddress", "Phone, email & address")}</Link>
               </div>
             </div>
           ))}
 
           <NavLink to="/get-started" className="mobile-get-started" onClick={closeMenu}>
-            Get Started
+            {t("nav.getStarted", "Get Started")}
           </NavLink>
 
         </div>
 
         <div className="navbar-actions">
           <NavLink to="/get-started" className="get-started" onClick={closeMenu}>
-            Get Started
+            {t("nav.getStarted", "Get Started")}
           </NavLink>
+
+          <button
+            type="button"
+            className="language-toggle"
+            onClick={toggleLanguage}
+            aria-label={t(
+              nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+              nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+            )}
+            title={t(
+              nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+              nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+            )}
+          >
+            <LanguageFlag country="gb" active={language === "en"} />
+            <span className={language === "en" ? "is-active" : ""}>EN</span>
+            <span aria-hidden="true">/</span>
+            <LanguageFlag country="kh" active={language === "km"} />
+            <span className={language === "km" ? "is-active" : ""}>ខ្មែរ</span>
+          </button>
 
           <button
             ref={menuToggleRef}
             type="button"
             className="theme-toggle"
             onClick={toggleTheme}
-            aria-label={"Switch to " + nextTheme + " mode"}
+            aria-label={t(
+              nextTheme === "light" ? "theme.switchToLight" : "theme.switchToDark",
+              "Switch to " + nextTheme + " mode",
+            )}
             aria-pressed={theme === "dark"}
-            title={"Switch to " + nextTheme + " mode"}
+            title={t(
+              nextTheme === "light" ? "theme.switchToLight" : "theme.switchToDark",
+              "Switch to " + nextTheme + " mode",
+            )}
           >
             <span className="theme-toggle-icon" aria-hidden="true">
               {theme === "dark" ? (
@@ -699,7 +733,7 @@ const Navbar = () => {
               setOpen((current) => !current);
               setOpenDropdown(null);
             }}
-            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-label={t(open ? "nav.closeNavigation" : "nav.openNavigation", open ? "Close navigation" : "Open navigation")}
             aria-controls="primary-navigation"
             aria-expanded={open}
           >

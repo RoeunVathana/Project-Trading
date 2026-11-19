@@ -3,6 +3,8 @@ import { API_BASE_URL } from "../dashboardApi";
 import { displayAccountName, publicFileUrl } from "../dashboardUtils";
 import { NAV_ITEMS } from "../dashboardConfig";
 import SnttLogo from "../../assets/SNTT.png";
+import LanguageFlag from "../../frontend/components/LanguageFlag";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 const DashboardSidebar = ({
   activeSection,
@@ -12,11 +14,13 @@ const DashboardSidebar = ({
   loadIssues,
   account,
 }) => {
+  const { language, toggleLanguage, translate: t } = useLanguage();
+  const nextLanguage = language === "en" ? "km" : "en";
   const [openGroups, setOpenGroups] = useState({
     machines: ["machines", "categories", "gallery", "specs", "pdfs"].includes(activeSection),
     huawei: activeSection.startsWith("huawei"),
   });
-  const accountName = displayAccountName(account, "EFSAN Workspace");
+  const accountName = displayAccountName(account, t("dashboard.inventoryManagement", "EFSAN Workspace"));
   const canAccessResource = (resource) => account?.role === "admin"
     || Array.isArray(account?.permissions)
       && account.permissions.some((permission) => String(permission).toLowerCase().startsWith(`${resource}:`.toLowerCase()));
@@ -60,12 +64,32 @@ const DashboardSidebar = ({
         )}
         <div>
           <strong>{accountName}</strong>
-          <span>{account?.email || "Inventory management"}</span>
+          <span>{account?.email || t("dashboard.inventoryManagement", "Inventory management")}</span>
         </div>
       </div>
 
-      <div className="dashboard-nav-label">MAIN MENU</div>
-      <nav className="dashboard-nav" aria-label="Dashboard sections">
+      <button
+        type="button"
+        className="dashboard-sidebar-language"
+        onClick={toggleLanguage}
+        aria-label={t(
+          nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+          nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+        )}
+        title={t(
+          nextLanguage === "km" ? "language.switchToKhmer" : "language.switchToEnglish",
+          nextLanguage === "km" ? "Switch to Khmer" : "Switch to English",
+        )}
+      >
+        <LanguageFlag country="gb" active={language === "en"} />
+        <span className={language === "en" ? "is-active" : ""}>{language === "en" ? "EN" : "ខ្មែរ"}</span>
+        <span aria-hidden="true">/</span>
+        <LanguageFlag country="kh" active={language === "km"} />
+        <span className={language === "km" ? "is-active" : ""}>{language === "km" ? "EN" : "ខ្មែរ"}</span>
+      </button>
+
+      <div className="dashboard-nav-label">{t("dashboard.mainMenu", "MAIN MENU")}</div>
+      <nav className="dashboard-nav" aria-label={t("dashboard.dashboard", "Dashboard sections")}>
         {visibleNavItems.map((item) => {
           const childActive = item.children?.some((child) => child.key === activeSection);
           const itemActive = activeSection === item.key || childActive;
@@ -89,7 +113,7 @@ const DashboardSidebar = ({
                 aria-expanded={item.children ? Boolean(openGroups[item.key]) : undefined}
               >
                 <span className="dashboard-nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
+                <span>{t(`dashboard.nav.${item.key}`, item.label)}</span>
               </button>
 
               {item.children && (
@@ -102,7 +126,7 @@ const DashboardSidebar = ({
                       onClick={() => setCurrentSection(child.key)}
                     >
                       <span className="dashboard-nav-submark">{child.icon}</span>
-                      <span>{child.label}</span>
+                      <span>{t(`dashboard.nav.${child.key}`, child.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -115,7 +139,7 @@ const DashboardSidebar = ({
       <div className="dashboard-sidebar-foot">
         <span className={loadIssues.length ? "connection-dot connection-warning" : "connection-dot"} />
         <div>
-          <strong>{loadIssues.length ? "API NEEDS ATTENTION" : "API CONNECTION"}</strong>
+          <strong>{loadIssues.length ? t("dashboard.apiAttention", "API NEEDS ATTENTION") : t("dashboard.apiConnection", "API CONNECTION")}</strong>
           <span>{API_BASE_URL}</span>
         </div>
       </div>

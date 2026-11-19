@@ -3,6 +3,8 @@
 const path = require("path");
 const bcrypt = require("bcryptjs");
 
+const DEFAULT_SEED_ADMIN_EMAIL = "admin@schneitec-trading.com";
+
 const categoriesToSeed = [
   {
     name: "Milling Centers",
@@ -230,13 +232,37 @@ module.exports = {
 
       if (process.env.SEED_ADMIN_PASSWORD) {
         const existingUsers = await selectRows(queryInterface, Sequelize, "Users", transaction);
-        const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@example.com").trim().toLowerCase();
-        if (!existingUsers.some((user) => user.email.toLowerCase() === adminEmail)) {
+        const adminEmail = (process.env.SEED_ADMIN_EMAIL || DEFAULT_SEED_ADMIN_EMAIL).trim().toLowerCase();
+        const password = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12);
+        const existingAdmin = existingUsers.find(
+          (user) => String(user.role || "").toLowerCase() === "admin",
+        );
+        const existingTargetUser = existingUsers.find(
+          (user) => String(user.email || "").trim().toLowerCase() === adminEmail,
+        );
+
+        if (existingTargetUser) {
+          await queryInterface.bulkUpdate("Users", {
+            email: adminEmail,
+            role: "admin",
+            password,
+            updatedAt: now,
+          }, { id: existingTargetUser.id }, { transaction });
+          counts.users = 1;
+        } else if (existingAdmin) {
+          await queryInterface.bulkUpdate("Users", {
+            email: adminEmail,
+            role: "admin",
+            password,
+            updatedAt: now,
+          }, { id: existingAdmin.id }, { transaction });
+          counts.users = 1;
+        } else {
           await queryInterface.bulkInsert("Users", [{
             username: "admin",
             email: adminEmail,
             role: "admin",
-            password: await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12),
+            password,
             profileImage: null,
             createdAt: now,
             updatedAt: now,
@@ -304,7 +330,7 @@ module.exports = {
       }, { transaction });
 
       if (process.env.SEED_ADMIN_PASSWORD) {
-        const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@example.com").trim().toLowerCase();
+        const adminEmail = (process.env.SEED_ADMIN_EMAIL || DEFAULT_SEED_ADMIN_EMAIL).trim().toLowerCase();
         await queryInterface.bulkDelete("Users", { email: adminEmail }, { transaction });
       }
 

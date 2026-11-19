@@ -259,8 +259,8 @@ const NewHome = () => {
                 <span className="new-home-globe__land new-home-globe__land--one" />
                 <span className="new-home-globe__land new-home-globe__land--two" />
                 <span className="new-home-globe__land new-home-globe__land--three" />
+                {Array.from({ length: 9 }, (_, index) => <span className={`new-home-globe__marker new-home-globe__marker--${index + 1}`} key={index}><i /></span>)}
               </div>
-              {Array.from({ length: 9 }, (_, index) => <span className={`new-home-globe__marker new-home-globe__marker--${index + 1}`} key={index}><i /></span>)}
             </div>
           </div>
         </div>

@@ -56,6 +56,19 @@
   pointer-events: none;
 }
 
+/* Khmer needs a Khmer-capable font and no Latin-style tracking between glyphs. */
+:root[data-language="km"] .navbar :where(a, button, span, p, strong, small) {
+  font-family: var(--font-family-khmer);
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-variant-ligatures: contextual;
+}
+
+:root[data-language="km"] .navbar-menu > a,
+:root[data-language="km"] .navbar-dropdown-trigger {
+  line-height: 1.35;
+}
+
 :root[data-theme="light"] .navbar {
   --nav-bg: var(--theme-surface-1);
   --nav-panel: var(--theme-surface-1);
@@ -738,6 +751,7 @@
 }
 
 .theme-toggle,
+.language-toggle,
 .menu-toggle {
   display: inline-flex;
   align-items: center;
@@ -757,12 +771,31 @@
   padding: 0;
 }
 
+.language-toggle {
+  gap: 3px;
+  min-width: 108px;
+  padding: 0 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.language-toggle span {
+  color: var(--nav-text-muted);
+  transition: color var(--motion-standard), opacity var(--motion-standard);
+}
+
+.language-toggle span.is-active {
+  color: var(--nav-text-strong);
+}
+
 .menu-toggle {
   width: 40px;
   padding: 0;
 }
 
 :root[data-theme="light"] .theme-toggle,
+:root[data-theme="light"] .language-toggle,
 :root[data-theme="light"] .menu-toggle {
   background: rgba(255, 255, 255, 0.62);
 }
@@ -890,6 +923,7 @@
   }
 
   .theme-toggle:hover,
+  .language-toggle:hover,
   .menu-toggle:hover {
     border-color: color-mix(in srgb, var(--nav-accent) 48%, var(--nav-border));
     background: var(--nav-accent-soft);
@@ -927,6 +961,7 @@
   }
 
   .theme-toggle,
+  .language-toggle,
   .menu-toggle {
     border-color: var(--nav-border-strong);
     background: color-mix(in srgb, var(--nav-panel-muted) 82%, transparent);
@@ -1259,6 +1294,7 @@
   }
 
   :root[data-theme="light"] .theme-toggle,
+  :root[data-theme="light"] .language-toggle,
   :root[data-theme="light"] .menu-toggle {
     background: var(--nav-panel-raised);
     box-shadow: 0 8px 18px rgba(22, 48, 61, 0.1);
@@ -1309,6 +1345,7 @@
   }
 
   .theme-toggle,
+  .language-toggle,
   .menu-toggle {
     height: 44px;
     border-radius: 10px;
@@ -1318,6 +1355,11 @@
     width: 44px;
     min-width: 44px;
     padding: 0;
+  }
+
+  .language-toggle {
+    min-width: 108px;
+    padding: 0 8px;
   }
 
   .menu-toggle {
@@ -1397,6 +1439,7 @@
   }
 
   .theme-toggle,
+  .language-toggle,
   .menu-toggle {
     height: 44px;
   }
@@ -1405,6 +1448,12 @@
     width: 44px;
     min-width: 44px;
     padding: 0;
+  }
+
+  .language-toggle {
+    min-width: 104px;
+    padding: 0 6px;
+    font-size: 9px;
   }
 
   .menu-toggle {
@@ -1462,6 +1511,12 @@
   .navbar-menu .nav-tree-menu__heading {
     padding-right: 9px;
     padding-left: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .navbar-actions .get-started {
+    display: none;
   }
 }
 
@@ -1692,6 +1747,62 @@
   object-position: center;
   overflow: hidden;
   transition: transform var(--motion-standard), border-color var(--motion-standard), box-shadow var(--motion-standard);
+}
+
+/* Khmer navigation needs room for stacked marks and should never inherit the
+   uppercase tracking used by the English labels. */
+:root[data-language="km"] .navbar {
+  font-family: var(--font-family-khmer);
+}
+
+:root[data-language="km"] .navbar :where(.navbar-menu > a, .navbar-dropdown-trigger, .navbar-menu .nav-tree-menu__heading, .navbar-menu .nav-tree-menu__links a, .home-nav-tree__links a, .product-mega-heading, .product-mega-product-link) {
+  min-height: 42px;
+  line-height: 1.55;
+  letter-spacing: 0 !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root[data-language="km"] .navbar :where(.nav-menu-eyebrow, .home-nav-tree__branch-title, .navbar-menu::before, .product-mega-heading small) {
+  letter-spacing: 0 !important;
+  line-height: 1.5;
+}
+
+:root[data-language="km"] .navbar-menu .nav-tree-menu__links a::before,
+:root[data-language="km"] .home-nav-tree__links a::before {
+  flex: 0 0 auto;
+  margin-right: 10px;
+}
+
+@media (max-width: 1199px) {
+  :root[data-language="km"] .navbar-menu > a,
+  :root[data-language="km"] .navbar-dropdown-trigger {
+    min-height: 54px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  :root[data-language="km"] .navbar-menu .nav-tree-menu__links a,
+  :root[data-language="km"] .navbar-menu .product-mega-product-link {
+    min-height: 46px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}
+
+@media (max-width: 460px) {
+  :root[data-language="km"] .navbar-menu > a,
+  :root[data-language="km"] .navbar-dropdown-trigger {
+    min-height: 56px;
+    font-size: 13px;
+  }
+
+  :root[data-language="km"] .language-toggle {
+    min-width: 108px;
+    font-size: 10px;
+  }
 }
 
 .navbar-menu .product-mega-product-link.has-image:hover .product-mega-product-image,
