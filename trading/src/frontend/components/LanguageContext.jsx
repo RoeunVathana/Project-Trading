@@ -8,6 +8,9 @@ const LANGUAGE_STORAGE_KEY = "efs-machine-language";
 const translatedTextNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const TRANSLATABLE_ATTRIBUTES = ["aria-label", "title", "placeholder", "alt"];
+const KHMER_TEXT_OVERRIDES = {
+  "You cannot delete the account you are currently using.": "អ្នកមិនអាចលុបគណនីដែលអ្នកកំពុងប្រើបច្ចុប្បន្នបានទេ។",
+};
 
 const translateTextValue = (value, language) => {
   if (language !== "km" || typeof value !== "string") return value;
@@ -16,7 +19,7 @@ const translateTextValue = (value, language) => {
   const leading = match?.[1] || "";
   const content = match?.[2] || value;
   const trailing = match?.[3] || "";
-  const translated = GENERATED_KHMER_TRANSLATIONS[content.trim()];
+  const translated = KHMER_TEXT_OVERRIDES[content.trim()] || GENERATED_KHMER_TRANSLATIONS[content.trim()];
 
   return translated ? `${leading}${translated}${trailing}` : value;
 };
@@ -34,12 +37,20 @@ const translateRenderedPage = (language) => {
       && !["SCRIPT", "STYLE", "TEXTAREA"].includes(parent.tagName);
 
     if (isTranslatableText) {
-      if (!translatedTextNodes.has(textNode)) {
-        translatedTextNodes.set(textNode, textNode.nodeValue || "");
-      }
-
-      const original = translatedTextNodes.get(textNode);
-      textNode.nodeValue = translateTextValue(original, language);
+      const current = textNode.nodeValue || "";
+      const previous = translatedTextNodes.get(textNode);
+      // React may reuse a text node when a route or record changes. Keep the
+      // English source separate from the rendered Khmer value so a later
+      // update is translated from the new source instead of the old one.
+      const original = previous
+        && current !== previous.original
+        && current !== previous.translated
+        ? current
+        : previous?.original ?? current;
+      const translated = translateTextValue(original, "km");
+      translatedTextNodes.set(textNode, { original, translated });
+      const nextValue = language === "km" ? translated : original;
+      if (current !== nextValue) textNode.nodeValue = nextValue;
     }
 
     textNode = walker.nextNode();
@@ -52,18 +63,19 @@ const translateRenderedPage = (language) => {
       const current = element.getAttribute(attribute);
       if (current === null) return;
 
-      if (!records[attribute]) {
-        records[attribute] = current;
-      } else if (
-        language === "km"
-        && current !== records[attribute]
-        && current !== translateTextValue(records[attribute], "km")
-      ) {
-        records[attribute] = current;
-      }
-
-      const original = records[attribute];
-      const nextValue = translateTextValue(original, language);
+      const previous = records[attribute];
+      const previousOriginal = typeof previous === "string" ? previous : previous?.original;
+      const previousTranslated = typeof previous === "string"
+        ? translateTextValue(previous, "km")
+        : previous?.translated;
+      const original = previousOriginal !== undefined
+        && current !== previousOriginal
+        && current !== previousTranslated
+        ? current
+        : previousOriginal ?? current;
+      const translated = translateTextValue(original, "km");
+      records[attribute] = { original, translated };
+      const nextValue = language === "km" ? translated : original;
       if (current !== nextValue) element.setAttribute(attribute, nextValue);
     });
 
@@ -199,6 +211,28 @@ const KHMER_TRANSLATIONS = {
   "dashboard.search.huaweiPdfs": "បណ្ណាល័យ PDF Huawei",
   "dashboard.search.users": "អ្នកប្រើប្រាស់",
   "dashboard.search.permissions": "សិទ្ធិបុគ្គលិក",
+  "dashboard.accountManagement": "ការគ្រប់គ្រងគណនី",
+  "dashboard.catalogManagement": "ការគ្រប់គ្រងកាតាឡុក",
+  "dashboard.add": "បន្ថែម",
+  "dashboard.records": "កំណត់ត្រា",
+  "dashboard.refresh": "ផ្ទុកទិន្នន័យឡើងវិញ",
+  "dashboard.loadingResource": "កំពុងផ្ទុក {resource}...",
+  "dashboard.actions": "សកម្មភាព",
+  "dashboard.viewDetails": "មើលព័ត៌មានលម្អិតរបស់ {record}",
+  "dashboard.editRecord": "កែសម្រួល {record}",
+  "dashboard.managePermissionsFor": "គ្រប់គ្រងសិទ្ធិសម្រាប់ {record}",
+  "dashboard.deleteRecord": "លុប {record}",
+  "dashboard.goToPage": "ទៅទំព័រ {page} នៃ {resource}",
+  "dashboard.pageStatus": "ទំព័រ {current} នៃ {total}",
+  "dashboard.noMatchingRecords": "រកមិនឃើញកំណត់ត្រាដែលត្រូវគ្នាទេ",
+  "dashboard.noRecordsYet": "មិនទាន់មាន {resource} ទេ",
+  "dashboard.tryAnotherSearch": "សាកល្បងពាក្យស្វែងរកផ្សេងទៀត។",
+  "dashboard.createFirst": "បង្កើត {record} ដំបូងរបស់អ្នក ដើម្បីចាប់ផ្តើម។",
+  "dashboard.confirmDelete": "បញ្ជាក់ការលុប",
+  "dashboard.deleteQuestion": "លុប {record} នេះឬ?",
+  "dashboard.deleteDescription": "នឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",
+  "dashboard.deleting": "កំពុងលុប...",
+  "dashboard.deletePermanently": "លុបជាអចិន្ត្រៃយ៍",
 };
 
 const readSavedLanguage = () => {

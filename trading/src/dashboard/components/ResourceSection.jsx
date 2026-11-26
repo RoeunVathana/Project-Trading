@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TABLE_COLUMNS } from "../dashboardConfig";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) {
@@ -37,6 +38,11 @@ const ResourceSection = ({
   canDelete,
   canManagePermissions = false,
 }) => {
+  const { language, translate: t, translateText } = useLanguage();
+  const localizedText = (value) => language === "km" ? translateText(value) : value;
+  const localizedTitle = localizedText(activeConfig.title);
+  const localizedDescription = localizedText(activeConfig.description);
+  const localizedSingular = localizedText(activeConfig.singular);
   const filterKey = `${activeSection}:${search}`;
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
   const shouldPaginate = true;
@@ -60,35 +66,35 @@ const ResourceSection = ({
     <>
     <section className="dashboard-page-heading">
       <div>
-        <span className="dashboard-eyebrow">{activeSection === "users" ? "ACCOUNT MANAGEMENT" : "CATALOG MANAGEMENT"}</span>
-        <h1>{activeConfig.title}</h1>
-        <p>{activeConfig.description}</p>
+        <span className="dashboard-eyebrow">{activeSection === "users" ? t("dashboard.accountManagement", "ACCOUNT MANAGEMENT") : t("dashboard.catalogManagement", "CATALOG MANAGEMENT")}</span>
+        <h1>{localizedTitle}</h1>
+        <p>{localizedDescription}</p>
       </div>
       {canCreate && (
         <button type="button" className="dashboard-primary-button" onClick={onCreate}>
-          <span>{"\uFF0B"}</span> Add {activeConfig.singular}
+          <span>+</span> {t("dashboard.add", "Add")} {localizedSingular}
         </button>
       )}
     </section>
 
     <section className={`dashboard-panel resource-panel resource-panel-${activeSection}`}>
       <div className="resource-toolbar">
-        <div className="resource-record-count"><strong>{filteredRecords.length}</strong><span>records</span></div>
+        <div className="resource-record-count"><strong>{filteredRecords.length}</strong><span>{t("dashboard.records", "records")}</span></div>
         <div className="resource-toolbar-actions">
-          <button type="button" className="dashboard-refresh-button" onClick={loadData} disabled={loading} aria-label="Refresh data" title="Refresh data">{"\u21BB"}</button>
+          <button type="button" className="dashboard-refresh-button" onClick={loadData} disabled={loading} aria-label={t("dashboard.refresh", "Refresh data")} title={t("dashboard.refresh", "Refresh data")}>{"\u21BB"}</button>
         </div>
       </div>
 
       {loading && !filteredRecords.length ? (
-        <div className="dashboard-table-state"><span className="dashboard-spinner" />Loading {activeConfig.title.toLowerCase()}...</div>
+        <div className="dashboard-table-state"><span className="dashboard-spinner" />{t("dashboard.loadingResource", "Loading {resource}...").replace("{resource}", localizedTitle.toLowerCase())}</div>
       ) : filteredRecords.length ? (
         <>
           <div className="dashboard-table-wrap">
             <table className="dashboard-table">
               <thead>
                 <tr>
-                  {TABLE_COLUMNS[activeSection].map((column) => <th key={column.key}>{column.label}</th>)}
-                  {hasRowActions && <th className="table-actions-heading">Actions</th>}
+                  {TABLE_COLUMNS[activeSection].map((column) => <th key={column.key}>{localizedText(column.label)}</th>)}
+                  {hasRowActions && <th className="table-actions-heading">{t("dashboard.actions", "Actions")}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -97,7 +103,7 @@ const ResourceSection = ({
                     key={record.id}
                     className="dashboard-row-clickable"
                     tabIndex="0"
-                    title={`View ${recordTitle(activeSection, record)} details`}
+                    title={t("dashboard.viewDetails", "View {record} details").replace("{record}", recordTitle(activeSection, record))}
                     onClick={(event) => {
                       const image = event.target.closest?.("img");
                       if (image) {
@@ -121,19 +127,19 @@ const ResourceSection = ({
                       const isPlainValue = typeof cellValue === "string" || typeof cellValue === "number";
 
                       return (
-                        <td key={column.key} data-label={column.label}>
+                        <td key={column.key} data-label={localizedText(column.label)}>
                           {isPlainValue ? (
                             <span className="dashboard-cell-text" title={String(cellValue)}>{cellValue}</span>
                           ) : cellValue}
                         </td>
                       );
                     })}
-                    {hasRowActions && <td data-label="Actions" className="table-actions">
-                      {canUpdate && <button type="button" className="row-action edit-action" onClick={() => onEdit(record)} aria-label={`Edit ${recordTitle(activeSection, record)}`} title="Edit">Edit</button>}
+                    {hasRowActions && <td data-label={t("dashboard.actions", "Actions")} className="table-actions">
+                      {canUpdate && <button type="button" className="row-action edit-action" onClick={() => onEdit(record)} aria-label={t("dashboard.editRecord", "Edit {record}").replace("{record}", recordTitle(activeSection, record))} title={localizedText("Edit")}>{localizedText("Edit")}</button>}
                       {canManagePermissions && activeSection === "users" && record.role !== "admin" && (
-                        <button type="button" className="row-action permissions-action" onClick={() => onManagePermissions(record)} aria-label={`Manage permissions for ${recordTitle(activeSection, record)}`} title="Manage permissions">Permissions</button>
+                        <button type="button" className="row-action permissions-action" onClick={() => onManagePermissions(record)} aria-label={t("dashboard.managePermissionsFor", "Manage permissions for {record}").replace("{record}", recordTitle(activeSection, record))} title={localizedText("Manage permissions")}>{localizedText("Permissions")}</button>
                       )}
-                      {canDelete && <button type="button" className="row-action delete-action" onClick={() => onDelete(record)} aria-label={`Delete ${recordTitle(activeSection, record)}`} title="Delete">Delete</button>}
+                      {(typeof canDelete === "function" ? canDelete(record) : canDelete) && <button type="button" className="row-action delete-action" onClick={() => onDelete(record)} aria-label={t("dashboard.deleteRecord", "Delete {record}").replace("{record}", recordTitle(activeSection, record))} title={localizedText("Delete")}>{localizedText("Delete")}</button>}
                     </td>}
                   </tr>
                 ))}
@@ -148,7 +154,7 @@ const ResourceSection = ({
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
               >
-                Previous
+                {localizedText("Previous")}
               </button>
               <div className="dashboard-pagination-pages">
                 {paginationItems.map((item) => {
@@ -166,7 +172,7 @@ const ResourceSection = ({
                       key={item}
                       className={`dashboard-pagination-button ${item === currentPage ? "is-active" : ""}`}
                       onClick={() => goToPage(item)}
-                      aria-label={`Go to ${activeConfig.title.toLowerCase()} page ${item}`}
+                      aria-label={t("dashboard.goToPage", "Go to {resource} page {page}").replace("{resource}", localizedTitle.toLowerCase()).replace("{page}", item)}
                       aria-current={item === currentPage ? "page" : undefined}
                     >
                       {item}
@@ -180,18 +186,18 @@ const ResourceSection = ({
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage === pageCount}
               >
-                Next
+                {localizedText("Next")}
               </button>
-              <span className="dashboard-pagination-status">Page {currentPage} of {pageCount}</span>
+              <span className="dashboard-pagination-status">{t("dashboard.pageStatus", "Page {current} of {total}").replace("{current}", currentPage).replace("{total}", pageCount)}</span>
             </nav>
           )}
         </>
       ) : (
         <div className="dashboard-table-state empty-state">
           <span className="empty-state-mark">{activeConfig.icon}</span>
-          <strong>{search ? "No matching records" : `No ${activeConfig.title.toLowerCase()} yet`}</strong>
-          <p>{search ? "Try another search term." : `Create your first ${activeConfig.singular} to get started.`}</p>
-          {!search && canCreate && <button type="button" className="dashboard-primary-button" onClick={onCreate}>{"\uFF0B"} Add {activeConfig.singular}</button>}
+          <strong>{search ? t("dashboard.noMatchingRecords", "No matching records") : t("dashboard.noRecordsYet", "No {resource} yet").replace("{resource}", localizedTitle.toLowerCase())}</strong>
+          <p>{search ? t("dashboard.tryAnotherSearch", "Try another search term.") : t("dashboard.createFirst", "Create your first {record} to get started.").replace("{record}", localizedSingular)}</p>
+          {!search && canCreate && <button type="button" className="dashboard-primary-button" onClick={onCreate}>+ {t("dashboard.add", "Add")} {localizedSingular}</button>}
         </div>
       )}
     </section>

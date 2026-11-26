@@ -69,6 +69,13 @@
   line-height: 1.35;
 }
 
+:root[data-language="km"] .navbar-menu > a,
+:root[data-language="km"] .navbar-dropdown-trigger {
+  font-weight: 600;
+  line-height: 1.45;
+  text-rendering: optimizeLegibility;
+}
+
 :root[data-theme="light"] .navbar {
   --nav-bg: var(--theme-surface-1);
   --nav-panel: var(--theme-surface-1);
@@ -1514,6 +1521,40 @@
   }
 }
 
+/* Khmer glyphs have a smaller visual body than Latin glyphs at the same CSS
+   size, so give the public navigation a modest size increase for balance. */
+:root[data-language="km"] .navbar-menu > a,
+:root[data-language="km"] .navbar-dropdown-trigger {
+  min-height: 43px;
+  padding-inline: clamp(9px, 0.9vw, 15px);
+  font-size: clamp(14px, 0.82vw, 15px) !important;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+:root[data-language="km"] .navbar .language-toggle {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1199px) {
+  :root[data-language="km"] .navbar-menu > a,
+  :root[data-language="km"] .navbar-dropdown-trigger {
+    min-height: 54px;
+    padding-inline: 17px;
+    font-size: 15px !important;
+  }
+}
+
+@media (max-width: 460px) {
+  :root[data-language="km"] .navbar-menu > a,
+  :root[data-language="km"] .navbar-dropdown-trigger {
+    min-height: 52px;
+    padding-inline: 13px;
+    font-size: 14px !important;
+  }
+}
+
 @media (max-width: 520px) {
   .navbar-actions .get-started {
     display: none;
@@ -1802,6 +1843,83 @@
   :root[data-language="km"] .language-toggle {
     min-width: 108px;
     font-size: 10px;
+  }
+}
+
+/* Khmer submenu labels need a little more size and vertical room than the
+   Latin labels so stacked marks remain clear in every dropdown layout. */
+:root[data-language="km"] .navbar :where(
+  .navbar-submenu a,
+  .navbar-submenu button,
+  .home-nav-tree__links a,
+  .navbar-menu .nav-tree-menu__links a,
+  .navbar-menu button.product-mega-collection,
+  .navbar-menu button.product-mega-solution,
+  .navbar-menu .product-mega-product-link
+) {
+  min-height: 44px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  font-family: var(--font-family-khmer) !important;
+  font-size: 16px !important;
+  font-weight: 650;
+  line-height: 1.68;
+  letter-spacing: 0 !important;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:root[data-language="km"] .navbar :where(
+  .home-nav-tree__branch-title,
+  .nav-menu-eyebrow,
+  .navbar-menu .nav-tree-menu__heading,
+  .product-mega-heading
+) {
+  font-family: var(--font-family-khmer) !important;
+  font-size: 15px !important;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+:root[data-language="km"] .navbar :where(.product-mega-heading small) {
+  font-family: var(--font-family-khmer) !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+  letter-spacing: 0 !important;
+}
+
+@media (max-width: 1199px) {
+  :root[data-language="km"] .navbar :where(
+    .navbar-submenu a,
+    .navbar-submenu button,
+    .home-nav-tree__links a,
+    .navbar-menu .nav-tree-menu__links a,
+    .navbar-menu button.product-mega-collection,
+    .navbar-menu button.product-mega-solution,
+    .navbar-menu .product-mega-product-link
+  ) {
+    min-height: 52px;
+    font-size: 17px !important;
+  }
+}
+
+@media (max-width: 460px) {
+  :root[data-language="km"] .navbar :where(
+    .navbar-submenu a,
+    .navbar-submenu button,
+    .home-nav-tree__links a,
+    .navbar-menu .nav-tree-menu__links a,
+    .navbar-menu button.product-mega-collection,
+    .navbar-menu button.product-mega-solution,
+    .navbar-menu .product-mega-product-link
+  ) {
+    min-height: 46px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 16px !important;
   }
 }
 

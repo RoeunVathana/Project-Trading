@@ -380,6 +380,55 @@ textarea {
   }
 }
 
+/* Site-wide type polish keeps every public page on the same readable rhythm. */
+body {
+  font-optical-sizing: auto;
+  font-variant-ligatures: common-ligatures;
+}
+
+.page-transition :where(h1, h2, h3, h4, h5, h6) {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.page-transition :where(a, button, input, select, textarea) {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-language="km"] .page-transition :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-family-khmer) !important;
+  font-weight: 650 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.46 !important;
+  text-wrap: pretty;
+}
+
+:root[data-language="km"] .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  font-family: var(--font-family-khmer) !important;
+  letter-spacing: 0 !important;
+  line-height: 1.82 !important;
+  text-wrap: pretty;
+}
+
+:root[data-language="km"] .page-transition :where(a, button, input, select, textarea, label, small, strong, th, td) {
+  font-family: var(--font-family-khmer) !important;
+  font-kerning: normal;
+  letter-spacing: 0 !important;
+}
+
+:root[data-language="km"] :where(.navbar, .footer) :where(a, button, p, span, strong, small, h3, label) {
+  font-family: var(--font-family-khmer) !important;
+  font-kerning: normal;
+  letter-spacing: 0 !important;
+}
+
 /* Khmer typography: open line spacing and zero Latin-style tracking keep stacked
    glyphs readable without changing the English visual system. */
 :root[data-language="km"] body {
@@ -401,6 +450,24 @@ textarea {
 :root[data-language="km"] body :where(p, li, dd, dt, figcaption, blockquote) {
   line-height: 1.82;
   text-wrap: pretty;
+}
+
+/* Khmer glyphs need a little more vertical room, but they read best with a
+   softer weight and restrained spacing instead of oversized heavy headings. */
+:root[data-language="km"] body {
+  font-synthesis: none;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+:root[data-language="km"] body :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 650;
+  line-height: 1.46;
+  text-wrap: pretty;
+}
+
+:root[data-language="km"] body :where(button, input, select, textarea) {
+  font-synthesis: none;
+  line-height: 1.5;
 }
 
 @media (max-width: 600px) {

@@ -5179,6 +5179,24 @@ img.profile-avatar {
   }
 }
 
+/* Give Khmer dashboard copy a polished rhythm without making the controls
+   feel oversized. */
+:root[data-language="km"] .dashboard-shell :where(.dashboard-page-heading h1, .dashboard-panel-heading h2, .dashboard-modal-heading h2, .dashboard-confirm-modal h2) {
+  font-weight: 650;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+:root[data-language="km"] .dashboard-shell :where(.dashboard-page-heading p, .dashboard-table td, .dashboard-field-hint, .dashboard-modal p) {
+  line-height: 1.85;
+}
+
+:root[data-language="km"] .dashboard-shell :where(.dashboard-table th, .dashboard-eyebrow, .panel-kicker, .account-role) {
+  font-weight: 650;
+  line-height: 1.55;
+  letter-spacing: 0 !important;
+}
+
 .dashboard-nav-submenu {
   margin-left: 28px;
   padding-left: 11px;

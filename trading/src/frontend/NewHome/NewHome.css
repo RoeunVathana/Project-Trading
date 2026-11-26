@@ -271,6 +271,53 @@
   color: var(--new-home-hero-background);
 }
 
+/* Keep Khmer hero copy elegant and readable beside the video background. */
+:root[data-language="km"] .new-home :where(h1, h2, h3, p, strong, small, span, a, button) {
+  font-family: var(--font-family-khmer);
+  letter-spacing: 0;
+  font-kerning: normal;
+}
+
+:root[data-language="km"] .new-home-hero h1 {
+  max-width: 700px;
+  font-size: clamp(1.8rem, 2.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.43;
+  text-wrap: pretty;
+}
+
+:root[data-language="km"] .new-home-hero__label {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+:root[data-language="km"] .new-home-hero p {
+  max-width: 560px;
+  font-size: 0.92rem;
+  line-height: 1.9;
+}
+
+:root[data-language="km"] .new-home-button {
+  min-height: 48px;
+  padding: 7px 19px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 680px) {
+  :root[data-language="km"] .new-home-hero h1 {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+    line-height: 1.46;
+  }
+
+  :root[data-language="km"] .new-home-hero p {
+    font-size: 0.88rem;
+    line-height: 1.85;
+  }
+}
+
 .new-home-intro,
 .new-home-products,
 .new-home-industries,

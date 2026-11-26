@@ -375,6 +375,13 @@ const DashboardPage = () => {
       });
       return false;
     }
+    if (resource === "users" && action === "delete" && String(record?.id) === String(account?.id)) {
+      setNotice({
+        type: "error",
+        message: "You cannot delete the account you are currently using.",
+      });
+      return false;
+    }
     if (resource !== "users" && !hasPermission(resource, action)) {
       setNotice({
         type: "error",
@@ -899,7 +906,9 @@ const DashboardPage = () => {
               onDelete={(record) => openDelete(activeSection, record)}
               canCreate={activeSection === "users" ? canManageUsers : hasPermission(activeSection, "create")}
               canUpdate={activeSection === "users" ? canManageUsers : hasPermission(activeSection, "update")}
-              canDelete={activeSection === "users" ? canManageUsers : hasPermission(activeSection, "delete")}
+              canDelete={activeSection === "users"
+                ? (record) => canManageUsers && String(record?.id) !== String(account?.id)
+                : hasPermission(activeSection, "delete")}
               canManagePermissions={activeSection === "users" && canManageUsers}
             />
           )}{" "}

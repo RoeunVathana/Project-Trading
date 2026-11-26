@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RESOURCE_CONFIG, TABLE_COLUMNS } from "../dashboardConfig";
 import { publicFileUrl, recordTitle } from "../dashboardUtils";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 const handleFileChange = (event, field, setForm) => {
   const input = event.target;
@@ -192,6 +193,8 @@ const RecordDialogs = ({
   onCancelDelete,
   onConfirmDelete,
 }) => {
+  const { translate: t, translateText } = useLanguage();
+  const localizedText = (value) => translateText(value);
   const dialogLayer = (
     <>
       {imageTarget && <ImagePreviewDialog imageTarget={imageTarget} onCloseImage={onCloseImage} />}
@@ -261,10 +264,10 @@ const RecordDialogs = ({
         <div className="dashboard-modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onCancelDelete()}>
           <section className="dashboard-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
             <div className="confirm-warning-mark">!</div>
-            <span className="dashboard-eyebrow">CONFIRM DELETE</span>
-            <h2 id="delete-dialog-title">Delete this {RESOURCE_CONFIG[deleteTarget.resource].singular}?</h2>
-            <p id="delete-dialog-description">“{recordTitle(deleteTarget.resource, deleteTarget.record)}” will be permanently removed. This action cannot be undone.</p>
-            <div className="dashboard-modal-footer"><button type="button" className="dashboard-secondary-button" onClick={onCancelDelete} disabled={busy}>Cancel</button><button type="button" className="dashboard-danger-button" onClick={onConfirmDelete} disabled={busy}>{busy ? "Deleting..." : "Delete permanently"}</button></div>
+            <span className="dashboard-eyebrow">{t("dashboard.confirmDelete", "CONFIRM DELETE")}</span>
+            <h2 id="delete-dialog-title">{t("dashboard.deleteQuestion", "Delete this {record}?").replace("{record}", localizedText(RESOURCE_CONFIG[deleteTarget.resource].singular))}</h2>
+            <p id="delete-dialog-description">“{recordTitle(deleteTarget.resource, deleteTarget.record)}” {t("dashboard.deleteDescription", "will be permanently removed. This action cannot be undone.")}</p>
+            <div className="dashboard-modal-footer"><button type="button" className="dashboard-secondary-button" onClick={onCancelDelete} disabled={busy}>{localizedText("Cancel")}</button><button type="button" className="dashboard-danger-button" onClick={onConfirmDelete} disabled={busy}>{busy ? t("dashboard.deleting", "Deleting...") : t("dashboard.deletePermanently", "Delete permanently")}</button></div>
           </section>
         </div>
       )}
