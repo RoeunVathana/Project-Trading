@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CATEGORY_COLORS, RESOURCE_CONFIG } from "../dashboardConfig";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 const CHINT_RESOURCES = ["machines", "categories", "gallery", "specs", "pdfs"];
 const HUAWEI_RESOURCES = ["huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs"];
@@ -40,6 +41,8 @@ const DashboardOverview = ({
   canCreateResource,
 }) => {
   const [catalog, setCatalog] = useState("chint");
+  const { translateText } = useLanguage();
+  const localizedText = (value) => translateText(value, value);
   const isHuawei = catalog === "huawei";
 
   const huaweiCategoryStats = useMemo(() => records.huaweiCategories
@@ -73,17 +76,17 @@ const DashboardOverview = ({
     <>
       <section className="dashboard-page-heading overview-heading">
         <div>
-          <span className="dashboard-eyebrow">EFSAN {brandLabel} / {isHuawei ? "PRODUCT" : "INVENTORY"}</span>
-          <h1>{isHuawei ? "Huawei Product Management" : "CHINT Inventory Management"}</h1>
-          <p>{isHuawei ? "Manage Huawei products, categories, gallery images, and technical PDFs." : "Manage CHINT inventory, categories, and technical resources."}</p>
+          <span className="dashboard-eyebrow">{localizedText(`EFSAN ${brandLabel} / ${isHuawei ? "PRODUCT" : "INVENTORY"}`)}</span>
+          <h1>{localizedText(isHuawei ? "Huawei Product Management" : "CHINT Inventory Management")}</h1>
+          <p>{localizedText(isHuawei ? "Manage Huawei products, categories, gallery images, and technical PDFs." : "Manage CHINT inventory, categories, and technical resources.")}</p>
         </div>
-        <div className="dashboard-catalog-switcher" aria-label="Product catalog">
+        <div className="dashboard-catalog-switcher" aria-label={localizedText("Product catalog")}>
           <button type="button" className={!isHuawei ? "is-active" : ""} onClick={() => setCatalog("chint")}>CHINT</button>
           <button type="button" className={isHuawei ? "is-active" : ""} onClick={() => setCatalog("huawei")}>HUAWEI</button>
         </div>
         {canCreateResource(primaryResource) && (
           <button type="button" className="dashboard-primary-button" onClick={() => openCreate(primaryResource)}>
-          <span>ï¼‹</span> Add {isHuawei ? "product" : "CHINT product"}
+          <span>+</span> {localizedText(isHuawei ? "Add product" : "Add CHINT product")}
           </button>
         )}
       </section>
@@ -104,9 +107,9 @@ const DashboardOverview = ({
             ]
         ).map(([label, value, icon, caption]) => (
           <article className="dashboard-metric-card" key={label}>
-            <div className="metric-card-top"><span>{label}</span><b>{icon}</b></div>
+            <div className="metric-card-top"><span>{localizedText(label)}</span><b>{icon}</b></div>
             <strong>{loading ? "—" : value}</strong>
-            <small>{caption}</small>
+            <small>{localizedText(isHuawei && caption === "Huawei catalog" ? "Product catalog" : caption)}</small>
           </article>
         ))}
       </section>
@@ -114,8 +117,8 @@ const DashboardOverview = ({
       <section className="dashboard-overview-insights">
         <article className="dashboard-panel category-distribution-panel">
           <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} CATALOG MIX</span><h2>{isHuawei ? "Products by category" : "CHINT products by category"}</h2></div>
-            <span className="insight-period">{isHuawei ? "Published catalog" : "All inventory"}</span>
+            <div><span className="panel-kicker">{localizedText(`${brandLabel} CATALOG MIX`)}</span><h2>{localizedText(isHuawei ? "Products by category" : "CHINT products by category")}</h2></div>
+            <span className="insight-period">{localizedText(isHuawei ? "Published catalog" : "All inventory")}</span>
           </div>
           <div className="category-distribution-content">
               <div className="category-donut" style={{ background: activeDonutBackground }}>
@@ -125,25 +128,25 @@ const DashboardOverview = ({
               {activeCategoryStats.length ? activeCategoryStats.slice(0, 5).map((category, index) => (
                 <div className="category-legend-row" key={category.id}>
                   <i style={{ background: CATEGORY_COLORS[index % CATEGORY_COLORS.length] }} />
-                  <span>{category.name}</span>
+                  <span>{localizedText(category.name)}</span>
                   <strong>{category.value}</strong>
                 </div>
-              )) : <p className="dashboard-insight-empty">Add {isHuawei ? "Huawei products and categories" : "CHINT products and categories"} to see the catalog mix.</p>}
+              )) : <p className="dashboard-insight-empty">{localizedText(isHuawei ? "Add Huawei products and categories to see the catalog mix." : "Add CHINT products and categories to see the catalog mix.")}</p>}
             </div>
           </div>
         </article>
 
         <article className="dashboard-panel category-ranking-panel">
           <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>{isHuawei ? "Products by category" : "Most viewed categories"}</h2></div>
-            <button type="button" className="text-button" onClick={() => setCurrentSection(categoryResource)}>View all <span>→</span></button>
+            <div><span className="panel-kicker">{localizedText(`${brandLabel} CATALOG`)}</span><h2>{localizedText(isHuawei ? "Products by category" : "Most viewed categories")}</h2></div>
+            <button type="button" className="text-button" onClick={() => setCurrentSection(categoryResource)}>{localizedText("View all")} <span>→</span></button>
           </div>
           <div className="category-bars">
             {activeTopCategories.length ? activeTopCategories.slice(0, 5).map((category, index) => {
               const value = isHuawei ? category.value : category.viewCount;
               return (
                 <div className="category-bar-row" key={category.id}>
-                  <div className="category-bar-label"><span>{category.name}</span><strong>{value} {isHuawei ? "products" : "views"}</strong></div>
+                  <div className="category-bar-label"><span>{localizedText(category.name)}</span><strong>{value} {localizedText(isHuawei ? "products" : "views")}</strong></div>
                   <div className="category-bar-track">
                     <span style={{
                       width: `${Math.max(value ? 8 : 0, value / activeLargestCategoryValue * 100)}%`,
@@ -152,7 +155,7 @@ const DashboardOverview = ({
                   </div>
                 </div>
               );
-            }) : <p className="dashboard-insight-empty">No {brandLabel.toLowerCase()} category data yet.</p>}
+            }) : <p className="dashboard-insight-empty">{localizedText(isHuawei ? "No HUAWEI category data yet." : "No CHINT category data yet.")}</p>}
           </div>
         </article>
       </section>
@@ -160,8 +163,8 @@ const DashboardOverview = ({
       <section className="dashboard-overview-grid">
         <article className="dashboard-panel overview-machine-panel">
           <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} CATALOG</span><h2>Recently added {isHuawei ? "products" : "CHINT products"}</h2></div>
-            <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>View all <span>→</span></button>
+            <div><span className="panel-kicker">{localizedText(`${brandLabel} CATALOG`)}</span><h2>{localizedText(isHuawei ? "Recently added products" : "Recently added CHINT products")}</h2></div>
+            <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>{localizedText("View all")} <span>→</span></button>
           </div>
           {recordsForRecent.length ? (
             <div className="recent-machine-list">
@@ -172,30 +175,30 @@ const DashboardOverview = ({
                 return (
                   <div className="recent-machine-row" key={record.id}>
                     <div className="recent-machine-icon">{isHuawei ? "H" : title?.slice(0, 1).toUpperCase() || "M"}</div>
-                    <div className="recent-machine-info"><strong>{title}</strong><span>{model} · {category}</span></div>
+                    <div className="recent-machine-info"><strong>{localizedText(title)}</strong><span>{localizedText(model)} · {localizedText(category)}</span></div>
                     <span className="recent-machine-id">#{String(record.id).padStart(3, "0")}</span>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="dashboard-empty-mini"><span>NO {brandLabel} RECORDS YET</span><p>Add your first {isHuawei ? "Huawei product" : "CHINT product"} to populate the catalog.</p></div>
+            <div className="dashboard-empty-mini"><span>{localizedText(`NO ${brandLabel} RECORDS YET`)}</span><p>{localizedText(isHuawei ? "Add your first Huawei product to populate the catalog." : "Add your first CHINT product to populate the catalog.")}</p></div>
           )}
         </article>
 
         <article className="dashboard-panel quick-actions-panel">
-          <div className="dashboard-panel-heading">
-            <div><span className="panel-kicker">{brandLabel} SHORTCUTS</span><h2>Quick actions</h2></div>
+            <div className="dashboard-panel-heading">
+            <div><span className="panel-kicker">{localizedText(`${brandLabel} SHORTCUTS`)}</span><h2>{localizedText("Quick actions")}</h2></div>
           </div>
           <div className="quick-actions-list">
             {resourceKeys.filter((key) => canCreateResource(key)).map((key) => (
               <button type="button" key={key} onClick={() => openCreate(key)}>
                 <span className="quick-action-mark">{RESOURCE_CONFIG[key].icon}</span>
-                <span>Add {RESOURCE_CONFIG[key].singular}</span>
-                <b>ï¼‹</b>
+                <span>{localizedText(`Add ${RESOURCE_CONFIG[key].singular}`)}</span>
+                <b>+</b>
               </button>
             ))}
-            {!hasCreateAction && <p className="dashboard-insight-empty">Ask an administrator to assign create permission for this catalog.</p>}
+            {!hasCreateAction && <p className="dashboard-insight-empty">{localizedText("Ask an administrator to assign create permission for this catalog.")}</p>}
           </div>
         </article>
       </section>

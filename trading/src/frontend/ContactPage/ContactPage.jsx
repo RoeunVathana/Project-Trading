@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { requestApi } from "../../dashboard/dashboardApi";
 import "./ContactPage.css";
 
 const inquiryTypes = [
-  { id: "quotation", label: "Quotation", icon: "document" },
-  { id: "feasibility", label: "Feasibility", icon: "sliders" },
-  { id: "spares", label: "Spares", icon: "boxes" },
-  { id: "support", label: "Support", icon: "headset" },
+  { id: "quotation", label: "Quotation", icon: "document", description: "Request pricing, lead time, and a formal offer." },
+  { id: "feasibility", label: "Feasibility", icon: "sliders", description: "Discuss the right technical solution for your project." },
+  { id: "spares", label: "Spares", icon: "boxes", description: "Find replacement parts and maintenance support." },
+  { id: "support", label: "Support", icon: "headset", description: "Get help with installation, operation, or service." },
 ];
 
 function Icon({ name, className = "" }) {
@@ -17,6 +18,7 @@ function Icon({ name, className = "" }) {
     phone: <><path d="M7 3h10v18H7z" /><path d="M10 6h4M11 18h2" /></>,
     pin: <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2" /></>,
     mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+    check: <><path d="m5 12 4 4L19 6" /></>,
     arrow: <><path d="M4 12h15M13 6l6 6-6 6" /></>,
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z" /><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8" /></>,
   };
@@ -55,20 +57,36 @@ function GlobeIllustration() {
 
 const ContactPage = () => {
   const [inquiryType, setInquiryType] = useState("quotation");
+  const [submitState, setSubmitState] = useState({ status: "idle", message: "" });
+  const [successPopupOpen, setSuccessPopupOpen] = useState(false);
+  const selectedInquiryType = inquiryTypes.find((type) => type.id === inquiryType) || inquiryTypes[0];
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const body = [
-      `Inquiry type: ${inquiryType}`,
-      `Name: ${formData.get("name")}`,
-      `Email: ${formData.get("email")}`,
-      `Machine series: ${formData.get("series") || "Not specified"}`,
-      `Organization: ${formData.get("organization") || "Not specified"}`,
-      "",
-      `Description: ${formData.get("description")}`,
-    ].join("\n");
-    window.location.href = `mailto:trading@schneitec.com.kh?subject=${encodeURIComponent("SchneiTec Trading inquiry")}&body=${encodeURIComponent(body)}`;
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const submittedInquiryType = formData.get("inquiryType") || inquiryType;
+    setSubmitState({ status: "submitting", message: "Sending your inquiry..." });
+
+    try {
+      await requestApi("/api/inquiries", {
+        method: "POST",
+        body: {
+          inquiryType: submittedInquiryType,
+          name: formData.get("name"),
+          email: formData.get("email"),
+          machineSeries: formData.get("series") || null,
+          organization: formData.get("organization") || null,
+          description: formData.get("description"),
+        },
+      });
+      form.reset();
+      setInquiryType("quotation");
+      setSubmitState({ status: "success", message: "Your inquiry was sent successfully. Our team will contact you soon." });
+      setSuccessPopupOpen(true);
+    } catch (error) {
+      setSubmitState({ status: "error", message: error.message || "Unable to send your inquiry. Please try again." });
+    }
   };
 
   return (
@@ -117,6 +135,8 @@ const ContactPage = () => {
                       type="button"
                       key={type.id}
                       aria-pressed={inquiryType === type.id}
+                      aria-label={`${type.label}: ${type.description}`}
+                      data-inquiry-type={type.id}
                       onClick={() => setInquiryType(type.id)}
                     >
                       <Icon name={type.icon} />
@@ -124,6 +144,10 @@ const ContactPage = () => {
                     </button>
                   ))}
                 </div>
+                <input type="hidden" name="inquiryType" value={inquiryType} />
+                <p className="contact-inquiry-types__selection" aria-live="polite">
+                  <strong>{selectedInquiryType.label}</strong> <span>— {selectedInquiryType.description}</span>
+                </p>
               </fieldset>
 
               <div className="contact-fields contact-fields--two">
@@ -160,10 +184,12 @@ const ContactPage = () => {
                 <textarea name="description" placeholder="Outline technical requirements or system errors..." rows="3" required />
               </label>
 
-              <button className="contact-submit" type="submit">
-                Initiate protocol <Icon name="arrow" />
+              <button className="contact-submit" type="submit" disabled={submitState.status === "submitting"}>
+                {submitState.status === "submitting" ? "Sending..." : "Send inquiry"} <Icon name="arrow" />
               </button>
-              <p className="contact-form__note">Your email app will open with your inquiry ready to send.</p>
+              <p className={`contact-form__note contact-form__note--${submitState.status}`} role={submitState.status === "error" ? "alert" : "status"}>
+                {submitState.message || "Your inquiry will be sent securely to the SchneiTec Trading team."}
+              </p>
             </form>
           </section>
 
@@ -214,6 +240,24 @@ const ContactPage = () => {
           </aside>
         </div>
       </div>
+
+      {successPopupOpen && (
+        <div className="contact-success-toast" role="alert">
+          <span className="contact-success-toast__icon"><Icon name="check" /></span>
+          <span className="contact-success-toast__copy">
+            <strong>Inquiry sent successfully</strong>
+            <span>Thank you. Our team will contact you soon.</span>
+          </span>
+          <button
+            className="contact-success-toast__close"
+            type="button"
+            aria-label="Close notification"
+            onClick={() => setSuccessPopupOpen(false)}
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      )}
     </main>
   );
 };

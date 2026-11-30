@@ -23,6 +23,8 @@ export const recordTitle = (resource, record) => {
   if (resource === "huaweiCategories") return record.name || `Huawei category #${record.id}`;
   if (resource === "huaweiImages") return record.altText || `Huawei image #${record.id}`;
   if (resource === "huaweiPdfs") return record.title || record.originalFileName || `Huawei PDF #${record.id}`;
+  if (resource === "telegram") return record.label || `Telegram support #${record.id}`;
+  if (resource === "inquiries") return record.name || record.email || `Technical inquiry #${record.id}`;
   if (resource === "users") return displayAccountName(record, `User #${record.id}`);
   return `Record #${record.id}`;
 };

@@ -14,6 +14,8 @@ const PERMISSION_RESOURCES = Object.freeze([
   "huaweicategories",
   "huaweiimages",
   "huaweipdfs",
+  "telegram",
+  "inquiries",
 ]);
 
 const normalizePermissions = (value) => {

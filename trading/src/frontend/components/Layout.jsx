@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar/Navbar'
 import Footer from './Footer/Footer'
 import ScrollReveal from './ScrollReveal/ScrollReveal'
+import SupportButton from './SupportButton/SupportButton'
 
 const Layout = () => {
   const location = useLocation()
@@ -15,6 +16,7 @@ const Layout = () => {
         </ScrollReveal>
       </div>
       <Footer />
+      <SupportButton />
     </>
   )
 }

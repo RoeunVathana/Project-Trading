@@ -16,6 +16,9 @@ const DashboardTopbar = ({
 }) => {
   const accountName = displayAccountName(account, "back");
   const { language, toggleLanguage, translate: t } = useLanguage();
+  const accountRole = account?.role === "admin"
+    ? t("dashboard.admin", "Admin")
+    : t("dashboard.staff", "Staff");
   const nextLanguage = language === "en" ? "km" : "en";
   const searchScope = {
     overview: ["inventory", "dashboard.search.overview"],
@@ -28,6 +31,8 @@ const DashboardTopbar = ({
     huaweiCategories: ["Huawei categories", "dashboard.search.huaweiCategories"],
     huaweiImages: ["Huawei gallery", "dashboard.search.huaweiImages"],
     huaweiPdfs: ["Huawei PDF library", "dashboard.search.huaweiPdfs"],
+    telegram: ["Telegram support", "dashboard.search.telegram"],
+    inquiries: ["technical inquiries", "dashboard.search.inquiries"],
     users: ["users", "dashboard.search.users"],
     permissions: ["staff permissions", "dashboard.search.permissions"],
   }[activeSection] || ["records", "dashboard.search.records"];
@@ -109,7 +114,7 @@ const DashboardTopbar = ({
           <span className="account-avatar">{accountName.slice(0, 1).toUpperCase()}</span>
         )}
         <span className="account-name">{accountName}</span>
-        <span className="account-role">{account?.role === "admin" ? "Admin" : "Staff"}</span>
+        <span className="account-role">{accountRole}</span>
         <button type="button" className="account-action account-profile-action" onClick={openProfile}>{t("dashboard.profile", "Profile")}</button>
         <button type="button" className="account-action" onClick={signOut}>{t("dashboard.signOut", "Sign out")}</button>
       </div>

@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../frontend/components/ThemeContext";
+import { useLanguage } from "../frontend/components/LanguageContext";
 import { clearCachedJson } from "../frontend/apiCache";
 import "./dashboard.css";
 
@@ -43,6 +44,8 @@ const toCategorySlug = (value) => String(value || "")
 
 const DashboardPage = () => {
   const { theme, toggleTheme } = useTheme();
+  const { language, translateText } = useLanguage();
+  const localizedText = (value) => language === "km" ? translateText(value, value) : value;
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [records, setRecords] = useState(emptyRecords);
@@ -127,6 +130,8 @@ const DashboardPage = () => {
       ["huaweiCategories", () => requestApi("/api/huawei-categories", { token }).then((result) => result.data || [])],
       ["huaweiImages", () => requestApi("/api/huawei-product-images", { token }).then((result) => result.data || [])],
       ["huaweiPdfs", () => requestApi("/api/huawei-product-pdfs", { token }).then((result) => result.data || [])],
+      ["telegram", () => requestApi("/api/telegram-support/manage", { token }).then((result) => result.data || [])],
+      ["inquiries", () => requestApi("/api/inquiries/manage", { token }).then((result) => result.data || [])],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));
     setLoadingResources(new Set(loaders.map(([resource]) => resource)));
 
@@ -720,6 +725,15 @@ const DashboardPage = () => {
     if (resource === "specs" && key === "sortOrder") {
       return record.sortOrder ?? 0;
     }
+    if (resource === "inquiries" && key === "inquiryType") {
+      const inquiryTypeLabels = {
+        quotation: "Quotation",
+        feasibility: "Feasibility",
+        spares: "Spares",
+        support: "Support",
+      };
+      return localizedText(inquiryTypeLabels[record.inquiryType] || record.inquiryType || "—");
+    }
     if (key === "video") {
       const videoPath = record.video || record.videoUrl;
       return videoPath ? (
@@ -802,12 +816,19 @@ const DashboardPage = () => {
     }
     if (key === "fileSize") return bytesLabel(record.fileSize);
     if (key === "fileSizeBytes") return bytesLabel(record.fileSizeBytes);
-    if (key === "status")
+    if (key === "status") {
+      const statusLabels = {
+        new: "New",
+        in_progress: "In progress",
+        resolved: "Resolved",
+        closed: "Closed",
+      };
       return (
         <span className={`status-pill status-${record.status}`}>
-          {record.status || "—"}
+          {localizedText(statusLabels[record.status] || record.status || "—")}
         </span>
       );
+    }
     const value = record[key];
     if (typeof value === "boolean") return value ? "Yes" : "No";
     return value === null || value === undefined || value === ""

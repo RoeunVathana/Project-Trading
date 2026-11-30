@@ -1,7 +1,7 @@
 export const RESOURCE_KEYS = [
   "machines", "categories", "gallery", "specs", "pdfs",
   "huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs",
-  "users",
+  "telegram", "inquiries", "users",
 ];
 export const PERMISSION_ACTIONS = [
   { value: "view", label: "View" },
@@ -19,6 +19,8 @@ export const PERMISSION_OPTIONS = [
   ["huaweiCategories", "Huawei categories"],
   ["huaweiImages", "Huawei gallery"],
   ["huaweiPdfs", "Huawei PDFs"],
+  ["telegram", "Telegram Support"],
+  ["inquiries", "Technical inquiries"],
 ].map(([resource, label]) => ({ resource, label }));
 export const CATEGORY_COLORS = ["#1a788c", "#48a6a0", "#7abcb4", "#e0a05f", "#8b9bd1"];
 export const UPLOAD_LIMITS = {
@@ -228,6 +230,60 @@ export const RESOURCE_CONFIG = {
       { name: "isPublished", label: "Published", type: "boolean", defaultValue: true },
     ],
   },
+  telegram: {
+    title: "Telegram Support",
+    singular: "Telegram support",
+    description: "Manage the public Telegram support button and its destination.",
+    endpoint: "/api/telegram-support",
+    listEndpoint: "/api/telegram-support/manage",
+    icon: "T",
+    fields: [
+      { name: "label", label: "Button label", required: true, defaultValue: "Support", placeholder: "Support" },
+      { name: "username", label: "Telegram username", required: true, placeholder: "@your_username" },
+      { name: "isActive", label: "Active", type: "boolean", defaultValue: true },
+      { name: "displayOrder", label: "Display order", type: "number", min: 0, defaultValue: 0 },
+    ],
+  },
+  inquiries: {
+    title: "Technical inquiries",
+    singular: "technical inquiry",
+    description: "Review and manage technical inquiries submitted from the website.",
+    endpoint: "/api/inquiries",
+    listEndpoint: "/api/inquiries/manage",
+    icon: "I",
+    fields: [
+      {
+        name: "inquiryType",
+        label: "Inquiry type",
+        type: "select",
+        required: true,
+        options: [
+          { value: "quotation", label: "Quotation" },
+          { value: "feasibility", label: "Feasibility" },
+          { value: "spares", label: "Spares" },
+          { value: "support", label: "Support" },
+        ],
+      },
+      { name: "name", label: "Name", required: true, placeholder: "Customer name" },
+      { name: "email", label: "Email", type: "email", required: true, placeholder: "customer@example.com" },
+      { name: "machineSeries", label: "Machine series", placeholder: "CHINT low voltage" },
+      { name: "organization", label: "Organization", placeholder: "Company name" },
+      { name: "description", label: "Description", type: "textarea", required: true, rows: 5 },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        required: true,
+        defaultValue: "new",
+        options: [
+          { value: "new", label: "New" },
+          { value: "in_progress", label: "In progress" },
+          { value: "resolved", label: "Resolved" },
+          { value: "closed", label: "Closed" },
+        ],
+      },
+    ],
+  },
   users: {
     title: "Users",
     singular: "user",
@@ -270,6 +326,8 @@ export const NAV_ITEMS = [
       icon: RESOURCE_CONFIG[key].icon,
     })),
   },
+  { key: "telegram", label: RESOURCE_CONFIG.telegram.title, icon: RESOURCE_CONFIG.telegram.icon },
+  { key: "inquiries", label: RESOURCE_CONFIG.inquiries.title, icon: RESOURCE_CONFIG.inquiries.icon },
   { key: "users", label: RESOURCE_CONFIG.users.title, icon: RESOURCE_CONFIG.users.icon },
   { key: "permissions", label: "Staff permissions", icon: "P" },
 ];
@@ -320,6 +378,12 @@ export const TABLE_COLUMNS = {
   huaweiPdfs: [
     { key: "product", label: "Product" }, { key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "document", label: "PDF" }, { key: "fileSizeBytes", label: "Size" }, { key: "isPublished", label: "Published" },
   ],
+  telegram: [
+    { key: "label", label: "Label" }, { key: "username", label: "Telegram username" }, { key: "isActive", label: "Active" }, { key: "displayOrder", label: "Order" },
+  ],
+  inquiries: [
+    { key: "inquiryType", label: "Type" }, { key: "name", label: "Name" }, { key: "email", label: "Email" }, { key: "machineSeries", label: "Machine series" }, { key: "organization", label: "Organization" }, { key: "description", label: "Description" }, { key: "status", label: "Status" },
+  ],
   users: [
     { key: "image", label: "Profile" },
     { key: "name", label: "Name" },
@@ -339,4 +403,6 @@ export const emptyRecords = () => ({
   huaweiCategories: [],
   huaweiImages: [],
   huaweiPdfs: [],
+  telegram: [],
+  inquiries: [],
 });

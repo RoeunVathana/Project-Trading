@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../components/ThemeContext";
+import { useLanguage } from "../components/LanguageContext";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
 import "./NewHome.css";
 
@@ -158,6 +159,7 @@ const QuickIcon = ({ type }) => {
 const NewHome = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const { theme } = useTheme();
+  const { translate: t } = useLanguage();
 
   const moveSlide = (direction) => {
     setActiveSlide((current) => (current + direction + heroSlides.length) % heroSlides.length);
@@ -286,7 +288,7 @@ const NewHome = () => {
 
       <section className="new-home-quick-access">
         <div className="new-home-container">
-          <SectionHeading title="Quick Access" />
+          <SectionHeading title={t("newHome.quickAccess.title", "Quick Access")} />
           <div className="new-home-quick-grid">
             {[
               ["Blog", "Find expert perspectives on the trends and technologies driving your business.", "blog", "/resources"],
@@ -295,9 +297,11 @@ const NewHome = () => {
             ].map(([title, description, icon, to]) => (
               <Link className="new-home-quick-card" to={to} key={title}>
                 <span className="new-home-quick-card__icon"><QuickIcon type={icon} /></span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <span className="new-home-card-link">{title === "Contact Us" ? "Get Support" : "View Now"} <Arrow /></span>
+                <h3>{t(`newHome.quickAccess.${icon}.title`, title)}</h3>
+                <p>{t(`newHome.quickAccess.${icon}.description`, description)}</p>
+                <span className="new-home-card-link">
+                  {t(`newHome.quickAccess.${icon}.link`, title === "Contact Us" ? "Get Support" : "View Now")} <Arrow />
+                </span>
               </Link>
             ))}
           </div>
