@@ -21,7 +21,7 @@ export const fetchCachedJson = async (url, { ttl = DEFAULT_TTL, force = false } 
     return inFlightRequests.get(cacheKey);
   }
 
-  const request = fetch(cacheKey)
+  const request = fetch(cacheKey, force ? { cache: "no-store" } : undefined)
     .then(async (response) => {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {

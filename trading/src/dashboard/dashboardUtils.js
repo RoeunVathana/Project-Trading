@@ -1,5 +1,13 @@
 import { API_BASE_URL } from "./dashboardApi";
 
+const PUBLIC_BASE_URL = import.meta.env.BASE_URL;
+const FRONTEND_ASSET_PREFIXES = [
+  "moreAccssories/",
+  "images/",
+  "logoCusytomerCHINT/",
+  "logoCustomerHauwei/",
+];
+
 export const defaultForm = (config, record) => {
   const values = {};
   config.fields.forEach((field) => {
@@ -23,6 +31,7 @@ export const recordTitle = (resource, record) => {
   if (resource === "huaweiCategories") return record.name || `Huawei category #${record.id}`;
   if (resource === "huaweiImages") return record.altText || `Huawei image #${record.id}`;
   if (resource === "huaweiPdfs") return record.title || record.originalFileName || `Huawei PDF #${record.id}`;
+  if (resource === "chintReferences" || resource === "huaweiReferences") return record.title || record.referenceCode || `Project #${record.id}`;
   if (resource === "telegram") return record.label || `Telegram support #${record.id}`;
   if (resource === "inquiries") return record.name || record.email || `Technical inquiry #${record.id}`;
   if (resource === "users") return displayAccountName(record, `User #${record.id}`);
@@ -46,5 +55,12 @@ export const bytesLabel = (bytes) => {
 export const publicFileUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
+
+  const normalizedPath = String(path).replace(/^\/+/, "");
+  if (FRONTEND_ASSET_PREFIXES.some((prefix) => normalizedPath.startsWith(prefix))) {
+    const encodedPath = normalizedPath.split("/").map(encodeURIComponent).join("/");
+    return `${PUBLIC_BASE_URL}${encodedPath}`;
+  }
+
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };

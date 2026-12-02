@@ -40,15 +40,19 @@ const categoryAssociation = () => ({
   attributes: ["id", "name", "division", "description", "status"],
 });
 
-const machineIncludes = () => [
-  categoryAssociation(),
-  {
-    model: MachineGallery,
-    as: "gallery",
-    separate: true,
-    order: [["id", "DESC"]],
-  },
-  {
+const machineIncludes = ({ includeGallery = true } = {}) => {
+  const includes = [categoryAssociation()];
+
+  if (includeGallery) {
+    includes.push({
+      model: MachineGallery,
+      as: "gallery",
+      separate: true,
+      order: [["id", "DESC"]],
+    });
+  }
+
+  includes.push({
     model: MachineSpec,
     as: "specs",
     separate: true,
@@ -56,8 +60,10 @@ const machineIncludes = () => [
       ["sortOrder", "ASC"],
       ["id", "ASC"],
     ],
-  },
-];
+  });
+
+  return includes;
+};
 
 const getMachineBody = (req) => {
   const body = { ...(req.body || {}) };
@@ -190,16 +196,11 @@ const getMachines = async (req, res) => {
       const normalizedValue = queryValue.trim().toLowerCase();
       if (!normalizedValue) continue;
 
-      const column = col(field);
-      if (field === "category") {
-        filters.push(where(fn("LOWER", column), normalizedValue));
-      } else {
-        filters.push(
-          where(fn("LOWER", column), {
-            [Op.like]: `%${normalizedValue}%`,
-          }),
-        );
-      }
+      filters.push(
+        where(fn("LOWER", col(field)), {
+          [Op.like]: `%${normalizedValue}%`,
+        }),
+      );
     }
 
     const categoryFilters = [];
@@ -232,7 +233,9 @@ const getMachines = async (req, res) => {
       filters.push({ categoryId: parsedCategoryId });
     }
 
-    const includes = machineIncludes();
+    const includes = machineIncludes({
+      includeGallery: String(req.query.includeGallery).toLowerCase() !== "false",
+    });
     const categoryInclude = includes[0];
     if (categoryFilters.length) {
       categoryInclude.required = true;

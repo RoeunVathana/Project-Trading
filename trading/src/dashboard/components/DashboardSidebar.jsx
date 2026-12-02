@@ -6,6 +6,26 @@ import SnttLogo from "../../assets/SNTT.png";
 import LanguageFlag from "../../frontend/components/LanguageFlag";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+const SUBMENU_ICON_PATHS = {
+  machines: <><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M8 9h8M8 13h5" /></>,
+  huawei: <><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M8 9h8M8 13h5" /></>,
+  categories: <><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 11 8 4 8-4M4 16l8 4 8-4" /></>,
+  huaweiCategories: <><path d="m12 3 8 4-8 4-8-4 8-4Z" /><path d="m4 11 8 4 8-4M4 16l8 4 8-4" /></>,
+  gallery: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><path d="m5 17 4-4 3 3 2-2 5 5" /></>,
+  huaweiImages: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><path d="m5 17 4-4 3 3 2-2 5 5" /></>,
+  specs: <><path d="M6 3h9l3 3v15H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></>,
+  pdfs: <><path d="M6 3h9l3 3v15H6z" /><path d="M14 3v4h4M9 12h6M9 16h4" /></>,
+  huaweiPdfs: <><path d="M6 3h9l3 3v15H6z" /><path d="M14 3v4h4M9 12h6M9 16h4" /></>,
+};
+
+const DashboardNavSubIcon = ({ item }) => (
+  <span className="dashboard-nav-submark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {SUBMENU_ICON_PATHS[item.key] || <circle cx="12" cy="12" r="5" />}
+    </svg>
+  </span>
+);
+
 const DashboardSidebar = ({
   activeSection,
   setCurrentSection,
@@ -125,7 +145,7 @@ const DashboardSidebar = ({
                       className={`dashboard-nav-subitem ${activeSection === child.key ? "active" : ""}`}
                       onClick={() => setCurrentSection(child.key)}
                     >
-                      <span className="dashboard-nav-submark">{child.icon}</span>
+                      <DashboardNavSubIcon item={child} />
                       <span>{t(`dashboard.nav.${child.key}`, child.label)}</span>
                     </button>
                   ))}

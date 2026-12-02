@@ -142,6 +142,17 @@ const createCrudController = ({
         continue;
       }
 
+      if (definition.type === "number") {
+        const number = typeof value === "string" && value.trim() ? Number(value) : value;
+        if (!Number.isFinite(number) || number < (definition.min ?? 0)) {
+          return {
+            error: `${field} must be a number greater than or equal to ${definition.min ?? 0}.`,
+          };
+        }
+        values[field] = number;
+        continue;
+      }
+
       if (definition.type === "id") {
         if (!normalized) {
           return { error: `${field} must be a positive integer.` };

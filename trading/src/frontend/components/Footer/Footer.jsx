@@ -44,7 +44,7 @@ const aboutLinks = [
 const serviceLinks = [
   ["footer.services.products", "Products", "/product"],
   ["footer.services.solutions", "Solutions", "/product"],
-  ["footer.services.projectReference", "Project Reference", "/reference"],
+  ["footer.services.projectReference", "Projects", "/reference"],
   ["footer.services.corporateReports", "Corporate Reports", "/resources"],
 ];
 

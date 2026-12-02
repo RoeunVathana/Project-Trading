@@ -214,6 +214,7 @@ const ProductPage = () => {
           const query = new URLSearchParams({
             page: String(page),
             division: selectedDivision,
+            includeGallery: "false",
           });
           if (selectedMachineType) query.set("machineType", selectedMachineType);
 
@@ -308,12 +309,22 @@ const ProductPage = () => {
   }, [loadMachines]);
 
   useEffect(() => {
-    const initialTimer = window.setTimeout(loadTopCategories, 0);
-    const refreshTimer = window.setInterval(loadTopCategories, 60 * 1000);
+    let refreshTimer;
+    const refreshVisibleCategories = () => {
+      if (document.visibilityState === "visible") void loadTopCategories();
+      refreshTimer = window.setTimeout(refreshVisibleCategories, 60 * 1000);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void loadTopCategories();
+    };
+
+    const initialTimer = window.setTimeout(refreshVisibleCategories, 0);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.clearTimeout(initialTimer);
-      window.clearInterval(refreshTimer);
+      window.clearTimeout(refreshTimer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [loadTopCategories]);
 

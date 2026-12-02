@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchCachedJson } from "../apiCache";
 import "./DistributionPage.css";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000")
@@ -70,9 +71,7 @@ const DistributionPage = () => {
 
   const loadMachineAnalytics = useCallback(async () => {
     try {
-      const machineResponse = await fetch(`${API_BASE_URL}/api/machines/top?limit=5`);
-      const machineResult = await machineResponse.json();
-      if (!machineResponse.ok) throw new Error(machineResult.message || "Unable to load machine analytics.");
+      const machineResult = await fetchCachedJson(`${API_BASE_URL}/api/machines/top?limit=5`);
 
       setTopMachines(
         (Array.isArray(machineResult.data) ? machineResult.data : [])
@@ -86,12 +85,22 @@ const DistributionPage = () => {
   }, []);
 
   useEffect(() => {
-    const initialTimer = window.setTimeout(loadMachineAnalytics, 0);
-    const refreshTimer = window.setInterval(loadMachineAnalytics, 15 * 1000);
+    let refreshTimer;
+    const refreshVisibleAnalytics = () => {
+      if (document.visibilityState === "visible") void loadMachineAnalytics();
+      refreshTimer = window.setTimeout(refreshVisibleAnalytics, 15 * 1000);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") void loadMachineAnalytics();
+    };
+
+    const initialTimer = window.setTimeout(refreshVisibleAnalytics, 0);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.clearTimeout(initialTimer);
-      window.clearInterval(refreshTimer);
+      window.clearTimeout(refreshTimer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [loadMachineAnalytics]);
 

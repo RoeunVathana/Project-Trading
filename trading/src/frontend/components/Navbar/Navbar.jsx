@@ -191,7 +191,7 @@ const locationLinks = [
 ];
 
 const referenceLinks = [
-  { id: "chint", label: "Project Reference (CHINT)" },
+  { id: "chint", label: "Project References (CHINT)" },
 ];
 
 const Navbar = () => {
@@ -629,7 +629,7 @@ const Navbar = () => {
             </div>
           ))}
 
-          {renderDropdown("reference", t("nav.reference", "Project Reference"), (
+          {renderDropdown("reference", t("nav.reference", "Project References"), (
             <div className="nav-tree-menu">
               <div className="nav-tree-menu__links">
                 {referenceLinks.map((reference) => (
@@ -642,7 +642,7 @@ const Navbar = () => {
                   </Link>
                 ))}
                 <Link to="/reference?category=huawei" onClick={closeMenu}>
-                  {t("nav.projectReferenceHuawei", "Project Reference (HUAWEI)")}
+                  {t("nav.projectReferenceHuawei", "Project References (HUAWEI)")}
                 </Link>
               </div>
             </div>

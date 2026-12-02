@@ -1,6 +1,7 @@
 export const RESOURCE_KEYS = [
   "machines", "categories", "gallery", "specs", "pdfs",
   "huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs",
+  "chintReferences", "huaweiReferences",
   "telegram", "inquiries", "users",
 ];
 export const PERMISSION_ACTIONS = [
@@ -19,6 +20,8 @@ export const PERMISSION_OPTIONS = [
   ["huaweiCategories", "Huawei categories"],
   ["huaweiImages", "Huawei gallery"],
   ["huaweiPdfs", "Huawei PDFs"],
+  ["chintReferences", "CHINT projects"],
+  ["huaweiReferences", "Huawei projects"],
   ["telegram", "Telegram Support"],
   ["inquiries", "Technical inquiries"],
 ].map(([resource, label]) => ({ resource, label }));
@@ -38,6 +41,30 @@ export const MACHINE_TYPE_OPTIONS = [
   { value: "Distribution", label: "Distribution" },
   { value: "Power Quality & Automation", label: "Power Quality & Automation" },
   { value: "Electricity Meter", label: "Electricity Meter" },
+];
+
+const PROJECT_REFERENCE_FIELDS = [
+  { name: "referenceCode", label: "Project ID", section: "Project details", required: true, placeholder: "KH-SEC-2200" },
+  { name: "title", label: "Project title", section: "Project details", required: true, placeholder: "Solar project" },
+  { name: "category", label: "Category", section: "Project details", placeholder: "Residential Development" },
+  { name: "sector", label: "Sector", section: "Project details", placeholder: "Manufacturing" },
+  { name: "country", label: "Country", section: "Location", defaultValue: "Cambodia" },
+  { name: "region", label: "Region", section: "Location", defaultValue: "Cambodia" },
+  { name: "location", label: "Project location", section: "Location", placeholder: "City, country" },
+  { name: "stateCity", label: "State / city", section: "Location", placeholder: "Phnom Penh" },
+  { name: "monthYear", label: "Month / year", section: "Schedule and scale", placeholder: "April 2026" },
+  { name: "scale", label: "Project scale", section: "Schedule and scale", placeholder: "Infrastructure" },
+  { name: "year", label: "Delivery year", section: "Schedule and scale", type: "number", min: 0, defaultValue: 2026 },
+  { name: "status", label: "Status", section: "Schedule and scale", defaultValue: "Operational", placeholder: "Operational" },
+  { name: "capacityKw", label: "Capacity (kW)", section: "Project metrics", type: "number", min: 0, placeholder: "2200" },
+  { name: "locationCount", label: "Site count", section: "Project metrics", type: "number", min: 0, defaultValue: 1 },
+  { name: "storageKwh", label: "Storage (kWh)", section: "Project metrics", type: "number", min: 0, defaultValue: 0 },
+  { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
+  { name: "isPublished", label: "Published", section: "Publishing", type: "boolean", defaultValue: true },
+  { name: "imageFile", label: "Project image", section: "Publishing", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "image", currentLabel: "Open image" },
+  { name: "description", label: "Description", section: "Card content", type: "textarea", rows: 4, placeholder: "Short description shown on the project card." },
+  { name: "specs", label: "Card specifications", section: "Card content", type: "textarea", rows: 6, placeholder: "System: 2.2 MW on-grid\nProducts: Inverter · Meter · SmartLogger\nKey selling points: Technical support", helpText: "Enter one specification per line using Label: Value." },
+  { name: "sourceUrl", label: "Source URL", section: "Card content", placeholder: "https://example.com/project" },
 ];
 
 export const RESOURCE_CONFIG = {
@@ -230,6 +257,22 @@ export const RESOURCE_CONFIG = {
       { name: "isPublished", label: "Published", type: "boolean", defaultValue: true },
     ],
   },
+  chintReferences: {
+    title: "CHINT Projects",
+    singular: "project",
+    description: "Manage CHINT project cards without changing Huawei projects.",
+    endpoint: "/api/chint-project-references",
+    icon: "R",
+    fields: PROJECT_REFERENCE_FIELDS,
+  },
+  huaweiReferences: {
+    title: "Huawei Projects",
+    singular: "project",
+    description: "Manage Huawei project cards without changing CHINT projects.",
+    endpoint: "/api/huawei-project-references",
+    icon: "R",
+    fields: PROJECT_REFERENCE_FIELDS,
+  },
   telegram: {
     title: "Telegram Support",
     singular: "Telegram support",
@@ -326,6 +369,8 @@ export const NAV_ITEMS = [
       icon: RESOURCE_CONFIG[key].icon,
     })),
   },
+  { key: "chintReferences", label: RESOURCE_CONFIG.chintReferences.title, icon: RESOURCE_CONFIG.chintReferences.icon },
+  { key: "huaweiReferences", label: RESOURCE_CONFIG.huaweiReferences.title, icon: RESOURCE_CONFIG.huaweiReferences.icon },
   { key: "telegram", label: RESOURCE_CONFIG.telegram.title, icon: RESOURCE_CONFIG.telegram.icon },
   { key: "inquiries", label: RESOURCE_CONFIG.inquiries.title, icon: RESOURCE_CONFIG.inquiries.icon },
   { key: "users", label: RESOURCE_CONFIG.users.title, icon: RESOURCE_CONFIG.users.icon },
@@ -378,6 +423,12 @@ export const TABLE_COLUMNS = {
   huaweiPdfs: [
     { key: "product", label: "Product" }, { key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "document", label: "PDF" }, { key: "fileSizeBytes", label: "Size" }, { key: "isPublished", label: "Published" },
   ],
+  chintReferences: [
+    { key: "image", label: "Image" }, { key: "referenceCode", label: "Project ID" }, { key: "title", label: "Project" }, { key: "category", label: "Category" }, { key: "location", label: "Location" }, { key: "status", label: "Status" }, { key: "isPublished", label: "Published" }, { key: "displayOrder", label: "Order" },
+  ],
+  huaweiReferences: [
+    { key: "image", label: "Image" }, { key: "referenceCode", label: "Project ID" }, { key: "title", label: "Project" }, { key: "sector", label: "Sector" }, { key: "location", label: "Location" }, { key: "status", label: "Status" }, { key: "isPublished", label: "Published" }, { key: "displayOrder", label: "Order" },
+  ],
   telegram: [
     { key: "label", label: "Label" }, { key: "username", label: "Telegram username" }, { key: "isActive", label: "Active" }, { key: "displayOrder", label: "Order" },
   ],
@@ -403,6 +454,8 @@ export const emptyRecords = () => ({
   huaweiCategories: [],
   huaweiImages: [],
   huaweiPdfs: [],
+  chintReferences: [],
+  huaweiReferences: [],
   telegram: [],
   inquiries: [],
 });

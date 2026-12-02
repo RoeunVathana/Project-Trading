@@ -1,20 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { huaweiReferences } from "./huaweiReferences";
+import { huaweiReferences as fallbackHuaweiReferences } from "./huaweiReferences";
 import { downloadHuaweiLedger } from "./exportHuaweiLedger";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
+import { loadProjectReferences, parseReferenceSpecs, referenceImageUrl } from "../projectReferences";
 import "./ReferenceHuawei.css";
 
-const imageUrl = (name) => /^https?:\/\//i.test(name)
-  ? name
-  : `${import.meta.env.BASE_URL}moreAccssories/${encodeURIComponent(name)}`;
+const imageUrl = referenceImageUrl;
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCustomerHauwei/${encodeURIComponent(name)}`;
 const emptyFilters = { search: "", capacity: "", sector: "", region: "" };
-const sectors = [...new Set(huaweiReferences.map((project) => project.sector))];
-const regions = [...new Set(huaweiReferences.map((project) => project.region))];
-const portfolioCapacityMw = huaweiReferences.reduce((total, project) => total + project.capacityKw, 0) / 1000;
-const portfolioLocations = huaweiReferences.reduce((total, project) => total + (project.locationCount || 1), 0);
-const portfolioStorageKwh = huaweiReferences.reduce((total, project) => total + (project.storageKwh || 0), 0);
+const mapHuaweiReference = (record) => ({
+  id: record.referenceCode || `reference-${record.id}`,
+  title: record.title,
+  country: record.country || record.region || "Cambodia",
+  region: record.region || record.country || "Cambodia",
+  sector: record.sector || record.category || "Energy",
+  status: record.status || "Operational",
+  capacityKw: Number(record.capacityKw) || 0,
+  locationCount: Number(record.locationCount) || 1,
+  storageKwh: Number(record.storageKwh) || 0,
+  image: record.image || "list (4).jpg",
+  alt: record.title || "Huawei project reference",
+  location: record.location || record.stateCity || record.country || "Project location",
+  sourceUrl: record.sourceUrl || "",
+  specs: parseReferenceSpecs(record.specs),
+});
 const customerLogos = [
   "Logo - EGE.png",
   "Logo - Master MEP.jpg",
@@ -77,6 +87,7 @@ const CustomerLogoSlider = () => {
 };
 
 const ReferenceHuawei = () => {
+  const [projects, setProjects] = useState(fallbackHuaweiReferences);
   const [filters, setFilters] = useState(emptyFilters);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
@@ -85,6 +96,23 @@ const ReferenceHuawei = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const searchRef = useRef(null);
   const dialogRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    // Project cards are managed from the dashboard, so always read the latest
+    // published rows when this public page is opened.
+    loadProjectReferences("huawei", { force: true })
+      .then((rows) => {
+        if (active) {
+          setProjects(rows.map(mapHuaweiReference));
+          setPage(1);
+        }
+      })
+      .catch(() => {
+        // Keep the bundled references visible when the API is unavailable.
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -105,8 +133,13 @@ const ReferenceHuawei = () => {
     setPage(1);
   };
   const clearFilters = () => { setFilters(emptyFilters); setPage(1); };
+  const sectors = [...new Set(projects.map((project) => project.sector).filter(Boolean))];
+  const regions = [...new Set(projects.map((project) => project.region).filter(Boolean))];
+  const portfolioCapacityMw = projects.reduce((total, project) => total + project.capacityKw, 0) / 1000;
+  const portfolioLocations = projects.reduce((total, project) => total + (project.locationCount || 1), 0);
+  const portfolioStorageKwh = projects.reduce((total, project) => total + (project.storageKwh || 0), 0);
   const query = filters.search.trim().toLocaleLowerCase();
-  const filteredProjects = huaweiReferences.filter((project) => (
+  const filteredProjects = projects.filter((project) => (
     (!query || [project.id, project.title, project.country, project.region, project.sector, ...project.specs.flat()].join(" ").toLocaleLowerCase().includes(query))
     && (!filters.capacity || project.capacityKw >= Number(filters.capacity))
     && (!filters.sector || project.sector === filters.sector)
@@ -142,7 +175,7 @@ const ReferenceHuawei = () => {
       <section className="hr-overview" aria-label="Global project overview">
         <div className="hr-container hr-overview-inner">
           <dl className="hr-metrics">
-            <div><dt>Projects in Portfolio</dt><dd><AnimatedNumber value={huaweiReferences.length} /> <small>2026</small></dd></div>
+            <div><dt>Projects in Portfolio</dt><dd><AnimatedNumber value={projects.length} /> <small>2026</small></dd></div>
             <div><dt>Grid Capacity</dt><dd><AnimatedNumber value={portfolioCapacityMw} decimals={2} suffix=" MW" /></dd></div>
             <div><dt>Sites Covered</dt><dd><AnimatedNumber value={portfolioLocations} suffix=" locations" /></dd></div>
             <div><dt>Battery Storage</dt><dd><AnimatedNumber value={portfolioStorageKwh} suffix=" kWh" /></dd></div>

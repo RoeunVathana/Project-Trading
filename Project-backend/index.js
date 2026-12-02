@@ -82,6 +82,7 @@ const UserRoute = require("./routes/User.route");
 const HuaweiRoute = require("./routes/Huawei.route");
 const HuaweiCategoryRoute = require("./routes/HuaweiCategory.route");
 const HuaweiCatalogRoute = require("./routes/HuaweiCatalog.route");
+const ProjectReferenceRoute = require("./routes/ProjectReference.route");
 const TelegramSupportRoute = require("./routes/TelegramSupport.route");
 const InquiryRoute = require("./routes/Inquiry.route");
 // Routes
@@ -95,6 +96,7 @@ UserRoute(app);
 HuaweiRoute(app);
 HuaweiCategoryRoute(app);
 HuaweiCatalogRoute(app);
+ProjectReferenceRoute(app);
 TelegramSupportRoute(app);
 InquiryRoute(app);
 

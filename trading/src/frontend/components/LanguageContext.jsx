@@ -1,14 +1,88 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useLayoutEffect, useState } from "react";
-import { GENERATED_KHMER_TRANSLATIONS } from "./generatedTranslations";
 
 const LanguageContext = createContext(null);
 const LANGUAGE_STORAGE_KEY = "efs-machine-language";
+
+let generatedKhmerTranslations = null;
+let generatedKhmerTranslationsPromise = null;
+
+const loadGeneratedKhmerTranslations = () => {
+  if (generatedKhmerTranslations) return Promise.resolve(generatedKhmerTranslations);
+  if (!generatedKhmerTranslationsPromise) {
+    generatedKhmerTranslationsPromise = import("./generatedTranslations").then(
+      ({ GENERATED_KHMER_TRANSLATIONS }) => {
+        generatedKhmerTranslations = GENERATED_KHMER_TRANSLATIONS;
+        return generatedKhmerTranslations;
+      },
+    );
+  }
+  return generatedKhmerTranslationsPromise;
+};
 
 const translatedTextNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const TRANSLATABLE_ATTRIBUTES = ["aria-label", "title", "placeholder", "alt"];
 const KHMER_TEXT_OVERRIDES = {
+  "CHINT Projects": "គម្រោង CHINT",
+  "Huawei Projects": "គម្រោង Huawei",
+  "CHINT projects": "គម្រោង CHINT",
+  "Huawei projects": "គម្រោង Huawei",
+  "Manage CHINT project cards without changing Huawei projects.": "គ្រប់គ្រងកាតគម្រោង CHINT ដោយមិនផ្លាស់ប្តូរគម្រោង Huawei។",
+  "Manage Huawei project cards without changing CHINT projects.": "គ្រប់គ្រងកាតគម្រោង Huawei ដោយមិនផ្លាស់ប្តូរគម្រោង CHINT។",
+  "project": "គម្រោង",
+  "Project details": "ព័ត៌មានគម្រោង",
+  "Location": "ទីតាំង",
+  "Schedule and scale": "កាលវិភាគ និងទំហំ",
+  "Project metrics": "សូចនាករគម្រោង",
+  "Publishing": "ការផ្សព្វផ្សាយ",
+  "Card content": "មាតិកាកាត",
+  "Project ID": "លេខសម្គាល់គម្រោង",
+  "Project title": "ចំណងជើងគម្រោង",
+  "Sector": "វិស័យ",
+  "Country": "ប្រទេស",
+  "Region": "តំបន់",
+  "Project location": "ទីតាំងគម្រោង",
+  "State / city": "រដ្ឋ / ទីក្រុង",
+  "Month / year": "ខែ / ឆ្នាំ",
+  "Project scale": "ទំហំគម្រោង",
+  "Delivery year": "ឆ្នាំប្រគល់",
+  "Capacity (kW)": "សមត្ថភាព (kW)",
+  "Site count": "ចំនួនទីតាំង",
+  "Storage (kWh)": "ការផ្ទុក (kWh)",
+  "Display order": "លំដាប់បង្ហាញ",
+  "Project image": "រូបភាពគម្រោង",
+  "Card specifications": "លក្ខណៈបច្ចេកទេសកាត",
+  "Source URL": "តំណប្រភព",
+  "Solar project": "គម្រោងសូឡា",
+  "Residential Development": "ការអភិវឌ្ឍលំនៅដ្ឋាន",
+  "Manufacturing": "ផលិតកម្ម",
+  "City, country": "ទីក្រុង ប្រទេស",
+  "Infrastructure": "ហេដ្ឋារចនាសម្ព័ន្ធ",
+  "Operational": "កំពុងដំណើរការ",
+  "Short description shown on the project card.": "ការពិពណ៌នាខ្លីដែលបង្ហាញលើកាតគម្រោង។",
+  "Enter one specification per line using Label: Value.": "បញ្ចូលលក្ខណៈបច្ចេកទេសមួយក្នុងមួយបន្ទាត់ ដោយប្រើ ទម្រង់ ស្លាក៖ តម្លៃ។",
+  "Create": "បង្កើត",
+  "Update": "កែប្រែ",
+  "Cancel": "បោះបង់",
+  "Saving...": "កំពុងរក្សាទុក...",
+  "Save profile": "រក្សាទុកប្រវត្តិរូប",
+  "Save changes": "រក្សាទុកការកែប្រែ",
+  "Select": "ជ្រើសរើស",
+  "Search": "ស្វែងរក",
+  "No matching names found.": "រកមិនឃើញឈ្មោះដែលត្រូវគ្នាទេ។",
+  "Choose a replacement file (optional)": "ជ្រើសរើសឯកសារជំនួស (ជាជម្រើស)",
+  "Select files to upload": "ជ្រើសរើសឯកសារដើម្បីផ្ទុកឡើង",
+  "Choose a file": "ជ្រើសរើសឯកសារ",
+  "files selected": "ឯកសារត្រូវបានជ្រើសរើស",
+  "Current file": "ឯកសារបច្ចុប្បន្ន",
+  "Open file": "បើកឯកសារ",
+  "Maximum": "អតិបរមា",
+  "Remove current video": "លុបវីដេអូបច្ចុប្បន្ន",
+  "Edit your profile": "កែប្រែប្រវត្តិរូបរបស់អ្នក",
+  "PROFILE SETTINGS": "ការកំណត់ប្រវត្តិរូប",
+  "EDIT RECORD": "កែប្រែកំណត់ត្រា",
+  "NEW RECORD": "កំណត់ត្រាថ្មី",
   "You cannot delete the account you are currently using.": "អ្នកមិនអាចលុបគណនីដែលអ្នកកំពុងប្រើបច្ចុប្បន្នបានទេ។",
   "Telegram Support": "ជំនួយ Telegram",
   "Telegram support": "ជំនួយ Telegram",
@@ -214,7 +288,8 @@ const translateTextValue = (value, language) => {
   const leading = match?.[1] || "";
   const content = match?.[2] || value;
   const trailing = match?.[3] || "";
-  const translated = KHMER_TEXT_OVERRIDES[content.trim()] || GENERATED_KHMER_TRANSLATIONS[content.trim()];
+  const translated = KHMER_TEXT_OVERRIDES[content.trim()]
+    || generatedKhmerTranslations?.[content.trim()];
 
   return translated ? `${leading}${translated}${trailing}` : value;
 };
@@ -431,7 +506,7 @@ const KHMER_TRANSLATIONS = {
   "footer.about.privacyPolicy": "គោលការណ៍ឯកជនភាព",
   "footer.services.products": "ផលិតផល",
   "footer.services.solutions": "ដំណោះស្រាយ",
-  "footer.services.projectReference": "ឯកសារយោងគម្រោង",
+  "footer.services.projectReference": "គម្រោង",
   "footer.services.corporateReports": "របាយការណ៍សាជីវកម្ម",
   "footer.contact.ariaLabel": "ព័ត៌មានទំនាក់ទំនងរបស់ SchneiTec Trading",
   "footer.contact.phone": "ទូរស័ព្ទ",
@@ -450,6 +525,8 @@ const KHMER_TRANSLATIONS = {
   "dashboard.nav.huaweiCategories": "ប្រភេទ Huawei",
   "dashboard.nav.huaweiImages": "វិចិត្រសាល Huawei",
   "dashboard.nav.huaweiPdfs": "ឯកសារ PDF Huawei",
+  "dashboard.nav.chintReferences": "គម្រោង CHINT",
+  "dashboard.nav.huaweiReferences": "គម្រោង Huawei",
   "dashboard.nav.users": "អ្នកប្រើប្រាស់",
   "dashboard.nav.permissions": "សិទ្ធិបុគ្គលិក",
   "dashboard.nav.telegram": "ជំនួយ Telegram",
@@ -515,12 +592,38 @@ export const LanguageProvider = ({ children }) => {
   }, [language]);
 
   useLayoutEffect(() => {
+    let active = true;
+    let scheduledFrame = 0;
+
+    const scheduleTranslation = () => {
+      if (scheduledFrame) return;
+      scheduledFrame = window.requestAnimationFrame(() => {
+        scheduledFrame = 0;
+        if (active) translateRenderedPage(language);
+      });
+    };
+
     translateRenderedPage(language);
 
-    const root = document.getElementById("root");
-    if (!root || typeof MutationObserver === "undefined") return undefined;
+    if (language === "km") {
+      void loadGeneratedKhmerTranslations()
+        .then(() => {
+          if (active) translateRenderedPage(language);
+        })
+        .catch(() => {
+          // The manual Khmer translations remain available if the optional dictionary fails to load.
+        });
+    }
 
-    const observer = new MutationObserver(() => translateRenderedPage(language));
+    const root = document.getElementById("root");
+    if (!root || language !== "km" || typeof MutationObserver === "undefined") {
+      return () => {
+        active = false;
+        if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+      };
+    }
+
+    const observer = new MutationObserver(scheduleTranslation);
     observer.observe(root, {
       subtree: true,
       childList: true,
@@ -528,7 +631,11 @@ export const LanguageProvider = ({ children }) => {
       attributeFilter: TRANSLATABLE_ATTRIBUTES,
     });
 
-    return () => observer.disconnect();
+    return () => {
+      active = false;
+      observer.disconnect();
+      if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);
+    };
   }, [language]);
 
   const toggleLanguage = () => {

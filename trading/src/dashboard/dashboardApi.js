@@ -24,7 +24,8 @@ export const requestApi = async (
     controller.abort();
   }, timeoutMs);
   const abortRequest = () => controller.abort();
-  signal?.addEventListener("abort", abortRequest, { once: true });
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", abortRequest, { once: true });
 
   const options = { method, headers, signal: controller.signal };
   if (body instanceof FormData) {
@@ -51,18 +52,18 @@ export const requestApi = async (
 };
 
 export const fetchAllMachines = async (token) => {
-  const firstPage = await requestApi("/api/machines?page=1", { token });
-  const machines = [...(firstPage.data || [])];
-  const totalPages = firstPage.pagination?.totalPages || 1;
+  const firstPageResponse = await requestApi("/api/machines?page=1", { token });
+  const machines = [...(firstPageResponse.data || [])];
+  const totalPages = firstPageResponse.pagination?.totalPages || 1;
 
   if (totalPages <= 1) return machines;
 
   const pageBatchSize = 4;
-  for (let firstPage = 2; firstPage <= totalPages; firstPage += pageBatchSize) {
+  for (let pageStart = 2; pageStart <= totalPages; pageStart += pageBatchSize) {
     const pageBatch = await Promise.all(
       Array.from(
-        { length: Math.min(pageBatchSize, totalPages - firstPage + 1) },
-        (_, index) => requestApi(`/api/machines?page=${firstPage + index}`, { token }),
+        { length: Math.min(pageBatchSize, totalPages - pageStart + 1) },
+        (_, index) => requestApi(`/api/machines?page=${pageStart + index}`, { token }),
       ),
     );
     pageBatch.forEach((result) => machines.push(...(result.data || [])));

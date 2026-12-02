@@ -2,13 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { downloadReferenceDossier } from "./referenceDossier";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
+import { loadProjectReferences, parseReferenceSpecs, referenceImageUrl } from "../projectReferences";
 import "./ReferenceChint.css";
 
-const imageUrl = (source) => {
-  if (/^https?:\/\//i.test(source)) return source;
-  const assetPath = source.includes("/") ? source : `moreAccssories/${source}`;
-  return `${import.meta.env.BASE_URL}${assetPath.split("/").map(encodeURIComponent).join("/")}`;
-};
+const imageUrl = referenceImageUrl;
 const handleImageError = (event) => {
   event.currentTarget.onerror = null;
   event.currentTarget.src = imageUrl("list (4).jpg");
@@ -76,7 +73,7 @@ const featuredProject = {
 ];
 
 */
-const projects = [
+const fallbackProjects = [
   featuredProject,
   {
     id: "samanea-wellness-resort", title: "Samanea Wellness Resort", category: "Hospitality", sector: "hospitality",
@@ -213,14 +210,22 @@ const projects = [
   },
 ];
 
-const sectors = [
-  ["all", "All Projects"], ["residential", "Residential"], ["industrial", "Industrial"],
-  ["education", "Education"], ["healthcare", "Healthcare"], ["hospitality", "Hospitality"],
-  ["infrastructure", "Infrastructure"], ["energy", "Energy Storage"],
-];
-const regions = [...new Set(projects.map((project) => project.region))];
-const scales = [...new Set(projects.map((project) => project.scale))];
-const years = [...new Set(projects.map((project) => project.year))].sort((a, b) => b - a);
+const mapChintReference = (record) => ({
+  id: record.referenceCode || `reference-${record.id}`,
+  title: record.title,
+  category: record.category || "Project Reference",
+  sector: record.sector || "infrastructure",
+  location: record.location || record.stateCity || record.country || "Project location",
+  stateCity: record.stateCity || record.location || record.country || "",
+  region: record.region || record.country || "Cambodia",
+  scale: record.scale || record.category || "Infrastructure",
+  year: Number(record.year) || 0,
+  monthYear: record.monthYear || record.year || "",
+  image: record.image || "list (4).jpg",
+  alt: record.title || "Project reference",
+  description: record.description || "CHINT project reference.",
+  specs: parseReferenceSpecs(record.specs),
+});
 
 const Icon = ({ name }) => {
   const paths = {
@@ -286,12 +291,26 @@ const CustomerLogoSlider = () => {
 };
 
 const ReferenceChint = () => {
+  const [projects, setProjects] = useState(fallbackProjects);
   const [filters, setFilters] = useState({ sector: "all", region: "all", scale: "all", year: "all" });
   const [sort, setSort] = useState("source");
   const [view, setView] = useState("grid");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedProject, setSelectedProject] = useState(null);
   const dialogRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    // CHINT cards are API-owned. Force a fresh request so dashboard edits are visible immediately.
+    loadProjectReferences("chint", { force: true })
+      .then((rows) => {
+        if (active) setProjects(rows.map(mapChintReference));
+      })
+      .catch(() => {
+        // Keep the bundled references visible when the API is unavailable.
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -311,6 +330,25 @@ const ReferenceChint = () => {
     setFilters((previous) => ({ ...previous, [name]: value }));
     setVisibleCount(PAGE_SIZE);
   };
+
+  const sectorLabels = {
+    residential: "Residential",
+    industrial: "Industrial",
+    education: "Education",
+    healthcare: "Healthcare",
+    hospitality: "Hospitality",
+    infrastructure: "Infrastructure",
+    energy: "Energy Storage",
+  };
+  const sectors = [
+    ["all", "All Projects"],
+    ...[...new Set(projects.map((project) => project.sector).filter(Boolean))]
+      .map((sector) => [sector, sectorLabels[sector] || sector]),
+  ];
+  const regions = [...new Set(projects.map((project) => project.region).filter(Boolean))];
+  const scales = [...new Set(projects.map((project) => project.scale).filter(Boolean))];
+  const years = [...new Set(projects.map((project) => project.year).filter(Boolean))].sort((a, b) => b - a);
+  const featured = projects[0] || featuredProject;
 
   const filteredProjects = projects.filter((project) => (
     Object.entries(filters).every(([key, value]) => value === "all" || String(project[key]) === value)
@@ -341,12 +379,12 @@ const ReferenceChint = () => {
       <section className="chint-featured chint-container" aria-labelledby="chint-featured-title">
         <div className="chint-section-heading"><h2 id="chint-featured-title">Featured Strategic Reference</h2><a className="chint-text-link" href="#project-matrix">View Project History<Icon name="arrow" /></a></div>
         <article className="chint-featured-card">
-          <div className="chint-featured-media"><img src={imageUrl(featuredProject.image)} alt={featuredProject.alt} width="1280" height="720" onError={handleImageError} /><span className="chint-featured-badge">Flagship Implementation</span></div>
+          <div className="chint-featured-media"><img src={imageUrl(featured.image)} alt={featured.alt} width="1280" height="720" onError={handleImageError} /><span className="chint-featured-badge">Flagship Implementation</span></div>
           <div className="chint-featured-copy">
-            <h3>{featuredProject.title}</h3>
-            <p className="chint-location"><Icon name="pin" />{featuredProject.location}</p>
-            <div className="chint-spec-matrix"><h4>Technical Specification Matrix</h4><Specs items={featuredProject.specs} className="chint-matrix-grid" /></div>
-            <button className="chint-button chint-button--dark" type="button" onClick={() => setSelectedProject(featuredProject)}><Icon name="chip" />Technical Deep Dive</button>
+            <h3>{featured.title}</h3>
+            <p className="chint-location"><Icon name="pin" />{featured.location}</p>
+            <div className="chint-spec-matrix"><h4>Technical Specification Matrix</h4><Specs items={featured.specs} className="chint-matrix-grid" /></div>
+            <button className="chint-button chint-button--dark" type="button" onClick={() => setSelectedProject(featured)}><Icon name="chip" />Technical Deep Dive</button>
           </div>
         </article>
       </section>

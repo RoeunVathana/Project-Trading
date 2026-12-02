@@ -82,8 +82,16 @@ const ScrollReveal = ({ children }) => {
 
     registerTextTargets();
 
+    let textMutationFrame = 0;
+    const scheduleTextRegistration = () => {
+      if (textMutationFrame) return;
+      textMutationFrame = window.requestAnimationFrame(() => {
+        textMutationFrame = 0;
+        registerTextTargets();
+      });
+    };
     const textMutationObserver = "MutationObserver" in window
-      ? new MutationObserver(registerTextTargets)
+      ? new MutationObserver(scheduleTextRegistration)
       : null;
     textMutationObserver?.observe(scope, { childList: true, subtree: true });
 
@@ -119,6 +127,7 @@ const ScrollReveal = ({ children }) => {
       observer?.disconnect();
       textObserver?.disconnect();
       textMutationObserver?.disconnect();
+      if (textMutationFrame) window.cancelAnimationFrame(textMutationFrame);
       revealTargets.forEach((target) => {
         target.classList.remove("scroll-reveal", "is-visible");
         target.style.removeProperty("--reveal-delay");

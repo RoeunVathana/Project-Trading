@@ -130,6 +130,8 @@ const DashboardPage = () => {
       ["huaweiCategories", () => requestApi("/api/huawei-categories", { token }).then((result) => result.data || [])],
       ["huaweiImages", () => requestApi("/api/huawei-product-images", { token }).then((result) => result.data || [])],
       ["huaweiPdfs", () => requestApi("/api/huawei-product-pdfs", { token }).then((result) => result.data || [])],
+      ["chintReferences", () => requestApi("/api/chint-project-references", { token }).then((result) => result.data || [])],
+      ["huaweiReferences", () => requestApi("/api/huawei-project-references", { token }).then((result) => result.data || [])],
       ["telegram", () => requestApi("/api/telegram-support/manage", { token }).then((result) => result.data || [])],
       ["inquiries", () => requestApi("/api/inquiries/manage", { token }).then((result) => result.data || [])],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));
@@ -768,6 +770,8 @@ const DashboardPage = () => {
         ? record.image
         : resource === "huawei"
           ? record.baseImageUrl || huaweiImagesByProductId.get(Number(record.id))?.[0]?.imageUrl
+        : resource === "chintReferences" || resource === "huaweiReferences"
+          ? record.image
         : resource === "users"
           ? record.profileImage
           : record.imageUrl;
@@ -775,7 +779,7 @@ const DashboardPage = () => {
         <img
           className={`dashboard-thumb ${resource === "users" ? "dashboard-user-thumb" : ""}`}
           src={publicFileUrl(path)}
-          alt={resource === "huawei" ? `${record.productName || "Huawei product"} image` : resource === "users" ? `${record.name || record.email || "User"} profile` : ""}
+          alt={resource === "huawei" ? `${record.productName || "Huawei product"} image` : resource === "chintReferences" || resource === "huaweiReferences" ? `${record.title || "Project"} image` : resource === "users" ? `${record.name || record.email || "User"} profile` : ""}
         />
       ) : (
         resource === "users" ? (

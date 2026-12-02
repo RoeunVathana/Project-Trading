@@ -202,6 +202,12 @@
   font-weight: 800;
 }
 
+.dashboard-nav-submark svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
 .dashboard-nav-item:hover {
   background: var(--theme-surface-2);
   color: var(--theme-text-strong);
@@ -6567,6 +6573,59 @@ img.profile-avatar {
   outline-offset: 2px;
 }
 
+/* Keep the account controls visible while long navigation lists scroll inside the drawer. */
+.dashboard-sidebar {
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.dashboard-nav {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+/* Project forms are grouped and keep a usable action bar while the fields scroll. */
+.dashboard-form-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 920px);
+  overflow: hidden;
+}
+
+.dashboard-form-modal .dashboard-modal-heading {
+  flex: 0 0 auto;
+}
+
+.dashboard-form-modal .dashboard-form {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.dashboard-form-section-heading {
+  grid-column: 1 / -1;
+  margin-top: 7px;
+  padding: 9px 0 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--dash-accent) 18%, var(--theme-border));
+  color: var(--dash-accent-strong);
+  font-size: var(--text-caption-size);
+  font-weight: 800;
+  letter-spacing: 1.15px;
+  text-transform: uppercase;
+}
+
+.dashboard-form-section-heading:first-child {
+  margin-top: 0;
+}
+
 @media (max-width: 1150px) {
   .dashboard-sidebar { width: 230px; }
   .dashboard-main { margin-left: 230px; }
@@ -6883,6 +6942,101 @@ img.profile-avatar {
 @media (max-width: 760px) {
   :root[data-language="km"] .dashboard-shell .dashboard-page-heading h1 {
     font-size: clamp(1.7rem, 7vw, 2.35rem) !important;
+  }
+}
+
+/* Keep the catalog switcher and add button separated in the overview heading. */
+.overview-heading {
+  column-gap: 20px;
+}
+
+.overview-heading .dashboard-catalog-switcher {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+}
+
+.overview-heading > .dashboard-primary-button {
+  position: static;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+@media (max-width: 1050px) {
+  .overview-heading {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .overview-heading .dashboard-catalog-switcher {
+    margin: 0;
+  }
+
+  .overview-heading > .dashboard-primary-button {
+    margin-top: 2px;
+  }
+}
+
+/* Keep every desktop resource table inside the panel instead of forcing a
+   wide horizontal canvas with unused space and clipped first columns. */
+@media (min-width: 851px) {
+  .resource-panel .dashboard-table-wrap {
+    overflow-x: hidden;
+  }
+
+  .resource-panel .dashboard-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .resource-panel .dashboard-table th,
+  .resource-panel .dashboard-table td {
+    min-width: 0;
+    max-width: none;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+  }
+
+  .resource-panel .dashboard-table th {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .resource-panel .dashboard-table th.table-actions-heading,
+  .resource-panel .dashboard-table td.table-actions {
+    width: 150px !important;
+  }
+
+  .resource-panel .dashboard-table .dashboard-cell-text,
+  .resource-panel .dashboard-table td > a,
+  .resource-panel .dashboard-table td > .dashboard-file-link {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Image columns stay compact while all remaining columns share the space. */
+  .resource-panel-machines .dashboard-table th:first-child,
+  .resource-panel-machines .dashboard-table td:first-child,
+  .resource-panel-huawei .dashboard-table th:first-child,
+  .resource-panel-huawei .dashboard-table td:first-child,
+  .resource-panel-gallery .dashboard-table th:first-child,
+  .resource-panel-gallery .dashboard-table td:first-child,
+  .resource-panel-huaweiImages .dashboard-table th:first-child,
+  .resource-panel-huaweiImages .dashboard-table td:first-child,
+  .resource-panel-chintReferences .dashboard-table th:first-child,
+  .resource-panel-chintReferences .dashboard-table td:first-child,
+  .resource-panel-huaweiReferences .dashboard-table th:first-child,
+  .resource-panel-huaweiReferences .dashboard-table td:first-child {
+    width: 84px !important;
+  }
+
+  /* Older machine/user rules used percentage widths that added up to more
+     than 100%. Reset those hints so the shared table layout can fit cleanly. */
+  .resource-panel-machines .dashboard-table th:not(:first-child):not(:last-child),
+  .resource-panel-machines .dashboard-table td:not(:first-child):not(:last-child),
+  .resource-panel-users .dashboard-table th:not(:first-child):not(:last-child),
+  .resource-panel-users .dashboard-table td:not(:first-child):not(:last-child) {
+    width: auto !important;
   }
 }
 
