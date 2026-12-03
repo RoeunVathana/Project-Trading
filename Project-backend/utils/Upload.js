@@ -19,7 +19,6 @@ const allowedExtensions = new Set([
   ".gif",
   ".webp",
   ".bmp",
-  ".svg",
   ".tif",
   ".tiff",
 ]);
@@ -30,7 +29,6 @@ const allowedImageMimeTypes = new Map([
   [".gif", new Set(["image/gif"])],
   [".webp", new Set(["image/webp"])],
   [".bmp", new Set(["image/bmp", "image/x-ms-bmp"])],
-  [".svg", new Set(["image/svg+xml"])],
   [".tif", new Set(["image/tiff"])],
   [".tiff", new Set(["image/tiff"])],
 ]);

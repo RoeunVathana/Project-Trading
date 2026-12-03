@@ -101,6 +101,36 @@ const createCrudController = ({
         continue;
       }
 
+      if (definition.type === "url") {
+        if (typeof value !== "string") {
+          return {
+            error: field + " must be a valid HTTP or HTTPS URL" + (definition.nullable ? " or null." : "."),
+          };
+        }
+
+        const normalized = value.trim();
+        if (!normalized) {
+          if (requiredFields.includes(field)) return { error: field + " is required." };
+          values[field] = normalized;
+          continue;
+        }
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(normalized);
+        } catch {
+          return { error: field + " must be a valid HTTP or HTTPS URL." };
+        }
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+          return { error: field + " must use HTTP or HTTPS." };
+        }
+        if (normalized.length > 1000) {
+          return { error: field + " cannot exceed 1000 characters." };
+        }
+        values[field] = parsedUrl.toString();
+        continue;
+      }
+
       if (definition.type === "boolean") {
         const booleanValue =
           typeof value === "boolean"

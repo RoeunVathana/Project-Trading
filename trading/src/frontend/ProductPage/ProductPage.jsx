@@ -195,6 +195,7 @@ const ProductPage = () => {
   const [totalMachines, setTotalMachines] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [compareProducts, setCompareProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [searchTerm, setSearchTerm] = useState(initialSearchQuery);
   const [appliedSearch, setAppliedSearch] = useState(initialSearchQuery);
@@ -412,6 +413,16 @@ const ProductPage = () => {
     nextParams.delete("product");
     nextParams.delete("q");
     setSearchParams(nextParams);
+  };
+
+  const toggleCompareProduct = (product) => {
+    setCompareProducts((current) => {
+      const productKey = String(product.id);
+      const isSelected = current.some((item) => String(item.id) === productKey);
+      if (isSelected) return current.filter((item) => String(item.id) !== productKey);
+      if (current.length >= 3) return current;
+      return [...current, product];
+    });
   };
 
   const popularCategories = useMemo(() => {
@@ -847,6 +858,38 @@ const ProductPage = () => {
               </span>
             </div>
 
+            {compareProducts.length > 0 && (
+              <section className="product-compare-panel" aria-labelledby="product-compare-title">
+                <div className="product-compare-heading">
+                  <div>
+                    <span>PRODUCT COMPARISON</span>
+                    <h2 id="product-compare-title">Selected products ({compareProducts.length}/3)</h2>
+                  </div>
+                  <button type="button" className="product-compare-clear" onClick={() => setCompareProducts([])}>
+                    CLEAR ALL
+                  </button>
+                </div>
+                <div className="product-compare-grid">
+                  {compareProducts.map((product) => (
+                    <article className="product-compare-card" key={product.id}>
+                      <button
+                        type="button"
+                        className="product-compare-remove"
+                        aria-label={`Remove ${product.name} from comparison`}
+                        onClick={() => toggleCompareProduct(product)}
+                      >
+                        ×
+                      </button>
+                      <span>{product.category}</span>
+                      <strong>{product.name}</strong>
+                      <small>{product.model}</small>
+                    </article>
+                  ))}
+                </div>
+                {compareProducts.length >= 3 && <p className="product-compare-hint">Remove a product to compare a different one.</p>}
+              </section>
+            )}
+
             {/* PRODUCT GRID */}
 
             {loading && products.length === 0 ? (
@@ -908,9 +951,10 @@ const ProductPage = () => {
                       <button
                         type="button"
                         className="compare-button"
-                        onClick={() => console.log("Compare:", product)}
+                        aria-pressed={compareProducts.some((item) => String(item.id) === String(product.id))}
+                        onClick={() => toggleCompareProduct(product)}
                       >
-                        ADD TO COMPARE
+                        {compareProducts.some((item) => String(item.id) === String(product.id)) ? "REMOVE FROM COMPARE" : "ADD TO COMPARE"}
                       </button>
                     </div>
                   </article>

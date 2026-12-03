@@ -7,6 +7,8 @@ const ProjectReferenceRoute = (app) => {
   const chint = controller.forDivision("chint");
   const huawei = controller.forDivision("huawei");
 
+  app.get("/api/chint-project-references/manage", Authorization, requirePermission("chintreferences", "view"), chint.getAll);
+  app.get("/api/chint-project-references/manage/:id", Authorization, requirePermission("chintreferences", "view"), chint.getById);
   app.get("/api/chint-project-references", chint.getAll);
   app.get("/api/chint-project-references/:id", chint.getById);
   app.post("/api/chint-project-references", Authorization, requirePermission("chintreferences", "create"), uploadImage, chint.create);
@@ -14,6 +16,8 @@ const ProjectReferenceRoute = (app) => {
   app.patch("/api/chint-project-references/:id", Authorization, requirePermission("chintreferences", "update"), uploadImage, chint.update);
   app.delete("/api/chint-project-references/:id", Authorization, requirePermission("chintreferences", "delete"), chint.remove);
 
+  app.get("/api/huawei-project-references/manage", Authorization, requirePermission("huaweireferences", "view"), huawei.getAll);
+  app.get("/api/huawei-project-references/manage/:id", Authorization, requirePermission("huaweireferences", "view"), huawei.getById);
   app.get("/api/huawei-project-references", huawei.getAll);
   app.get("/api/huawei-project-references/:id", huawei.getById);
   app.post("/api/huawei-project-references", Authorization, requirePermission("huaweireferences", "create"), uploadImage, huawei.create);

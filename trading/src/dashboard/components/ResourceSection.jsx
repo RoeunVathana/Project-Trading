@@ -118,6 +118,7 @@ const ResourceSection = ({
                     }}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
+                      if (event.target.closest("button, a, input, select, textarea")) return;
                       event.preventDefault();
                       onView(record);
                     }}

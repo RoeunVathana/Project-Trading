@@ -1,4 +1,5 @@
 const DEFAULT_TTL = 30_000;
+const MAX_CACHE_ENTRIES = 50;
 
 const responseCache = new Map();
 const inFlightRequests = new Map();
@@ -28,6 +29,11 @@ export const fetchCachedJson = async (url, { ttl = DEFAULT_TTL, force = false } 
         throw new Error(result.message || `Request failed (${response.status}).`);
       }
       responseCache.set(cacheKey, { createdAt: Date.now(), data: result });
+      while (responseCache.size > MAX_CACHE_ENTRIES) {
+        const oldestKey = [...responseCache.entries()]
+          .reduce((oldest, entry) => entry[1].createdAt < oldest[1].createdAt ? entry : oldest)[0];
+        responseCache.delete(oldestKey);
+      }
       return result;
     })
     .finally(() => {

@@ -877,3 +877,144 @@ button {
     transition: none !important;
   }
 }
+
+/* Final site-wide typography layer. Keep page-specific layouts in their own
+   stylesheets while giving every screen the same readable text rhythm. */
+:root {
+  --font-family-khmer: "Noto Sans Khmer Local", "Kantumruy Pro", "Noto Sans Khmer", "Khmer OS Siemreap", "Khmer OS", "Leelawadee UI", "Nirmala UI", "Segoe UI", sans-serif;
+  --text-body-leading: 1.65;
+  --text-heading-leading: 1.16;
+  --text-control-leading: 1.45;
+}
+
+body {
+  color: var(--theme-text-primary);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+.page-transition {
+  color: var(--theme-text-primary);
+}
+
+.page-transition :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--theme-text-strong);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-weight: 700;
+  line-height: var(--text-heading-leading);
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.page-transition :where(h1) {
+  font-size: clamp(1.75rem, 3vw, 2.7rem);
+  line-height: 1.12;
+}
+
+.page-transition :where(h2) {
+  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  line-height: 1.2;
+}
+
+.page-transition :where(h3, h4, h5, h6) {
+  line-height: 1.32;
+}
+
+.page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  color: var(--theme-text-primary);
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+
+.page-transition :where(strong, b) {
+  color: var(--theme-text-strong);
+}
+
+.page-transition :where(small) {
+  color: var(--theme-text-muted);
+  line-height: 1.5;
+}
+
+.page-transition :where(label) {
+  color: var(--theme-text-primary);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.page-transition :where(a:not([class])) {
+  color: var(--theme-accent-text);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.page-transition :where(button, input, select, textarea) {
+  font: inherit;
+  font-kerning: normal;
+  line-height: var(--text-control-leading);
+  text-rendering: optimizeLegibility;
+}
+
+.page-transition :where(input, select, textarea) {
+  color: var(--theme-text-strong);
+}
+
+:root[data-language="km"] body,
+:root[data-language="km"] .page-transition,
+:root[data-language="km"] .page-transition :where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, figcaption, blockquote, a, button, label, input, select, textarea, small, strong, span) {
+  font-family: var(--font-family-khmer) !important;
+  font-kerning: normal;
+  letter-spacing: 0 !important;
+}
+
+:root[data-language="km"] .page-transition :where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: 600 !important;
+  line-height: 1.42 !important;
+}
+
+:root[data-language="km"] .page-transition :where(h1) {
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem) !important;
+}
+
+:root[data-language="km"] .page-transition :where(h2) {
+  font-size: clamp(1.3rem, 2.1vw, 1.95rem) !important;
+}
+
+:root[data-language="km"] .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  font-weight: 500;
+  line-height: 1.82 !important;
+}
+
+:root[data-language="km"] .page-transition :where(button, input, select, textarea, label, small) {
+  font-weight: 500;
+  line-height: 1.58 !important;
+}
+
+@media (max-width: 760px) {
+  .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+    line-height: 1.78;
+  }
+
+  :root[data-language="km"] .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+    line-height: 1.86 !important;
+  }
+
+  .page-transition :where(h1) {
+    font-size: clamp(1.6rem, 7vw, 2.3rem);
+  }
+
+  .page-transition :where(h2) {
+    font-size: clamp(1.35rem, 5.5vw, 1.9rem);
+  }
+
+  :root[data-language="km"] .page-transition :where(h1) {
+    font-size: clamp(1.45rem, 6.4vw, 1.95rem) !important;
+  }
+
+  :root[data-language="km"] .page-transition :where(h2) {
+    font-size: clamp(1.25rem, 5.1vw, 1.7rem) !important;
+  }
+}

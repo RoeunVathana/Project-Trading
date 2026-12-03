@@ -16,7 +16,6 @@ const ContactPage = lazy(() => import("./frontend/ContactPage/ContactPage"));
 const CompliancePage = lazy(() => import("./frontend/CompliancePage/CompliancePage"));
 const HomePage = lazy(() => import("./frontend/HomePage/HomePage"));
 const CapabilitiesPage = lazy(() => import("./frontend/CapabilitiesPage/CapabilitiesPage"));
-const ResourcesPage = lazy(() => import("./frontend/ResourcesPage/ResourcesPage"));
 const ProductDetail = lazy(() => import("./frontend/ProductPage/ProductDetail"));
 const ProductHuawei = lazy(() => import("./frontend/ProductHuawei/ProductHuawei"));
 const ProductHuaweiDetail = lazy(() => import("./frontend/ProductHuawei/ProductHuaweiDetail"));
@@ -134,7 +133,7 @@ const App = () => {
 
           <Route path="/capabilities/5" element={<CapabilitiesPage />} />
 
-          <Route path="/resources" element={<ResourcesPage />} />
+          <Route path="/resources" element={<Navigate to="/reference" replace />} />
         </Route>
 
         {/* Keep Home as the default destination for unknown public URLs. */}

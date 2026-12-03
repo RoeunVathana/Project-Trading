@@ -208,7 +208,7 @@ const ReferencePage = () => {
               filteredProjects.map((project) => (
                 <article className="reference-card" key={project.id}>
                   <div className="reference-image">
-                    <img src={project.image} alt={project.title} />
+                    <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
 
                     {project.status && (
                       <span

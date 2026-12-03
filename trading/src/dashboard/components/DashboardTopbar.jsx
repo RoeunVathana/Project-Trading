@@ -46,7 +46,11 @@ const DashboardTopbar = ({
         className="dashboard-menu-button"
         aria-label="Open navigation"
         onClick={() => setSidebarOpen(true)}
-      >☰</button>
+      >
+        <svg className="dashboard-menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
       <div className="dashboard-welcome">
         <span>{t("dashboard.dashboard", "Dashboard")}</span>
         <strong>{t("dashboard.welcome", "Welcome")} {accountName}!</strong>
@@ -106,7 +110,21 @@ const DashboardTopbar = ({
           theme === "dark" ? "dashboard.themeSwitchToLight" : "dashboard.themeSwitchToDark",
           `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
         )}
-      >{theme === "dark" ? "☼" : "◐"}</button>
+        aria-pressed={theme === "dark"}
+      >
+        <span className="dashboard-theme-icon" aria-hidden="true">
+          {theme === "dark" ? (
+            <svg viewBox="0 0 24 24" focusable="false">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />
+            </svg>
+          )}
+        </span>
+      </button>
       <div className="dashboard-account">
         {account?.profileImage ? (
           <img className="account-avatar" src={publicFileUrl(account.profileImage)} alt={`${accountName} profile`} />

@@ -30,7 +30,7 @@ const controller = createCrudController({
     locationCount: { type: "integer", min: 0 },
     storageKwh: { type: "number", min: 0, nullable: true },
     specs: { type: "string", nullable: true },
-    sourceUrl: { type: "string", nullable: true },
+    sourceUrl: { type: "url", nullable: true },
     displayOrder: { type: "integer", min: 0 },
     isPublished: { type: "boolean" },
   },
@@ -46,7 +46,7 @@ controller.getById = async (req, res) => {
   try {
     const where = { id };
     if (req.projectReferenceDivision) where.division = req.projectReferenceDivision;
-    if (!req.get("authorization")) where.isPublished = true;
+    if (!req.user) where.isPublished = true;
     const record = await ProjectReference.findOne({ where });
     if (!record) {
       return res.status(404).json({ success: false, message: "Project reference not found." });
@@ -78,7 +78,7 @@ controller.getAll = async (req, res) => {
     });
   }
 
-  const isPublicRequest = !req.get("authorization");
+  const isPublicRequest = !req.user;
   const onlyPublished = isPublicRequest || String(req.query.published).toLowerCase() === "true";
 
   try {

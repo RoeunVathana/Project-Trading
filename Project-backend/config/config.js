@@ -8,6 +8,7 @@ require("dotenv").config({
 const dialect = process.env.DB_DIALECT || "postgres";
 const useDatabaseUrl = Boolean(process.env.DATABASE_URL);
 const sslEnabled = String(process.env.DB_SSL || "").toLowerCase() === "true";
+const sslRejectUnauthorized = String(process.env.DB_SSL_REJECT_UNAUTHORIZED || "true").toLowerCase() !== "false";
 
 const baseConfig = {
   username: process.env.DB_USER || "postgres",
@@ -23,7 +24,7 @@ if (sslEnabled && dialect === "postgres") {
   baseConfig.dialectOptions = {
     ssl: {
       require: true,
-      rejectUnauthorized: false,
+      rejectUnauthorized: sslRejectUnauthorized,
     },
   };
 }

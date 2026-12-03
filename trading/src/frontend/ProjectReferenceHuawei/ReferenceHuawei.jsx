@@ -9,6 +9,15 @@ import "./ReferenceHuawei.css";
 const imageUrl = referenceImageUrl;
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCustomerHauwei/${encodeURIComponent(name)}`;
 const emptyFilters = { search: "", capacity: "", sector: "", region: "" };
+const safeExternalUrl = (value) => {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const parsedUrl = new URL(value.trim());
+    return ["http:", "https:"].includes(parsedUrl.protocol) ? parsedUrl.toString() : "";
+  } catch {
+    return "";
+  }
+};
 const mapHuaweiReference = (record) => ({
   id: record.referenceCode || `reference-${record.id}`,
   title: record.title,
@@ -22,7 +31,7 @@ const mapHuaweiReference = (record) => ({
   image: record.image || "list (4).jpg",
   alt: record.title || "Huawei project reference",
   location: record.location || record.stateCity || record.country || "Project location",
-  sourceUrl: record.sourceUrl || "",
+  sourceUrl: safeExternalUrl(record.sourceUrl),
   specs: parseReferenceSpecs(record.specs),
 });
 const customerLogos = [

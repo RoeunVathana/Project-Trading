@@ -130,8 +130,8 @@ const DashboardPage = () => {
       ["huaweiCategories", () => requestApi("/api/huawei-categories", { token }).then((result) => result.data || [])],
       ["huaweiImages", () => requestApi("/api/huawei-product-images", { token }).then((result) => result.data || [])],
       ["huaweiPdfs", () => requestApi("/api/huawei-product-pdfs", { token }).then((result) => result.data || [])],
-      ["chintReferences", () => requestApi("/api/chint-project-references", { token }).then((result) => result.data || [])],
-      ["huaweiReferences", () => requestApi("/api/huawei-project-references", { token }).then((result) => result.data || [])],
+      ["chintReferences", () => requestApi(RESOURCE_CONFIG.chintReferences.listEndpoint || RESOURCE_CONFIG.chintReferences.endpoint, { token }).then((result) => result.data || [])],
+      ["huaweiReferences", () => requestApi(RESOURCE_CONFIG.huaweiReferences.listEndpoint || RESOURCE_CONFIG.huaweiReferences.endpoint, { token }).then((result) => result.data || [])],
       ["telegram", () => requestApi("/api/telegram-support/manage", { token }).then((result) => result.data || [])],
       ["inquiries", () => requestApi("/api/inquiries/manage", { token }).then((result) => result.data || [])],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));

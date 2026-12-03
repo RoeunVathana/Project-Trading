@@ -3,7 +3,6 @@ const {
   MachineGallery,
   MachineSpec,
   Category,
-  sequelize,
 } = require("../models");
 const { Op, col, fn, where } = require("sequelize");
 const {
@@ -325,8 +324,6 @@ const getTopMachines = async (req, res) => {
 };
 
 const recordMachineView = async (req, res) => {
-  let transaction;
-
   try {
     const id = parseMachineId(req.params.id);
     if (!id) {
@@ -336,32 +333,24 @@ const recordMachineView = async (req, res) => {
       });
     }
 
-    transaction = await sequelize.transaction();
     const machine = await Machine.findByPk(id, {
-      attributes: ["id", "viewCount"],
-      transaction,
-      lock: transaction.LOCK.UPDATE,
+      attributes: ["id"],
     });
     if (!machine) {
-      await transaction.rollback();
       return res.status(404).json({
         success: false,
         message: "Machine not found.",
       });
     }
 
-    await machine.update(
-      {
-        viewCount: Number(machine.viewCount || 0) + 1,
-      },
-      { transaction },
-    );
-    await transaction.commit();
+    await Machine.increment("viewCount", {
+      by: 1,
+      where: { id },
+    });
     return res
       .status(200)
       .json({ success: true, message: "Machine view recorded." });
   } catch (error) {
-    if (transaction && !transaction.finished) await transaction.rollback();
     return handleDatabaseError(
       res,
       "Unable to record the machine view.",

@@ -145,7 +145,7 @@
   max-width: 720px;
   margin: 18px 0 0;
   color: var(--new-home-hero-text);
-  font-size: clamp(1.9rem, 2.45vw, 2.55rem);
+  font-size: clamp(1.75rem, 2.15vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.1;
@@ -280,7 +280,7 @@
 
 :root[data-language="km"] .new-home-hero h1 {
   max-width: 700px;
-  font-size: clamp(1.8rem, 2.2vw, 2.4rem);
+  font-size: clamp(1.65rem, 1.95vw, 2.15rem);
   font-weight: 600;
   line-height: 1.38;
   text-wrap: pretty;
@@ -314,7 +314,7 @@
 
 @media (max-width: 680px) {
   :root[data-language="km"] .new-home-hero h1 {
-    font-size: clamp(1.5rem, 6.5vw, 2rem);
+    font-size: clamp(1.45rem, 6vw, 1.9rem);
     line-height: 1.46;
   }
 

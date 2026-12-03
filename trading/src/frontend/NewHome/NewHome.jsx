@@ -177,7 +177,7 @@ const NewHome = () => {
           autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={slide.image}
           aria-hidden="true"
           onEnded={() => setActiveSlide((current) => (current + 1) % heroSlides.length)}
