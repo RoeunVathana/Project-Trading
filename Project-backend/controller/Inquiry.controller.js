@@ -44,7 +44,9 @@ const parsePayload = (body, { requireFields = false, allowStatus = false } = {})
     if (typeof body.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
       return { error: "email must be a valid email address." };
     }
-    values.email = body.email.trim().toLowerCase();
+    const email = body.email.trim().toLowerCase();
+    if (email.length > 254) return { error: "email cannot exceed 254 characters." };
+    values.email = email;
   } else if (requireFields) {
     return { error: "email is required." };
   }

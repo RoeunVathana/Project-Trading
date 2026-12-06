@@ -45,6 +45,43 @@ const allowedVideoExtensions = new Set([
   ".3gp",
 ]);
 
+const hasImageSignature = (filePath, extension) => {
+  let descriptor;
+  try {
+    descriptor = fs.openSync(filePath, "r");
+    const header = Buffer.alloc(12);
+    const bytesRead = fs.readSync(descriptor, header, 0, header.length, 0);
+    if (bytesRead < 4) return false;
+
+    const startsWith = (...bytes) => bytes.every((byte, index) => header[index] === byte);
+    switch (extension) {
+      case ".jpg":
+      case ".jpeg":
+        return startsWith(0xff, 0xd8, 0xff);
+      case ".png":
+        return startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+      case ".gif":
+        return header.subarray(0, 6).toString("ascii") === "GIF87a"
+          || header.subarray(0, 6).toString("ascii") === "GIF89a";
+      case ".webp":
+        return header.subarray(0, 4).toString("ascii") === "RIFF"
+          && header.subarray(8, 12).toString("ascii") === "WEBP";
+      case ".bmp":
+        return header.subarray(0, 2).toString("ascii") === "BM";
+      case ".tif":
+      case ".tiff":
+        return (startsWith(0x49, 0x49, 0x2a, 0x00) || startsWith(0x4d, 0x4d, 0x00, 0x2a));
+      default:
+        return false;
+    }
+  } catch (error) {
+    void logError("ImageFileValidation", error);
+    return false;
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+  }
+};
+
 fs.mkdirSync(imageDirectory, { recursive: true });
 fs.mkdirSync(videoDirectory, { recursive: true });
 
@@ -91,8 +128,7 @@ const machineMediaUpload = multer({
       return callback(null, true);
     }
 
-    const isVideoMime =
-      file.mimetype === "application/octet-stream" || file.mimetype.startsWith("video/");
+    const isVideoMime = typeof file.mimetype === "string" && file.mimetype.startsWith("video/");
     if (file.fieldname === "video" && allowedVideoExtensions.has(extension) && isVideoMime) {
       return callback(null, true);
     }
@@ -144,6 +180,13 @@ const uploadMachineMedia = (req, res, next) => {
         message: `Image too large. Maximum size is ${MAX_IMAGE_SIZE_MB}MB.`,
       });
     }
+    if (imageFile && !hasImageSignature(imageFile.path, path.extname(imageFile.originalname).toLowerCase())) {
+      discardMachineMedia(req);
+      return res.status(400).json({
+        success: false,
+        message: "The uploaded image content is invalid.",
+      });
+    }
 
     req.file = imageFile;
     req.videoFile = videoFile;
@@ -153,7 +196,18 @@ const uploadMachineMedia = (req, res, next) => {
 
 const uploadImage = (req, res, next) => {
   multerUpload.single("image")(req, res, (error) => {
-    if (!error) return next();
+    if (!error) {
+      if (req.file && !hasImageSignature(req.file.path, path.extname(req.file.originalname).toLowerCase())) {
+        removeImage(getImageUrl(req.file));
+        return res.status(400).json({
+          success: false,
+          message: "The uploaded image content is invalid.",
+        });
+      }
+      return next();
+    }
+
+    if (req.file) removeImage(getImageUrl(req.file));
 
     const isTooLarge =
       error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";

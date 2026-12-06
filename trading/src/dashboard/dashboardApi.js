@@ -4,7 +4,7 @@ export const TOKEN_KEY = "efs-dashboard-token";
 
 export const savedToken = () => {
   try {
-    return window.localStorage.getItem(TOKEN_KEY) || "";
+    return window.sessionStorage.getItem(TOKEN_KEY) || "";
   } catch {
     return "";
   }

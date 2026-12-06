@@ -205,7 +205,7 @@ const DashboardPage = () => {
       .catch(() => {
         if (!active) return;
         try {
-          window.localStorage.removeItem(TOKEN_KEY);
+          window.sessionStorage.removeItem(TOKEN_KEY);
         } catch {
           // Authentication can still be cleared for this page session.
         }
@@ -638,9 +638,9 @@ const DashboardPage = () => {
       });
       const nextToken = loginResult.data.token;
       try {
-        window.localStorage.setItem(TOKEN_KEY, nextToken);
+        window.sessionStorage.setItem(TOKEN_KEY, nextToken);
       } catch {
-        // The token remains usable for this session if local storage is blocked.
+        // The token remains usable for this session if session storage is blocked.
       }
       setToken(nextToken);
       setAccount(loginResult.data.user);
@@ -664,7 +664,7 @@ const DashboardPage = () => {
 
   const signOut = () => {
     try {
-      window.localStorage.removeItem(TOKEN_KEY);
+      window.sessionStorage.removeItem(TOKEN_KEY);
     } catch {
       // Clear the in-memory session even if storage is unavailable.
     }

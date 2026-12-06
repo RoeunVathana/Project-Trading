@@ -9,7 +9,10 @@ const inFlightRequests = new Map();
  * list, detail page, and download page from downloading the same JSON again
  * when a visitor moves through the catalog.
  */
-export const fetchCachedJson = async (url, { ttl = DEFAULT_TTL, force = false } = {}) => {
+export const fetchCachedJson = async (
+  url,
+  { ttl = DEFAULT_TTL, force = false, timeoutMs = 15_000 } = {},
+) => {
   const cacheKey = String(url);
   const now = Date.now();
   const cached = responseCache.get(cacheKey);
@@ -18,11 +21,16 @@ export const fetchCachedJson = async (url, { ttl = DEFAULT_TTL, force = false } 
     return cached.data;
   }
 
-  if (!force && inFlightRequests.has(cacheKey)) {
+  if (inFlightRequests.has(cacheKey)) {
     return inFlightRequests.get(cacheKey);
   }
 
-  const request = fetch(cacheKey, force ? { cache: "no-store" } : undefined)
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  const request = fetch(cacheKey, {
+    ...(force ? { cache: "no-store" } : {}),
+    signal: controller.signal,
+  })
     .then(async (response) => {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -36,7 +44,14 @@ export const fetchCachedJson = async (url, { ttl = DEFAULT_TTL, force = false } 
       }
       return result;
     })
+    .catch((error) => {
+      if (error?.name === "AbortError") {
+        throw new Error("The request timed out. Please try again.", { cause: error });
+      }
+      throw error;
+    })
     .finally(() => {
+      window.clearTimeout(timeoutId);
       inFlightRequests.delete(cacheKey);
     });
 

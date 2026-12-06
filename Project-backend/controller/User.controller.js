@@ -7,6 +7,7 @@ const { getImageUrl, removeImage } = require("../utils/Upload");
 const { normalizePermissions } = require("../middlewares/Authorization");
 
 const USER_ROLES = ["admin", "staff"];
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
 const discardUploadedImage = (req) => {
   if (req.file) removeImage(getImageUrl(req.file));
@@ -33,6 +34,7 @@ const createAccessToken = (user) => {
     secret,
     {
       subject: String(user.id),
+      algorithm: "HS256",
       expiresIn: process.env.TOKEN_EXPIRES_IN || "1d",
     },
   );
@@ -268,6 +270,12 @@ const login = async (req, res) => {
     }
 
     const identifier = identifierValue.trim().toLowerCase();
+    if (identifier.length > 254 || Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid name/email or password.",
+      });
+    }
     const user = await User.findOne({
       where: {
         [Op.or]: [
@@ -277,7 +285,11 @@ const login = async (req, res) => {
       },
     });
 
-    if (!user || !(await bcrypt.compare(password, user.password))) {
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user?.password || DUMMY_PASSWORD_HASH,
+    );
+    if (!user || !passwordMatches) {
       return res.status(401).json({
         success: false,
         message: "Invalid name/email or password.",

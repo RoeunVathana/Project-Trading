@@ -1,7 +1,7 @@
 require("dotenv").config({ quiet: true });
 
 const express = require("express");
-const path = require("path"); // <-- Add this
+const path = require("path");
 const db = require("./models");
 const cors = require("cors");
 const { logError } = require("./middlewares/LogError");
@@ -20,6 +20,22 @@ if (process.env.NODE_ENV === "production" && !corsOrigins.length) {
   throw new Error("CORS_ORIGINS must be configured in production.");
 }
 
+const PUBLIC_CACHE_PATHS = [
+  /^\/categories(?:\/top|\/[1-9]\d*)?$/,
+  /^\/machines(?:\/top|\/[1-9]\d*)?$/,
+  /^\/machine-galleries(?:\/[1-9]\d*)?$/,
+  /^\/machine-specs(?:\/[1-9]\d*)?$/,
+  /^\/machine-pdfs(?:\/[1-9]\d*)?$/,
+  /^\/huawei(?:\/[1-9]\d*)?$/,
+  /^\/huawei-categories(?:\/[1-9]\d*)?$/,
+  /^\/huawei-product-images(?:\/[1-9]\d*)?$/,
+  /^\/huawei-product-pdfs(?:\/[1-9]\d*)?$/,
+  /^\/(?:chint|huawei)-project-references(?:\/[1-9]\d*)?$/,
+  /^\/telegram-support$/,
+];
+
+const isPublicCachePath = (pathname) => PUBLIC_CACHE_PATHS.some((pattern) => pattern.test(pathname));
+
 // Middleware
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -28,6 +44,7 @@ app.use((req, res, next) => {
     "X-Frame-Options": "DENY",
     "X-DNS-Prefetch-Control": "off",
     "X-Download-Options": "noopen",
+    "X-Permitted-Cross-Domain-Policies": "none",
     "Origin-Agent-Cluster": "?1",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -56,11 +73,13 @@ app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 // Authenticated dashboard requests stay uncached so permission/profile changes
 // are reflected immediately.
 app.use("/api", (req, res, next) => {
-  const isPublicCatalogRequest = !req.path.startsWith("/users");
-  if (req.method === "GET" && isPublicCatalogRequest && !req.get("authorization")) {
+  const isPublicCatalogRequest = req.method === "GET"
+    && !req.get("authorization")
+    && isPublicCachePath(req.path);
+  if (isPublicCatalogRequest) {
     res.set("Cache-Control", "public, max-age=15, stale-while-revalidate=30");
   } else {
-    res.set("Cache-Control", "no-store");
+    res.set("Cache-Control", "no-store, private");
   }
   next();
 });
@@ -68,6 +87,7 @@ app.use("/api", (req, res, next) => {
 // Uploaded media uses unique filenames, so cache it aggressively between visits.
 const mediaStaticOptions = {
   maxAge: "30d",
+  immutable: true,
   etag: true,
   lastModified: true,
 };
@@ -103,10 +123,17 @@ ProjectReferenceRoute(app);
 TelegramSupportRoute(app);
 InquiryRoute(app);
 
+app.use("/api", (_req, res) => {
+  return res.status(404).json({ success: false, message: "API route not found." });
+});
+
 app.use((error, _req, res, next) => {
   if (res.headersSent) return next(error);
   if (error?.type === "entity.too.large") {
     return res.status(413).json({ success: false, message: "Request body is too large." });
+  }
+  if (error?.type === "entity.parse.failed") {
+    return res.status(400).json({ success: false, message: "Request body contains invalid JSON." });
   }
   if (error?.message === "CORS origin is not allowed.") {
     return res.status(403).json({ success: false, message: "Origin is not allowed." });
@@ -118,10 +145,11 @@ app.use((error, _req, res, next) => {
   });
 });
 
-// Sync database
-db.sequelize
-  .sync()
-  .then(async () => {
+const initializeDatabase = async () => {
+  if (process.env.NODE_ENV === "production") {
+    await db.sequelize.authenticate();
+  } else {
+    await db.sequelize.sync();
     const queryInterface = db.sequelize.getQueryInterface();
     const usersTable = await queryInterface.describeTable("Users");
     if (!usersTable.profileImage) {
@@ -234,9 +262,15 @@ db.sequelize
         allowNull: true,
       });
     }
-    console.log("Database synced");
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((error) => logError("DatabaseSync", error));
+  }
+
+  console.log("Database ready");
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+initializeDatabase().catch((error) => {
+  void logError("DatabaseSync", error);
+  process.exitCode = 1;
+});

@@ -82,6 +82,7 @@ const isPdfFile = (filePath) => {
 const uploadPdf = (req, res, next) => {
   multerUpload.single("file")(req, res, (error) => {
     if (error) {
+      if (req.file) removePdf(getPdfUrl(req.file));
       const isTooLarge = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
       return res.status(isTooLarge ? 413 : 400).json({
         success: false,

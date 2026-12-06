@@ -793,6 +793,28 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .page-transition :where(
+    button:not(:disabled),
+    a[class*="button"],
+    a[class*="-btn"],
+    a[class*="cta"],
+    a[role="button"]
+  ) {
+    transition-property: transform, box-shadow, background-color, border-color, color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-standard);
+  }
+
+  .page-transition :where(
+    button:not(:disabled),
+    a[class*="button"],
+    a[class*="-btn"],
+    a[class*="cta"],
+    a[role="button"]
+  ):hover {
+    transform: translate3d(0, -2px, 0);
+  }
+
   .product-card,
   .reference-card,
   .analytics-card,
@@ -848,6 +870,17 @@ button {
   a[role="button"]:active {
     transform: translate3d(0, 1px, 0) scale(0.985);
   }
+}
+
+.page-transition :where(
+  button:not(:disabled),
+  a[class*="button"],
+  a[class*="-btn"],
+  a[class*="cta"],
+  a[role="button"]
+):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--theme-focus) 38%, transparent);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

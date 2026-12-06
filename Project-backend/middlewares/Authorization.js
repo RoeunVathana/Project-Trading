@@ -46,6 +46,8 @@ const hasPermission = (user, resource, action) => {
   return normalizePermissions(user?.permissions).includes(permission);
 };
 
+const verifyAccessToken = (token, secret) => jwt.verify(token, secret, { algorithms: ["HS256"] });
+
 const Authorization = async (req, res, next) => {
   const secret = process.env.TOKEN_SECRET;
   if (!secret) {
@@ -67,7 +69,7 @@ const Authorization = async (req, res, next) => {
   }
 
   try {
-    const payload = jwt.verify(match[1].trim(), secret);
+    const payload = verifyAccessToken(match[1].trim(), secret);
     if (!payload || typeof payload !== "object" || !payload.sub) {
       return res.status(401).json({
         success: false,
@@ -151,6 +153,7 @@ module.exports.requireRole = requireRole;
 module.exports.requirePermission = requirePermission;
 module.exports.hasPermission = hasPermission;
 module.exports.normalizePermissions = normalizePermissions;
+module.exports.verifyAccessToken = verifyAccessToken;
 module.exports.USER_ROLES = USER_ROLES;
 module.exports.PERMISSION_ACTIONS = PERMISSION_ACTIONS;
 module.exports.PERMISSION_RESOURCES = PERMISSION_RESOURCES;

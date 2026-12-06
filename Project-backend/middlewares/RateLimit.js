@@ -21,6 +21,7 @@ const createRateLimiter = ({ windowMs, max, message }) => {
     clients.set(key, entry);
     res.set("RateLimit-Limit", String(max));
     res.set("RateLimit-Remaining", String(Math.max(0, max - entry.count)));
+    res.set("RateLimit-Reset", String(Math.max(0, Math.ceil((entry.startedAt + windowMs - now) / 1000))));
 
     if (entry.count > max) {
       const retryAfter = Math.max(1, Math.ceil((entry.startedAt + windowMs - now) / 1000));

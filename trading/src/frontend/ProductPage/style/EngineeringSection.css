@@ -93,37 +93,54 @@
 
     align-items: center;
 
-    width: 225px;
+    width: 240px;
 }
 
 .engineering-primary-button {
-    width: 176px;
-    height: 37px;
+    display: inline-flex;
+    width: 100%;
+    max-width: 212px;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
 
-    border: 1px solid #287eff;
+    border: 1px solid transparent;
+    border-radius: 6px;
 
-    background: #287eff;
+    background: linear-gradient(135deg, #3185ff 0%, #1265d6 100%);
 
-    color: var(--theme-text-strong);
+    color: var(--theme-text-on-accent);
 
     font-family: inherit;
 
     font-size: var(--text-control-size);
     font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
 
     cursor: pointer;
 
-    transition: all 0.25s ease;
+    box-shadow: 0 8px 18px rgba(18, 101, 214, 0.2);
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .engineering-primary-button:hover {
-    background: #1265d6;
-
-    border-color: #1265d6;
+    background: linear-gradient(135deg, #4491ff 0%, #075bbb 100%);
+    box-shadow: 0 10px 22px rgba(18, 101, 214, 0.3);
+    transform: translateY(-2px);
 }
 
 .engineering-primary-button:active {
-    transform: scale(0.98);
+    transform: translateY(0);
+    box-shadow: 0 5px 12px rgba(18, 101, 214, 0.2);
+}
+
+.engineering-primary-button:focus-visible,
+.engineering-outline-button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--theme-accent-text) 35%, transparent);
+    outline-offset: 3px;
 }
 
 .engineering-consultation-action span {
@@ -189,10 +206,15 @@
 .engineering-outline-button {
     flex-shrink: 0;
 
-    width: 134px;
-    height: 39px;
+    display: inline-flex;
+    min-width: 170px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 22px;
 
-    border: 1px solid #287eff;
+    border: 1.5px solid var(--theme-accent-text);
+    border-radius: 6px;
 
     background: transparent;
 
@@ -202,20 +224,25 @@
 
     font-size: var(--text-control-size);
     font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
 
     cursor: pointer;
 
-    transition: all 0.25s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .engineering-outline-button:hover {
-    background: #287eff;
+    background: var(--theme-accent-text);
 
-    color: var(--theme-text-strong);
+    color: var(--theme-text-on-accent);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--theme-accent-text) 25%, transparent);
+    transform: translateY(-2px);
 }
 
 .engineering-outline-button:active {
-    transform: scale(0.98);
+    transform: translateY(0);
 }
 
 
@@ -297,11 +324,11 @@
     }
 
     .engineering-consultation-action {
-        width: 190px;
+        width: 220px;
     }
 
     .engineering-primary-button {
-        width: 165px;
+        max-width: 212px;
         font-size: var(--text-control-size);
     }
 
@@ -370,8 +397,9 @@
 
     .engineering-primary-button {
         width: 100%;
+        max-width: none;
 
-        height: 40px;
+        min-height: 48px;
 
         font-size: var(--text-control-size);
     }
@@ -407,8 +435,8 @@
 
     .engineering-outline-button {
         width: 100%;
-
-        height: 40px;
+        min-width: 0;
+        min-height: 48px;
 
         font-size: var(--text-control-size);
     }

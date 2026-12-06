@@ -32,6 +32,7 @@ const REQUIRED_FIELDS = ["name", "model", "categoryId"];
 const REQUIRED_STRING_FIELDS = ["name", "model"];
 const CATALOG_DIVISIONS = new Set(["chint", "factory"]);
 const MACHINE_PAGE_SIZE = 10;
+const MAX_MACHINE_PAGE = 100_000;
 
 const categoryAssociation = () => ({
   model: Category,
@@ -157,10 +158,10 @@ const getMachines = async (req, res) => {
   try {
     const pageValue = req.query.page === undefined ? "1" : req.query.page;
     const page = Number(pageValue);
-    if (!Number.isSafeInteger(page) || page < 1) {
+    if (!Number.isSafeInteger(page) || page < 1 || page > MAX_MACHINE_PAGE) {
       return res.status(400).json({
         success: false,
-        message: "page must be a positive integer.",
+        message: `page must be an integer between 1 and ${MAX_MACHINE_PAGE}.`,
       });
     }
 
