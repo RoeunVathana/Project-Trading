@@ -196,6 +196,8 @@ const ReferenceHuawei = () => {
         </div>
       </section>
 
+      <CustomerLogoSlider />
+
       <section className={`hr-filters${filtersOpen ? " is-open" : ""}`} id="huawei-reference-filters" aria-label="Filter project references">
         <div className="hr-container">
           <button className="hr-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="huawei-reference-filter-content" onClick={() => setFiltersOpen((open) => !open)}>
@@ -259,8 +261,6 @@ const ReferenceHuawei = () => {
           <label className="hr-page-size"><span className="hr-sr-only">Projects per page</span><select aria-label="Projects per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>{[9, 6, 3].map((size) => <option key={size} value={size}>{size} per page</option>)}</select></label>
         </nav>
       </div>
-
-      <CustomerLogoSlider />
 
       <dialog className="hr-dialog" ref={dialogRef} aria-labelledby="hr-dialog-title" onCancel={() => setSelectedProject(null)} onClick={(event) => {
         if (event.target !== event.currentTarget) return;

@@ -397,7 +397,7 @@ const KHMER_TRANSLATIONS = {
   "nav.collection.huawei": "ផលិតផល HUAWEI",
   "nav.collection.factory": "រោងចក្រ",
   "nav.solution.low-voltage": "វ៉ុលទាប",
-  "nav.solution.power-transmission-distribution": "ការបញ្ជូន និងចែកចាយថាមពល",
+  "nav.solution.power-transmission-distribution": "វ៉ុលមធ្យម (LV និង HV)",
   "nav.solution.instruments-meters": "ឧបករណ៍វាស់វែង",
   "nav.solution.residential-solution": "ដំណោះស្រាយសម្រាប់លំនៅដ្ឋាន",
   "nav.solution.commercial-industrial-solutions": "ដំណោះស្រាយពាណិជ្ជកម្ម និងឧស្សាហកម្ម",

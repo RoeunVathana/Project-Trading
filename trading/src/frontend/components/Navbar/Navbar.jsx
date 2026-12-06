@@ -94,7 +94,7 @@ const productCollections = [
       },
       {
         id: "power-transmission-distribution",
-        label: "Power Transmission and Distribution",
+        label: "Medium Voltage (LV & HV)",
         products: [
           { id: "transmission", label: "Transmission" },
           { id: "distribution", label: "Distribution" },
@@ -151,7 +151,7 @@ const productCollections = [
     solutions: [
       {
         id: "power-transmission-distribution",
-        label: "Power Transmission and Distribution",
+        label: "Medium Voltage (LV & HV)",
         products: [
           { id: "transmission", label: "Transmission" },
           { id: "distribution", label: "Distribution" },

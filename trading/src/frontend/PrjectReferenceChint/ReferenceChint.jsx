@@ -376,6 +376,8 @@ const ReferenceChint = () => {
         </div>
       </section>
 
+      <CustomerLogoSlider />
+
       <section className="chint-featured chint-container" aria-labelledby="chint-featured-title">
         <div className="chint-section-heading"><h2 id="chint-featured-title">Featured Strategic Reference</h2><a className="chint-text-link" href="#project-matrix">View Project History<Icon name="arrow" /></a></div>
         <article className="chint-featured-card">
@@ -424,8 +426,6 @@ const ReferenceChint = () => {
           {remaining > 0 && <div className="chint-load-more"><button className="chint-button chint-button--outline" type="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>Load More References ({remaining.toLocaleString()} remaining)</button></div>}
         </div>
       </section>
-
-      <CustomerLogoSlider />
 
       <section className="chint-hubs" aria-labelledby="chint-hubs-title">
         <div className="chint-container"><div className="chint-hubs-copy">
