@@ -3,6 +3,7 @@ import { useTheme } from "../frontend/components/ThemeContext";
 import { useLanguage } from "../frontend/components/LanguageContext";
 import { clearCachedJson } from "../frontend/apiCache";
 import "./dashboard.css";
+import "./dashboard-motion.css";
 
 import AuthGate from "./components/AuthGate";
 import DashboardOverview from "./components/DashboardOverview";
@@ -890,6 +891,7 @@ const DashboardPage = () => {
               </button>
             </div>
           )}
+          <div className="dashboard-view-stage" key={activeSection}>
           {activeSection === "overview" ? (
             <DashboardOverview
               records={records}
@@ -937,6 +939,7 @@ const DashboardPage = () => {
               canManagePermissions={activeSection === "users" && canManageUsers}
             />
           )}{" "}
+          </div>
         </main>
       </div>
       {notice && (

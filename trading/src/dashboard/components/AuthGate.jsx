@@ -84,19 +84,21 @@ const AuthGate = ({
 
   return (
     <main className="dashboard-auth-screen" data-theme={theme}>
-      <button type="button" className="dashboard-auth-language" onClick={toggleLanguage}>
+      <div className="dashboard-auth-controls">
+        <button type="button" className="dashboard-auth-language" onClick={toggleLanguage}>
         <LanguageFlag country="gb" active={language === "en"} />
         <span>{language === "en" ? "EN" : "ខ្មែរ"}</span>
         <span aria-hidden="true">/</span>
         <LanguageFlag country="kh" active={language === "km"} />
         <span>{language === "km" ? "EN" : "ខ្មែរ"}</span>
-      </button>
-      <button type="button" className="dashboard-auth-theme" onClick={toggleTheme}>
+        </button>
+        <button type="button" className="dashboard-auth-theme" onClick={toggleTheme}>
         {t(
           theme === "dark" ? "dashboard.themeSwitchToLight" : "dashboard.themeSwitchToDark",
           `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
         )}
-      </button>
+        </button>
+      </div>
       <section className="dashboard-auth-card">
         <aside className="dashboard-auth-aside">
           <div className="dashboard-auth-brand">

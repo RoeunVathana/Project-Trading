@@ -81,6 +81,7 @@
   --text-heading-tracking: -0.02em;
   --motion-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-standard: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-spring: 480ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-page: 640ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-slow: 420ms cubic-bezier(0.22, 1, 0.36, 1);
   --theme-surface-0: #071512;
@@ -301,17 +302,17 @@ textarea {
 
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 24px, 0);
+  transform: translate3d(0, 24px, 0) scale(0.985);
   transition:
     opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--motion-spring);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
 .scroll-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .text-reveal {
@@ -864,6 +865,26 @@ button {
   .similar-product-card:hover .similar-product-image img {
     transform: scale(1.045);
     filter: saturate(1.06);
+  }
+
+  .page-transition :where(
+    .product-card,
+    .reference-card,
+    .analytics-card,
+    .compliance-card,
+    .lifecycle-card,
+    .hardware-card,
+    .np-project-card,
+    .contact-network-card,
+    .contact-office,
+    .contact-training-card,
+    .smart-module-feature-card,
+    .smart-module-benefit-card,
+    .smart-energy-benefit-card,
+    .similar-product-card,
+    .helpful-link-card
+  ):hover {
+    box-shadow: 0 18px 42px color-mix(in srgb, var(--theme-accent-text) 13%, transparent);
   }
 
   button:not(:disabled):active,

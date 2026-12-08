@@ -1,0 +1,669 @@
+/* Dashboard motion layer: calm, responsive, and data-first. */
+
+.dashboard-shell {
+  animation: dashboard-shell-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dashboard-auth-screen {
+  animation: dashboard-shell-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dashboard-auth-card {
+  animation: dashboard-auth-card-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.dashboard-auth-aside {
+  animation: dashboard-auth-aside-reveal 760ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.dashboard-auth-form-panel {
+  animation: dashboard-auth-form-reveal 700ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.dashboard-topbar {
+  background: color-mix(in srgb, var(--theme-surface-1) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: dashboard-topbar-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.dashboard-content {
+  animation: dashboard-content-reveal 680ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+.dashboard-view-stage {
+  animation: dashboard-stage-reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dashboard-view-stage > .dashboard-page-heading {
+  animation: dashboard-section-reveal 560ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+.dashboard-metrics > .dashboard-metric-card {
+  animation: dashboard-card-reveal 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dashboard-metrics > .dashboard-metric-card:nth-child(1) { animation-delay: 120ms; }
+.dashboard-metrics > .dashboard-metric-card:nth-child(2) { animation-delay: 170ms; }
+.dashboard-metrics > .dashboard-metric-card:nth-child(3) { animation-delay: 220ms; }
+.dashboard-metrics > .dashboard-metric-card:nth-child(4) { animation-delay: 270ms; }
+
+.dashboard-view-stage > .dashboard-overview-insights,
+.dashboard-view-stage > .dashboard-overview-grid {
+  animation: dashboard-section-reveal 650ms cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+}
+
+.dashboard-view-stage > .dashboard-overview-grid {
+  animation-delay: 260ms;
+}
+
+.dashboard-nav-item {
+  position: relative;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.dashboard-nav-item::before {
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--dash-accent);
+  content: "";
+  opacity: 0;
+  transform: scaleY(0.35);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dashboard-nav-item.active::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.dashboard-nav-item:focus-visible {
+  transform: translateX(3px);
+}
+
+.dashboard-nav-icon {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms ease;
+}
+
+.dashboard-nav-item:focus-visible .dashboard-nav-icon {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+.dashboard-metric-card,
+.dashboard-overview-insights .dashboard-panel,
+.dashboard-overview-grid .dashboard-panel {
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, border-color 220ms ease;
+}
+
+.metric-card-top b,
+.quick-action-mark,
+.recent-machine-icon {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.quick-actions-list button {
+  transition: color 180ms ease, background-color 180ms ease, padding-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.recent-machine-row {
+  transition: background-color 180ms ease, padding-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dashboard-global-search:focus-within {
+  border-color: color-mix(in srgb, var(--dash-accent) 58%, var(--theme-border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dash-accent) 12%, transparent);
+}
+
+.dashboard-global-search,
+.dashboard-icon-button,
+.dashboard-refresh-button,
+.dashboard-language-switch,
+.account-action,
+.dashboard-primary-button,
+.dashboard-secondary-button,
+.dashboard-danger-button {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease, color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-nav-item:hover {
+    transform: translateX(3px);
+  }
+
+  .dashboard-nav-item:hover .dashboard-nav-icon {
+    transform: scale(1.12) rotate(-4deg);
+  }
+
+  .dashboard-metric-card:hover,
+  .dashboard-overview-insights .dashboard-panel:hover,
+  .dashboard-overview-grid .dashboard-panel:hover {
+    border-color: color-mix(in srgb, var(--dash-accent) 38%, var(--theme-border));
+    box-shadow: 0 18px 42px color-mix(in srgb, var(--dash-accent) 16%, transparent);
+    transform: translateY(-5px);
+  }
+
+  .dashboard-metric-card:hover .metric-card-top b,
+  .recent-machine-row:hover .recent-machine-icon {
+    background: color-mix(in srgb, var(--dash-accent) 18%, var(--theme-surface-2));
+    box-shadow: 0 7px 15px color-mix(in srgb, var(--dash-accent) 16%, transparent);
+    transform: scale(1.1) rotate(-5deg);
+  }
+
+  .quick-actions-list button:hover {
+    padding-left: 8px;
+    background: color-mix(in srgb, var(--dash-accent) 6%, transparent);
+  }
+
+  .quick-actions-list button:hover .quick-action-mark {
+    transform: scale(1.08);
+  }
+
+  .recent-machine-row:hover {
+    padding-left: 6px;
+    background: color-mix(in srgb, var(--dash-accent) 5%, transparent);
+  }
+
+  .dashboard-icon-button:hover,
+  .dashboard-refresh-button:hover:not(:disabled),
+  .dashboard-language-switch:hover,
+  .account-action:hover,
+  .dashboard-primary-button:hover:not(:disabled),
+  .dashboard-secondary-button:hover:not(:disabled),
+  .dashboard-danger-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+.dashboard-shell :where(button, input, a):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--dash-accent) 35%, transparent);
+  outline-offset: 3px;
+}
+
+@keyframes dashboard-shell-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dashboard-topbar-reveal {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashboard-content-reveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashboard-stage-reveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dashboard-section-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dashboard-card-reveal {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dashboard-auth-card-reveal {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dashboard-auth-aside-reveal {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes dashboard-auth-form-reveal {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 850px) {
+  .dashboard-sidebar {
+    animation: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard-topbar,
+  .dashboard-content {
+    animation-duration: 480ms;
+  }
+
+  .dashboard-metrics > .dashboard-metric-card:nth-child(1) { animation-delay: 70ms; }
+  .dashboard-metrics > .dashboard-metric-card:nth-child(2) { animation-delay: 110ms; }
+  .dashboard-metrics > .dashboard-metric-card:nth-child(3) { animation-delay: 150ms; }
+  .dashboard-metrics > .dashboard-metric-card:nth-child(4) { animation-delay: 190ms; }
+
+  .dashboard-view-stage > .dashboard-overview-insights,
+  .dashboard-view-stage > .dashboard-overview-grid {
+    animation-duration: 520ms;
+    animation-delay: 140ms;
+  }
+
+  .dashboard-view-stage > .dashboard-overview-grid {
+    animation-delay: 190ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-shell,
+  .dashboard-auth-screen,
+  .dashboard-auth-card,
+  .dashboard-auth-aside,
+  .dashboard-auth-form-panel,
+  .dashboard-topbar,
+  .dashboard-content,
+  .dashboard-view-stage,
+  .dashboard-view-stage > .dashboard-page-heading,
+  .dashboard-metrics > .dashboard-metric-card,
+  .dashboard-view-stage > .dashboard-overview-insights,
+  .dashboard-view-stage > .dashboard-overview-grid {
+    animation: none !important;
+  }
+
+  .dashboard-shell :where(*, *::before, *::after) {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+/* Auth screen polish: a quieter canvas, clearer hierarchy, and controls that
+   stay together instead of colliding at the top-right on wide screens. */
+.dashboard-auth-screen {
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: clamp(88px, 12vh, 126px) clamp(16px, 5vw, 76px) clamp(34px, 7vh, 78px);
+  background:
+    radial-gradient(circle at 8% 14%, color-mix(in srgb, var(--dash-accent) 18%, transparent), transparent 30%),
+    radial-gradient(circle at 94% 86%, rgba(28, 110, 130, 0.1), transparent 32%),
+    var(--theme-surface-0);
+}
+
+.dashboard-auth-screen::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--dash-accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--dash-accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  content: "";
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent 76%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.dashboard-auth-screen::after {
+  position: absolute;
+  top: 11%;
+  right: -10vw;
+  z-index: -1;
+  width: clamp(220px, 34vw, 520px);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--dash-accent) 16%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 30px color-mix(in srgb, var(--dash-accent) 4%, transparent),
+    0 0 0 74px color-mix(in srgb, var(--dash-accent) 3%, transparent);
+  content: "";
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.dashboard-auth-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-auth-controls {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dashboard-auth-language,
+.dashboard-auth-theme {
+  position: static;
+  min-height: 42px;
+  border: 1px solid color-mix(in srgb, var(--dash-accent) 22%, var(--theme-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--theme-surface-1) 82%, transparent);
+  box-shadow: 0 8px 24px rgba(24, 72, 87, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease, box-shadow 220ms ease;
+}
+
+.dashboard-auth-language {
+  min-width: 114px;
+  padding: 0 13px;
+}
+
+.dashboard-auth-theme {
+  padding: 0 16px;
+  color: var(--theme-text-primary);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.dashboard-auth-language:hover,
+.dashboard-auth-theme:hover,
+.dashboard-auth-language:focus-visible,
+.dashboard-auth-theme:focus-visible {
+  border-color: color-mix(in srgb, var(--dash-accent) 62%, var(--theme-border));
+  background: color-mix(in srgb, var(--dash-accent) 8%, var(--theme-surface-1));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--dash-accent) 12%, transparent);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.dashboard-auth-card {
+  position: relative;
+  width: min(100%, 1040px);
+  min-height: 580px;
+  border-color: color-mix(in srgb, var(--dash-accent) 18%, var(--theme-border));
+  border-radius: 28px;
+  box-shadow:
+    0 32px 90px rgba(25, 67, 80, 0.16),
+    0 12px 30px rgba(25, 67, 80, 0.08);
+}
+
+.dashboard-auth-aside {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(32px, 4vw, 52px);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(105, 194, 188, 0.3), transparent 27%),
+    radial-gradient(circle at 8% 86%, rgba(19, 171, 126, 0.14), transparent 28%),
+    linear-gradient(150deg, #1d6477 0%, #174b5c 52%, #123b4c 100%);
+}
+
+.dashboard-auth-aside::before {
+  position: absolute;
+  inset: auto -12% -14% auto;
+  z-index: -1;
+  width: 74%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(170, 231, 224, 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 26px rgba(170, 231, 224, 0.05), 0 0 0 60px rgba(170, 231, 224, 0.035);
+  content: "";
+}
+
+.dashboard-auth-brand {
+  position: relative;
+  align-items: flex-start;
+  padding-bottom: 18px;
+}
+
+.dashboard-auth-brand::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 54px;
+  height: 3px;
+  border-radius: 99px;
+  background: #38c58e;
+  box-shadow: 0 0 18px rgba(56, 197, 142, 0.55);
+  content: "";
+}
+
+.dashboard-auth-logo {
+  width: min(100%, 238px);
+  height: 60px;
+}
+
+.dashboard-auth-aside-copy {
+  max-width: 390px;
+  padding: 50px 0;
+}
+
+.dashboard-auth-aside-copy h1 {
+  max-width: 360px;
+  margin: 18px 0 16px;
+  font-size: clamp(36px, 4vw, 52px);
+  letter-spacing: -1.8px;
+  line-height: 1.03;
+}
+
+.dashboard-auth-aside-copy p {
+  max-width: 345px;
+  color: #cfe5e9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.dashboard-auth-form-panel {
+  padding: clamp(42px, 5vw, 72px) clamp(32px, 6vw, 78px);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-surface-1) 100%, transparent), color-mix(in srgb, var(--dash-accent) 2%, var(--theme-surface-1)));
+}
+
+.dashboard-auth-form-heading .dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dash-accent-strong);
+}
+
+.dashboard-auth-form-heading .dashboard-eyebrow::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dash-accent);
+  box-shadow: 0 0 0 5px var(--dash-accent-soft);
+  content: "";
+}
+
+.dashboard-auth-form-heading h2 {
+  margin-top: 16px;
+  font-size: clamp(30px, 3vw, 40px);
+  letter-spacing: -1.1px;
+}
+
+.dashboard-auth-form-heading p {
+  max-width: 360px;
+  font-size: 15px;
+}
+
+.dashboard-auth-form {
+  gap: 19px;
+  margin-top: 32px;
+}
+
+.dashboard-auth-form .dashboard-field > span {
+  color: var(--theme-text-primary);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.dashboard-auth-form .dashboard-field input {
+  min-height: 52px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--theme-surface-1) 88%, var(--dash-accent-soft));
+  box-shadow: inset 0 1px 2px rgba(23, 69, 82, 0.035);
+  transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.dashboard-auth-form .dashboard-field input:hover {
+  border-color: color-mix(in srgb, var(--dash-accent) 42%, var(--theme-border));
+}
+
+.dashboard-auth-form .dashboard-field input:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 4px var(--dash-accent-soft), 0 10px 22px color-mix(in srgb, var(--dash-accent) 9%, transparent);
+}
+
+.dashboard-auth-submit {
+  min-height: 53px;
+  margin-top: 5px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--dash-accent) 0%, var(--dash-accent-strong) 100%);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--dash-accent) 22%, transparent);
+  letter-spacing: 0.01em;
+}
+
+.dashboard-auth-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dash-accent) 88%, white) 0%, var(--dash-accent-strong) 100%);
+  box-shadow: 0 16px 30px color-mix(in srgb, var(--dash-accent) 28%, transparent);
+  transform: translateY(-2px);
+}
+
+.dashboard-auth-mode-switch {
+  margin-top: 26px;
+}
+
+.dashboard-auth-mode-switch button {
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.dashboard-auth-mode-switch button:hover {
+  transform: translateY(-1px);
+}
+
+.dashboard-auth-back {
+  margin-top: 27px;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.dashboard-auth-back:hover {
+  transform: translateY(-1px);
+}
+
+.dashboard-auth-screen[data-theme="light"] {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(74, 158, 176, 0.2), transparent 30%),
+    radial-gradient(circle at 94% 86%, rgba(34, 136, 153, 0.12), transparent 31%),
+    linear-gradient(145deg, #f6fcfd 0%, #eaf4f7 100%);
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-card {
+  border-color: rgba(159, 197, 205, 0.72);
+  box-shadow: 0 32px 90px rgba(30, 74, 89, 0.15), 0 12px 30px rgba(30, 74, 89, 0.08);
+}
+
+.dashboard-auth-screen[data-theme="dark"] {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(66, 189, 148, 0.13), transparent 30%),
+    radial-gradient(circle at 90% 86%, rgba(32, 112, 105, 0.16), transparent 32%),
+    #0b1718;
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-card {
+  border-color: rgba(92, 152, 137, 0.28);
+  box-shadow: 0 34px 95px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-form-panel {
+  background: linear-gradient(145deg, #171717 0%, #1b2220 100%);
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-form .dashboard-field input {
+  background: color-mix(in srgb, #252525 90%, var(--dash-accent-soft));
+}
+
+@media (max-width: 760px) {
+  .dashboard-auth-screen {
+    min-height: 100svh;
+    padding-top: 88px;
+  }
+
+  .dashboard-auth-card {
+    margin-top: 18px;
+    border-radius: 24px;
+  }
+
+  .dashboard-auth-aside {
+    padding: 30px 28px 26px;
+  }
+
+  .dashboard-auth-aside-copy {
+    padding: 38px 0 12px;
+  }
+
+  .dashboard-auth-form-panel {
+    padding: 38px 28px 32px;
+  }
+}
+
+@media (max-width: 460px) {
+  .dashboard-auth-controls {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    justify-content: flex-end;
+    gap: 7px;
+  }
+
+  .dashboard-auth-language,
+  .dashboard-auth-theme {
+    min-height: 39px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .dashboard-auth-theme {
+    max-width: 170px;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-auth-screen {
+    padding: 78px 12px 24px;
+  }
+
+  .dashboard-auth-card {
+    margin-top: 16px;
+    border-radius: 20px;
+  }
+
+  .dashboard-auth-aside {
+    min-height: 218px;
+    padding: 24px 20px 22px;
+  }
+
+  .dashboard-auth-logo {
+    width: min(100%, 208px);
+    height: 52px;
+  }
+
+  .dashboard-auth-aside-copy {
+    padding: 28px 0 0;
+  }
+
+  .dashboard-auth-aside-copy h1 {
+    margin: 13px 0 10px;
+    font-size: 34px;
+  }
+
+  .dashboard-auth-form-panel {
+    padding: 31px 20px 27px;
+  }
+
+  .dashboard-auth-form-heading h2 {
+    font-size: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-auth-screen :where(*, *::before, *::after) {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
