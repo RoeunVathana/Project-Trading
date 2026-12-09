@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RESOURCE_CONFIG, TABLE_COLUMNS } from "../dashboardConfig";
 import { publicFileUrl, recordTitle } from "../dashboardUtils";
@@ -202,6 +202,13 @@ const RecordDialogs = ({
   const formFields = dialog
     ? RESOURCE_CONFIG[dialog.resource].fields.filter((field) => !(dialog.profileOnly && ["role", "permissions"].includes(field.name)))
     : [];
+  const formSections = formFields.reduce((sections, field) => {
+    const sectionName = field.section || "General";
+    const section = sections.find((item) => item.name === sectionName);
+    if (section) section.fields.push(field);
+    else sections.push({ name: sectionName, fields: [field] });
+    return sections;
+  }, []);
   const localizedDialogAction = dialog?.record ? localizedText("Update") : localizedText("Create");
   const dialogLayer = (
     <>
@@ -217,52 +224,54 @@ const RecordDialogs = ({
             </div>
 
             <form className="dashboard-form" onSubmit={onSave}>
-              <div className="dashboard-form-grid">
-                {formFields.map((field, fieldIndex) => (
-                  <Fragment key={field.name}>
-                  {field.section && (fieldIndex === 0 || formFields[fieldIndex - 1].section !== field.section) && (
-                    <div className="dashboard-form-section-heading">{localizedText(field.section)}</div>
-                  )}
-                  <label className={`dashboard-field ${field.type === "textarea" ? "field-wide" : ""} ${field.type === "boolean" ? "field-boolean" : ""}`}>
-                    <span>{localizedText(field.label)}{(field.required || field.requiredOnCreate) && !dialog.record ? <b> *</b> : null}</span>
-                    {field.type === "textarea" ? (
-                      <>
-                        <textarea value={form[field.name] || ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || "")} rows={field.rows || 3} />
-                        {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
-                      </>
-                    ) : field.type === "select" ? (
-                      <select value={form[field.name] || ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))} required={field.required}>
-                        <option value="">{localizedText(`Select ${field.label.toLowerCase()}`)}</option>
-                        {field.options.map((option) => <option value={option.value} key={option.value}>{localizedText(option.label)}</option>)}
-                      </select>
-                    ) : field.type === "boolean" ? (
-                      <input type="checkbox" checked={form[field.name] === true || form[field.name] === "true"} onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.checked }))} />
-                    ) : field.type === "relation" ? (
-                      <SearchableRelationField field={field} value={form[field.name] || ""} records={records} onChange={(nextValue) => setForm((current) => ({ ...current, [field.name]: nextValue }))} />
-                    ) : field.type === "file" ? (
-                      <span className="file-input-wrap">
-                        <input type="file" accept={field.accept} multiple={field.multiple && !dialog.record} required={!dialog.record && field.requiredOnCreate} onChange={(event) => handleFileChange(event, field, setForm)} />
-                        <small>
-                          {(() => {
-                            const selectedFiles = Array.isArray(form[field.name]) ? form[field.name] : form[field.name] ? [form[field.name]] : [];
-                            if (!selectedFiles.length) {
-                              if (dialog.record) return localizedText("Choose a replacement file (optional)");
-                              return field.multiple ? localizedText("Select files to upload") : localizedText("Choose a file");
-                            }
-                            if (selectedFiles.length === 1) return selectedFiles[0].name;
-                            return `${selectedFiles.length} ${localizedText("files selected")}`;
-                          })()}
-                        </small>
-                        {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
-                        {field.currentKey && dialog.record?.[field.currentKey] && <small className="file-current-note">{localizedText("Current file")}: <a href={publicFileUrl(dialog.record[field.currentKey])} target="_blank" rel="noreferrer">{localizedText(field.currentLabel || "Open file")}</a></small>}
-                        {field.maxSizeLabel && <small className="file-limit-note">{localizedText("Maximum")} {field.maxSizeLabel}</small>}
-                        {field.clearField && dialog.record?.[field.currentKey] && <span className="file-clear-control"><input type="checkbox" checked={Boolean(form[field.clearField])} onChange={(event) => setForm((current) => ({ ...current, [field.clearField]: event.target.checked }))} />{localizedText("Remove current video")}</span>}
-                      </span>
-                    ) : (
-                      <input type={field.type || "text"} min={field.min} value={form[field.name] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || `Enter ${field.label.toLowerCase()}`)} required={field.required || (!dialog.record && field.requiredOnCreate)} />
-                    )}
-                  </label>
-                  </Fragment>
+              <div className="dashboard-form-sections">
+                {formSections.map((section, sectionIndex) => (
+                  <section className="dashboard-form-section" key={section.name} aria-labelledby={`record-section-${sectionIndex}`}>
+                    <h3 className="dashboard-form-section-heading" id={`record-section-${sectionIndex}`}>{localizedText(section.name)}</h3>
+                    <div className="dashboard-form-grid">
+                      {section.fields.map((field) => (
+                        <label className={`dashboard-field ${field.type === "textarea" ? "field-wide" : ""} ${field.type === "boolean" ? "field-boolean" : ""}`} key={field.name}>
+                          <span>{localizedText(field.label)}{(field.required || field.requiredOnCreate) && !dialog.record ? <b> *</b> : null}</span>
+                          {field.type === "textarea" ? (
+                            <>
+                              <textarea value={form[field.name] || ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || "")} rows={field.rows || 3} />
+                              {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
+                            </>
+                          ) : field.type === "select" ? (
+                            <select value={form[field.name] || ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))} required={field.required}>
+                              <option value="">{localizedText(`Select ${field.label.toLowerCase()}`)}</option>
+                              {field.options.map((option) => <option value={option.value} key={option.value}>{localizedText(option.label)}</option>)}
+                            </select>
+                          ) : field.type === "boolean" ? (
+                            <input type="checkbox" checked={form[field.name] === true || form[field.name] === "true"} onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.checked }))} />
+                          ) : field.type === "relation" ? (
+                            <SearchableRelationField field={field} value={form[field.name] || ""} records={records} onChange={(nextValue) => setForm((current) => ({ ...current, [field.name]: nextValue }))} />
+                          ) : field.type === "file" ? (
+                            <span className="file-input-wrap">
+                              <input type="file" accept={field.accept} multiple={field.multiple && !dialog.record} required={!dialog.record && field.requiredOnCreate} onChange={(event) => handleFileChange(event, field, setForm)} />
+                              <small>
+                                {(() => {
+                                  const selectedFiles = Array.isArray(form[field.name]) ? form[field.name] : form[field.name] ? [form[field.name]] : [];
+                                  if (!selectedFiles.length) {
+                                    if (dialog.record) return localizedText("Choose a replacement file (optional)");
+                                    return field.multiple ? localizedText("Select files to upload") : localizedText("Choose a file");
+                                  }
+                                  if (selectedFiles.length === 1) return selectedFiles[0].name;
+                                  return `${selectedFiles.length} ${localizedText("files selected")}`;
+                                })()}
+                              </small>
+                              {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
+                              {field.currentKey && dialog.record?.[field.currentKey] && <small className="file-current-note">{localizedText("Current file")}: <a href={publicFileUrl(dialog.record[field.currentKey])} target="_blank" rel="noreferrer">{localizedText(field.currentLabel || "Open file")}</a></small>}
+                              {field.maxSizeLabel && <small className="file-limit-note">{localizedText("Maximum")} {field.maxSizeLabel}</small>}
+                              {field.clearField && dialog.record?.[field.currentKey] && <span className="file-clear-control"><input type="checkbox" checked={Boolean(form[field.clearField])} onChange={(event) => setForm((current) => ({ ...current, [field.clearField]: event.target.checked }))} />{localizedText("Remove current video")}</span>}
+                            </span>
+                          ) : (
+                            <input type={field.type || "text"} min={field.min} value={form[field.name] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || `Enter ${field.label.toLowerCase()}`)} required={field.required || (!dialog.record && field.requiredOnCreate)} />
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                  </section>
                 ))}
               </div>
               <div className="dashboard-modal-footer"><button type="button" className="dashboard-secondary-button" onClick={onClose} disabled={busy}>{localizedText("Cancel")}</button><button type="submit" className="dashboard-primary-button" disabled={busy}>{busy ? localizedText("Saving...") : dialog.profileOnly ? localizedText("Save profile") : dialog.record ? localizedText("Save changes") : `${localizedText("Create")} ${localizedText(RESOURCE_CONFIG[dialog.resource].singular)}`}</button></div>

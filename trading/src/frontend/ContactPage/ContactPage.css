@@ -333,6 +333,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.contact-fields--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .contact-field {
   display: flex;
   min-width: 0;

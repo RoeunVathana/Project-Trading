@@ -188,6 +188,13 @@ const initializeDatabase = async () => {
         defaultValue: [],
       });
     }
+    const inquiriesTable = await queryInterface.describeTable("inquiries");
+    if (!inquiriesTable.phone) {
+      await queryInterface.addColumn("inquiries", "phone", {
+        type: db.Sequelize.STRING(32),
+        allowNull: true,
+      });
+    }
     const machinesTable = await queryInterface.describeTable("machines");
     if (!machinesTable.viewCount) {
       await queryInterface.addColumn("machines", "viewCount", {

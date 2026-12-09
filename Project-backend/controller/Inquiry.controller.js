@@ -51,6 +51,10 @@ const parsePayload = (body, { requireFields = false, allowStatus = false } = {})
     return { error: "email is required." };
   }
 
+  const phoneResult = textField(body, "phone", { max: 32 });
+  if (phoneResult.error) return phoneResult;
+  if (!phoneResult.missing) values.phone = phoneResult.value;
+
   const seriesResult = textField(body, "machineSeries", { max: 160 });
   if (seriesResult.error) return seriesResult;
   if (!seriesResult.missing) values.machineSeries = seriesResult.value;

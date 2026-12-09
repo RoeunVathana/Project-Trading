@@ -32,7 +32,7 @@ const ProfileCompanyMufacturing = () => (
           <p className="manufacturing-meta">ENGINEERING-LED MANUFACTURING&nbsp; • &nbsp;CAMBODIA</p>
         </div>
         <figure className="manufacturing-hero-visual">
-          <img src="/images/about/production-line.jpg" alt="Automated industrial manufacturing production line" />
+          <img src="/Chint/500352917_1208758067263909_6571452522457302464_n.jpg" alt="Automated industrial manufacturing production line" />
           <figcaption>PRECISION&nbsp; / &nbsp;PROCESS&nbsp; / &nbsp;PERFORMANCE</figcaption>
         </figure>
       </div>

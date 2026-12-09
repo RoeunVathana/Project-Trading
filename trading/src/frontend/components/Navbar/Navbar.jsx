@@ -4,7 +4,6 @@ import SnttLogo from "../../../assets/SNTT.png";
 import { getHuaweiNavbarImage } from "../../ProductHuawei/productAssets";
 import LanguageFlag from "../LanguageFlag";
 import { useLanguage } from "../LanguageContext";
-import { useTheme } from "../ThemeContext";
 import "./Navbar.css";
 
 const productPath = (parameters) => {
@@ -207,9 +206,7 @@ const Navbar = () => {
   const [manualSelectionRoute, setManualSelectionRoute] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const { language, toggleLanguage, translate: t } = useLanguage();
-  const nextTheme = theme === "dark" ? "light" : "dark";
   const nextLanguage = language === "en" ? "km" : "en";
 
   const collectionLabel = (collection) => t(`nav.collection.${collection.id}`, collection.label);
@@ -699,34 +696,6 @@ const Navbar = () => {
 
           <button
             ref={menuToggleRef}
-            type="button"
-            className="theme-toggle"
-            onClick={toggleTheme}
-            aria-label={t(
-              nextTheme === "light" ? "theme.switchToLight" : "theme.switchToDark",
-              "Switch to " + nextTheme + " mode",
-            )}
-            aria-pressed={theme === "dark"}
-            title={t(
-              nextTheme === "light" ? "theme.switchToLight" : "theme.switchToDark",
-              "Switch to " + nextTheme + " mode",
-            )}
-          >
-            <span className="theme-toggle-icon" aria-hidden="true">
-              {theme === "dark" ? (
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />
-                </svg>
-              )}
-            </span>
-          </button>
-
-          <button
             type="button"
             className={"menu-toggle" + (open ? " open" : "")}
             onClick={() => {

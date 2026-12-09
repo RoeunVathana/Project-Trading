@@ -75,6 +75,7 @@ const ContactPage = () => {
           inquiryType: submittedInquiryType,
           name: formData.get("name"),
           email: formData.get("email"),
+          phone: formData.get("phone")?.trim() || null,
           machineSeries: formData.get("series") || null,
           organization: formData.get("organization") || null,
           description: formData.get("description"),
@@ -163,6 +164,17 @@ const ContactPage = () => {
 
               <div className="contact-fields contact-fields--two">
                 <label className="contact-field">
+                  <span>Phone number (optional)</span>
+                  <input name="phone" type="tel" placeholder="+855 12 345 678" autoComplete="tel" inputMode="tel" maxLength={32} />
+                </label>
+                <label className="contact-field">
+                  <span>Organization</span>
+                  <input name="organization" type="text" placeholder="Legal entity name" autoComplete="organization" />
+                </label>
+              </div>
+
+              <div className="contact-fields contact-fields--single">
+                <label className="contact-field">
                   <span>Machine series</span>
                   <select name="series" defaultValue="">
                     <option value="">Select series...</option>
@@ -172,10 +184,6 @@ const ContactPage = () => {
                     <option>Project support</option>
                     <option>Other / not sure</option>
                   </select>
-                </label>
-                <label className="contact-field">
-                  <span>Organization</span>
-                  <input name="organization" type="text" placeholder="Legal entity name" autoComplete="organization" />
                 </label>
               </div>
 

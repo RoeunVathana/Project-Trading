@@ -1,9 +1,31 @@
 @import "../ProductPage/style/ProductPage.css";
 @import "../ProductPage/style/ProductDetail.css";
 
+@keyframes huawei-page-enter-flush {
+  from { opacity: 0; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+.page-transition:has(.huawei-product-page) {
+  animation-name: huawei-page-enter-flush;
+}
+
+.huawei-product-page .product-hero,
+.huawei-product-page .product-hero.scroll-reveal,
+.huawei-product-page .product-hero.scroll-reveal.is-visible {
+  margin-top: 0;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 .huawei-product-page .product-hero {
-  background-image: linear-gradient(90deg, rgba(3, 15, 17, 0.32), rgba(3, 15, 17, 0.82)), url("https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=1800&q=85");
+  background-image: linear-gradient(90deg, rgba(3, 15, 17, 0.32), rgba(3, 15, 17, 0.82)), url("/Huawei/IMG_0074.JPG");
   background-position: center;
+}
+
+.huawei-product-page .product-section {
+  padding-top: 36px;
 }
 
 .huawei-product-page .product-category,

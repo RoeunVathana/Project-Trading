@@ -34,6 +34,17 @@ const formatReleaseTime = (value) => {
   return date.toISOString().slice(0, 10);
 };
 
+const deduplicateSpecificationEntries = (entries) => {
+  const uniqueEntries = new Map();
+  entries.forEach((entry) => {
+    const key = JSON.stringify([entry.section, entry.label, entry.value].map((cell) =>
+      String(cell ?? "").trim().replace(/\s+/g, " ").toLowerCase(),
+    ));
+    if (!uniqueEntries.has(key)) uniqueEntries.set(key, entry);
+  });
+  return [...uniqueEntries.values()];
+};
+
 const INFO_TABS = [
   ["overview", "Overview"],
   ["catalog", "Catalog"],
@@ -415,13 +426,20 @@ const ProductDetail = () => {
         .map((value) => ({ label: entry.label, value }));
     }),
   }));
-  const tableSpecificationEntries = displaySpecificationEntries.flatMap((entry, entryIndex) =>
-    splitSpecificationValue(entry.value).map((value, valueIndex) => ({
-      ...entry,
-      id: `${entry.id || entryIndex}-${valueIndex}`,
-      section: formatSpecificationSection(entry.section),
-      value,
-    })),
+  const tableSpecificationEntries = deduplicateSpecificationEntries(
+    displaySpecificationEntries.flatMap((entry, entryIndex) =>
+      splitSpecificationValue(entry.value).map((value, valueIndex) => {
+        const separatorIndex = entry.label ? -1 : value.indexOf(":");
+        const hasInlineLabel = separatorIndex > 0 && separatorIndex < value.length - 1;
+        return {
+          ...entry,
+          id: `${entry.id || entryIndex}-${valueIndex}`,
+          section: formatSpecificationSection(entry.section),
+          label: entry.label || (hasInlineLabel ? value.slice(0, separatorIndex).trim() : ""),
+          value: hasInlineLabel ? value.slice(separatorIndex + 1).trim() : value,
+        };
+      }),
+    ),
   );
   const productDocuments = Array.isArray(product.pdfs) ? product.pdfs : [];
   const visibleDocuments =

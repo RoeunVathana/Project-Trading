@@ -17,6 +17,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(254),
         allowNull: false,
       },
+      phone: {
+        type: DataTypes.STRING(32),
+        allowNull: true,
+      },
       machineSeries: {
         type: DataTypes.STRING(160),
         allowNull: true,

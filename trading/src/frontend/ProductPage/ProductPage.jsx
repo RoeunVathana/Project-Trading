@@ -594,7 +594,7 @@ const ProductPage = () => {
     ================================================= */
 
   return (
-    <div className="product-page">
+    <div className={`product-page product-page-${selectedDivision}`}>
       {/* =================================================
                 HERO
             ================================================= */}

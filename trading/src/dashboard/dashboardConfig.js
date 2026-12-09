@@ -67,6 +67,96 @@ const PROJECT_REFERENCE_FIELDS = [
   { name: "sourceUrl", label: "Source URL", section: "Card content", placeholder: "https://example.com/project" },
 ];
 
+const HUAWEI_REFERENCE_FIELDS = PROJECT_REFERENCE_FIELDS
+  .filter(({ name }) => [
+    "referenceCode", "title", "sector", "country", "region", "location", "status",
+    "capacityKw", "locationCount", "storageKwh", "displayOrder", "isPublished",
+    "imageFile", "specs", "sourceUrl",
+  ].includes(name))
+  .map((field) => ({
+    ...field,
+    section: ["referenceCode", "title", "sector", "status"].includes(field.name)
+      ? "Project details"
+      : ["country", "region", "location"].includes(field.name)
+        ? "Location"
+        : ["capacityKw", "locationCount", "storageKwh"].includes(field.name)
+          ? "Project metrics"
+          : ["specs", "sourceUrl"].includes(field.name)
+            ? "Project specifications"
+            : "Publishing",
+    ...(field.name === "sector" && { label: "Industry sector", required: true }),
+    ...(field.name === "country" && { required: true, defaultValue: "Cambodia" }),
+    ...(field.name === "region" && { label: "Region / geography", required: true, defaultValue: "Cambodia", placeholder: "Cambodia" }),
+    ...(field.name === "location" && { required: true, placeholder: "Phnom Penh Special Economic Zone, Phnom Penh" }),
+    ...(field.name === "status" && {
+      label: "Project status",
+      type: "select",
+      required: true,
+      defaultValue: "Operational",
+      options: [
+        { value: "Operational", label: "Operational" },
+        { value: "Live", label: "Live" },
+        { value: "Commissioning", label: "Commissioning" },
+        { value: "Upgrading", label: "Upgrading" },
+        { value: "Planning", label: "Planning" },
+      ],
+    }),
+    ...(field.name === "capacityKw" && { label: "System capacity (kW)", min: 1, required: true, placeholder: "2200" }),
+    ...(field.name === "locationCount" && { label: "Project sites", min: 1, required: true, defaultValue: 1 }),
+    ...(field.name === "storageKwh" && { label: "Battery storage (kWh)", defaultValue: 0 }),
+    ...(field.name === "imageFile" && { requiredOnCreate: true }),
+    ...(field.name === "specs" && {
+      label: "Project specifications",
+      rows: 6,
+      required: true,
+      placeholder: "System: 2.2 MW on-grid\nStorage: 884 kWh BESS\nProducts: Inverter, Meter, SmartLogger\nKey selling points: Technical support, product quality\nPermission to publish: Approved",
+      helpText: "Enter one Label: Value per line. Use System, Storage, Products, Key selling points, and Permission to publish for the project card and downloadable specification.",
+    }),
+    ...(field.name === "sourceUrl" && { label: "Project source URL", type: "url" }),
+  }));
+
+const CHINT_REFERENCE_FIELDS = [
+  { name: "referenceCode", label: "Project ID", section: "Project details", required: true, placeholder: "CHINT-KH-001" },
+  { name: "title", label: "Project title", section: "Project details", required: true, placeholder: "EAST Condo" },
+  { name: "category", label: "Project category", section: "Project details", required: true, placeholder: "Residential Development" },
+  {
+    name: "sector",
+    label: "Sector",
+    section: "Project details",
+    type: "select",
+    required: true,
+    options: [
+      { value: "residential", label: "Residential" },
+      { value: "industrial", label: "Industrial" },
+      { value: "education", label: "Education" },
+      { value: "healthcare", label: "Healthcare" },
+      { value: "hospitality", label: "Hospitality" },
+      { value: "infrastructure", label: "Infrastructure" },
+      { value: "energy", label: "Energy Storage" },
+    ],
+  },
+  { name: "description", label: "Project overview", section: "Project details", type: "textarea", rows: 4, required: true, placeholder: "Describe the CHINT installation and project outcome." },
+  { name: "location", label: "Project location", section: "Location and classification", required: true, placeholder: "Sen Sok, Phnom Penh" },
+  { name: "stateCity", label: "State / city", section: "Location and classification", placeholder: "Phnom Penh" },
+  { name: "region", label: "Region", section: "Location and classification", required: true, defaultValue: "Cambodia", placeholder: "Cambodia" },
+  { name: "scale", label: "Project scale", section: "Location and classification", required: true, placeholder: "Commercial & Industrial" },
+  { name: "year", label: "Delivery year", section: "Schedule", type: "number", min: 1900, defaultValue: 2026, required: true },
+  { name: "monthYear", label: "Month / year", section: "Schedule", placeholder: "April 2026" },
+  {
+    name: "specs",
+    label: "Products and reference details",
+    section: "Products and permissions",
+    type: "textarea",
+    rows: 5,
+    required: true,
+    placeholder: "Products: MDB 3200A, SDM\nKey selling point: Price, Quality\nExternal publication: Yes",
+    helpText: "Add one Label: Value per line. Use Products, Key selling point, and External publication to populate the reference details.",
+  },
+  { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
+  { name: "isPublished", label: "Published", section: "Publishing", type: "boolean", defaultValue: true },
+  { name: "imageFile", label: "Project image", section: "Publishing", type: "file", apiField: "image", accept: "image/*", requiredOnCreate: true, maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "image", currentLabel: "Open image" },
+];
+
 export const RESOURCE_CONFIG = {
   machines: {
     title: "CHINT",
@@ -75,17 +165,17 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/machines",
     icon: "M",
     fields: [
-      { name: "name", label: "CHINT name", required: true, placeholder: "Precision Pro 5K" },
-      { name: "model", label: "Model", required: true, placeholder: "EFS-CNC-5000" },
-      { name: "categoryId", label: "Category", type: "relation", resource: "categories", required: true },
-      { name: "machineType", label: "CHINT type", type: "select", options: MACHINE_TYPE_OPTIONS },
-      { name: "power", label: "Power", placeholder: "35 kW" },
-      { name: "precision", label: "Precision", placeholder: "0.001 mm" },
-      { name: "availability", label: "Availability", placeholder: "In stock" },
-      { name: "badge", label: "Badge", placeholder: "New arrival" },
-      { name: "imageFile", label: "CHINT image", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
-      { name: "videoFile", label: "CHINT video", type: "file", apiField: "video", accept: "video/*", maxSize: UPLOAD_LIMITS.video.bytes, maxSizeLabel: UPLOAD_LIMITS.video.label, currentKey: "video", clearField: "removeVideo" },
-      { name: "description", label: "Description", type: "textarea", placeholder: "Describe the CHINT product and its intended application." },
+      { name: "name", label: "CHINT name", section: "Product details", required: true, placeholder: "Precision Pro 5K" },
+      { name: "model", label: "Model", section: "Product details", required: true, placeholder: "EFS-CNC-5000" },
+      { name: "categoryId", label: "Category", section: "Product details", type: "relation", resource: "categories", required: true },
+      { name: "machineType", label: "CHINT type", section: "Product details", type: "select", options: MACHINE_TYPE_OPTIONS },
+      { name: "power", label: "Power", section: "Product details", placeholder: "35 kW" },
+      { name: "precision", label: "Precision", section: "Product details", placeholder: "0.001 mm" },
+      { name: "availability", label: "Availability", section: "Product details", placeholder: "In stock" },
+      { name: "badge", label: "Badge", section: "Product details", placeholder: "New arrival" },
+      { name: "description", label: "Description", section: "Product content", type: "textarea", placeholder: "Describe the CHINT product and its intended application." },
+      { name: "imageFile", label: "CHINT image", section: "Media uploads", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
+      { name: "videoFile", label: "CHINT video", section: "Media uploads", type: "file", apiField: "video", accept: "video/*", maxSize: UPLOAD_LIMITS.video.bytes, maxSizeLabel: UPLOAD_LIMITS.video.label, currentKey: "video", clearField: "removeVideo" },
     ],
   },
   categories: {
@@ -95,11 +185,12 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/categories",
     icon: "C",
     fields: [
-      { name: "name", label: "Category name", required: true, placeholder: "Milling centers" },
-      { name: "description", label: "Description", type: "textarea", placeholder: "Category description" },
+      { name: "name", label: "Category name", section: "Category details", required: true, placeholder: "Milling centers" },
+      { name: "description", label: "Description", section: "Category details", type: "textarea", placeholder: "Category description" },
       {
         name: "status",
         label: "Status",
+        section: "Publishing",
         type: "select",
         required: true,
         options: [
@@ -116,11 +207,12 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/machine-galleries",
     icon: "G",
     fields: [
-      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
-      { name: "sortOrder", label: "Sort order", type: "number", min: 0, required: true, placeholder: "0" },
+      { name: "machineId", label: "CHINT", section: "Gallery details", type: "relation", resource: "machines", required: true },
+      { name: "sortOrder", label: "Sort order", section: "Gallery details", type: "number", min: 0, required: true, placeholder: "0" },
       {
         name: "imageFile",
         label: "Gallery images",
+        section: "Media uploads",
         type: "file",
         apiField: "image",
         accept: "image/*",
@@ -139,10 +231,10 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/machine-specs",
     icon: "S",
     fields: [
-      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
-      { name: "section", label: "Section", required: true, placeholder: "Electrical and Control Characteristics" },
-      { name: "value", label: "Specification value", type: "textarea", rows: 4, required: true, placeholder: "IEC/EN 60947-1\nIEC/EN 60947-2", helpText: "Enter one value per line. Each line is displayed as a separate bullet." },
-      { name: "sortOrder", label: "Display order", type: "number", min: 0, defaultValue: 0, placeholder: "0" },
+      { name: "machineId", label: "CHINT", section: "Specification details", type: "relation", resource: "machines", required: true },
+      { name: "section", label: "Section", section: "Specification details", required: true, placeholder: "Electrical and Control Characteristics" },
+      { name: "value", label: "Specification value", section: "Specification details", type: "textarea", rows: 4, required: true, placeholder: "IEC/EN 60947-1\nIEC/EN 60947-2", helpText: "Enter one value per line. Each line is displayed as a separate bullet." },
+      { name: "sortOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0, placeholder: "0" },
     ],
   },
   pdfs: {
@@ -152,11 +244,12 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/machine-pdfs",
     icon: "P",
     fields: [
-      { name: "machineId", label: "CHINT", type: "relation", resource: "machines", required: true },
-      { name: "fileName", label: "Document name", placeholder: "Service manual.pdf" },
+      { name: "machineId", label: "CHINT", section: "Document details", type: "relation", resource: "machines", required: true },
+      { name: "fileName", label: "Document name", section: "Document details", placeholder: "Service manual.pdf" },
       {
         name: "pdfFile",
         label: "PDF files",
+        section: "Document upload",
         type: "file",
         apiField: "file",
         accept: ".pdf,application/pdf",
@@ -175,14 +268,14 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/huawei",
     icon: "H",
     fields: [
-      { name: "categoryId", label: "Category", type: "relation", resource: "huaweiCategories", required: true },
-      { name: "brandName", label: "Brand", defaultValue: "Huawei" },
-      { name: "modelCode", label: "Model code", required: true, placeholder: "SUN2000-600W-PA0" },
-      { name: "productName", label: "Product name", required: true, placeholder: "SUN2000-600W-PA0" },
+      { name: "categoryId", label: "Category", section: "Product details", type: "relation", resource: "huaweiCategories", required: true },
+      { name: "brandName", label: "Brand", section: "Product details", defaultValue: "Huawei" },
+      { name: "modelCode", label: "Model code", section: "Product details", required: true, placeholder: "SUN2000-600W-PA0" },
+      { name: "productName", label: "Product name", section: "Product details", required: true, placeholder: "SUN2000-600W-PA0" },
       // The backend upload middleware accepts the multipart file field "image"
       // and maps it to the Huawei baseImageUrl column.
-      { name: "baseImageFile", label: "Base image", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "baseImageUrl", currentLabel: "Open base image", helpText: "Used as the main image on Huawei product cards." },
-      { name: "displayOrder", label: "Display order", type: "number", min: 0, defaultValue: 0 },
+      { name: "baseImageFile", label: "Base image", section: "Media and publishing", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "baseImageUrl", currentLabel: "Open base image", helpText: "Used as the main image on Huawei product cards." },
+      { name: "displayOrder", label: "Display order", section: "Media and publishing", type: "number", min: 0, defaultValue: 0 },
     ],
   },
   huaweiCategories: {
@@ -192,12 +285,12 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/huawei-categories",
     icon: "C",
     fields: [
-      { name: "name", label: "Category name", required: true },
-      { name: "displayOrder", label: "Display order", type: "number", min: 0, defaultValue: 0 },
-      { name: "isActive", label: "Active", type: "select", defaultValue: "true", options: [
+      { name: "name", label: "Category name", section: "Category details", required: true },
+      { name: "description", label: "Description", section: "Category details", type: "textarea" },
+      { name: "isActive", label: "Active", section: "Publishing", type: "select", defaultValue: "true", options: [
         { value: "true", label: "Active" }, { value: "false", label: "Inactive" },
       ] },
-      { name: "description", label: "Description", type: "textarea" },
+      { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
     ],
   },
   huaweiImages: {
@@ -207,15 +300,16 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/huawei-product-images",
     icon: "G",
     fields: [
-      { name: "productId", label: "Product", type: "relation", resource: "huawei", required: true },
-      { name: "altText", label: "Alt text" },
-      { name: "isPrimary", label: "Primary image", type: "select", defaultValue: "false", options: [
+      { name: "productId", label: "Product", section: "Image details", type: "relation", resource: "huawei", required: true },
+      { name: "altText", label: "Alt text", section: "Image details" },
+      { name: "isPrimary", label: "Primary image", section: "Image details", type: "select", defaultValue: "false", options: [
         { value: "true", label: "Yes" }, { value: "false", label: "No" },
       ] },
-      { name: "displayOrder", label: "Display order", type: "number", min: 0, defaultValue: 0 },
+      { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
       {
         name: "imageFile",
         label: "Product images",
+        section: "Media uploads",
         type: "file",
         apiField: "image",
         accept: "image/*",
@@ -227,7 +321,7 @@ export const RESOURCE_CONFIG = {
         currentKey: "imageUrl",
         currentLabel: "Open image",
       },
-      { name: "description", label: "Description", type: "textarea" },
+      { name: "description", label: "Description", section: "Image details", type: "textarea" },
     ],
   },
   huaweiPdfs: {
@@ -237,12 +331,13 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/huawei-product-pdfs",
     icon: "P",
     fields: [
-      { name: "productId", label: "Product", type: "relation", resource: "huawei", required: true },
-      { name: "title", label: "Title", required: true },
-      { name: "description", label: "Description", type: "textarea" },
+      { name: "productId", label: "Product", section: "Document details", type: "relation", resource: "huawei", required: true },
+      { name: "title", label: "Title", section: "Document details", required: true },
+      { name: "description", label: "Description", section: "Document details", type: "textarea" },
       {
         name: "pdfFile",
         label: "PDF files",
+        section: "Document upload",
         type: "file",
         apiField: "file",
         accept: ".pdf,application/pdf",
@@ -254,7 +349,7 @@ export const RESOURCE_CONFIG = {
         currentKey: "filePath",
         currentLabel: "Open PDF",
       },
-      { name: "isPublished", label: "Published", type: "boolean", defaultValue: true },
+      { name: "isPublished", label: "Published", section: "Publishing", type: "boolean", defaultValue: true },
     ],
   },
   chintReferences: {
@@ -264,7 +359,7 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/chint-project-references",
     listEndpoint: "/api/chint-project-references/manage",
     icon: "R",
-    fields: PROJECT_REFERENCE_FIELDS,
+    fields: CHINT_REFERENCE_FIELDS,
   },
   huaweiReferences: {
     title: "Huawei Projects",
@@ -273,7 +368,7 @@ export const RESOURCE_CONFIG = {
     endpoint: "/api/huawei-project-references",
     listEndpoint: "/api/huawei-project-references/manage",
     icon: "R",
-    fields: PROJECT_REFERENCE_FIELDS,
+    fields: HUAWEI_REFERENCE_FIELDS,
   },
   telegram: {
     title: "Telegram Support",
@@ -283,10 +378,10 @@ export const RESOURCE_CONFIG = {
     listEndpoint: "/api/telegram-support/manage",
     icon: "T",
     fields: [
-      { name: "label", label: "Button label", required: true, defaultValue: "Support", placeholder: "Support" },
-      { name: "username", label: "Telegram username", required: true, placeholder: "@your_username" },
-      { name: "isActive", label: "Active", type: "boolean", defaultValue: true },
-      { name: "displayOrder", label: "Display order", type: "number", min: 0, defaultValue: 0 },
+      { name: "label", label: "Button label", section: "Support details", required: true, defaultValue: "Support", placeholder: "Support" },
+      { name: "username", label: "Telegram username", section: "Support details", required: true, placeholder: "@your_username" },
+      { name: "isActive", label: "Active", section: "Publishing", type: "boolean", defaultValue: true },
+      { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
     ],
   },
   inquiries: {
@@ -300,6 +395,7 @@ export const RESOURCE_CONFIG = {
       {
         name: "inquiryType",
         label: "Inquiry type",
+        section: "Inquiry details",
         type: "select",
         required: true,
         options: [
@@ -309,14 +405,16 @@ export const RESOURCE_CONFIG = {
           { value: "support", label: "Support" },
         ],
       },
-      { name: "name", label: "Name", required: true, placeholder: "Customer name" },
-      { name: "email", label: "Email", type: "email", required: true, placeholder: "customer@example.com" },
-      { name: "machineSeries", label: "Machine series", placeholder: "CHINT low voltage" },
-      { name: "organization", label: "Organization", placeholder: "Company name" },
-      { name: "description", label: "Description", type: "textarea", required: true, rows: 5 },
+      { name: "name", label: "Name", section: "Inquiry details", required: true, placeholder: "Customer name" },
+      { name: "email", label: "Email", section: "Inquiry details", type: "email", required: true, placeholder: "customer@example.com" },
+      { name: "phone", label: "Phone number", section: "Inquiry details", type: "tel", placeholder: "+855 12 345 678" },
+      { name: "machineSeries", label: "Machine series", section: "Inquiry details", placeholder: "CHINT low voltage" },
+      { name: "organization", label: "Organization", section: "Inquiry details", placeholder: "Company name" },
+      { name: "description", label: "Description", section: "Inquiry details", type: "textarea", required: true, rows: 5 },
       {
         name: "status",
         label: "Status",
+        section: "Workflow",
         type: "select",
         required: true,
         defaultValue: "new",
@@ -337,14 +435,14 @@ export const RESOURCE_CONFIG = {
     createEndpoint: "/api/users/manage",
     icon: "U",
     fields: [
-      { name: "name", label: "Name", required: true, placeholder: "Alex Morgan" },
-      { name: "email", label: "Email", type: "email", required: true, placeholder: "alex@example.com" },
-      { name: "role", label: "Role", type: "select", required: true, defaultValue: "staff", options: [
+      { name: "name", label: "Name", section: "Account details", required: true, placeholder: "Alex Morgan" },
+      { name: "email", label: "Email", section: "Account details", type: "email", required: true, placeholder: "alex@example.com" },
+      { name: "role", label: "Role", section: "Account details", type: "select", required: true, defaultValue: "staff", options: [
         { value: "staff", label: "Staff" },
         { value: "admin", label: "Admin" },
       ] },
-      { name: "password", label: "Password", type: "password", requiredOnCreate: true, placeholder: "At least 8 characters" },
-      { name: "profileImageFile", label: "Profile image", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
+      { name: "password", label: "Password", section: "Security", type: "password", requiredOnCreate: true, placeholder: "At least 8 characters" },
+      { name: "profileImageFile", label: "Profile image", section: "Profile media", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
     ],
   },
 };
@@ -435,7 +533,7 @@ export const TABLE_COLUMNS = {
     { key: "label", label: "Label" }, { key: "username", label: "Telegram username" }, { key: "isActive", label: "Active" }, { key: "displayOrder", label: "Order" },
   ],
   inquiries: [
-    { key: "inquiryType", label: "Type" }, { key: "name", label: "Name" }, { key: "email", label: "Email" }, { key: "machineSeries", label: "Machine series" }, { key: "organization", label: "Organization" }, { key: "description", label: "Description" }, { key: "status", label: "Status" },
+    { key: "inquiryType", label: "Type" }, { key: "name", label: "Name" }, { key: "email", label: "Email" }, { key: "phone", label: "Phone number" }, { key: "machineSeries", label: "Machine series" }, { key: "organization", label: "Organization" }, { key: "description", label: "Description" }, { key: "status", label: "Status" },
   ],
   users: [
     { key: "image", label: "Profile" },
