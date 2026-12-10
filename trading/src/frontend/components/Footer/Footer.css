@@ -316,3 +316,48 @@
         letter-spacing: 0.025em;
     }
 }
+
+/* Final footer pass: align the footer with the public page content instead of
+   letting the columns stretch edge to edge on wide screens. */
+.footer-container,
+.footer-bottom {
+    width: min(100%, 1480px);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.footer-container {
+    padding: 62px 32px 48px;
+    column-gap: clamp(24px, 3vw, 48px);
+}
+
+.footer-column h3,
+.footer-socials h3 {
+    margin-bottom: 16px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+}
+
+.footer-column nav {
+    gap: 9px;
+}
+
+.footer-column a,
+.footer-contact-item a {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.footer-bottom {
+    padding: 24px 32px 26px;
+}
+
+@media (max-width: 600px) {
+    .footer-container {
+        padding: 42px 20px 34px;
+    }
+
+    .footer-bottom {
+        padding: 20px;
+    }
+}

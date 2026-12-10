@@ -84,7 +84,7 @@ const Footer = () => {
             <a href="tel:+85561277881">061 277 881</a>
           </div>
           <div className="footer-contact-item">
-            <span>{t("footer.contact.mailbox", "Mailbox")}</span>
+            <span>{t("footer.contact.mailbox", "Email")}</span>
             <a href="mailto:trading@schneitec.com.kh">trading@schneitec.com.kh</a>
           </div>
           <div className="footer-contact-item">

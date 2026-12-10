@@ -79,7 +79,7 @@ const productCollections = [
   {
     id: "chint",
     division: "trd",
-    label: "Product CHINT",
+    label: "CHINT Products",
     solutions: [
       {
         id: "low-voltage",
@@ -112,7 +112,7 @@ const productCollections = [
   {
     id: "huawei",
     division: "trd",
-    label: "Product HUAWEI",
+    label: "Huawei Products",
     solutions: [
       {
         id: "residential-solution",
@@ -136,7 +136,7 @@ const productCollections = [
       },
       {
         id: "products-huawei",
-        label: "products Huawei",
+        label: "Huawei Products",
         products: [
           { id: "product-huawei-all", label: "Product Huawei" },
         ]
@@ -488,10 +488,10 @@ const Navbar = () => {
                   </button>
                   <div className="home-nav-tree__links">
                     <Link to="/product?division=trd&collection=chint" onClick={closeMenu}>
-                      {t("nav.productChint", "Product CHINT")}
+                      {t("nav.productChint", "CHINT Products")}
                     </Link>
                     <Link to="/product-huawei" onClick={closeMenu}>
-                      {t("nav.productHuawei", "Product HUAWEI")}
+                      {t("nav.productHuawei", "Huawei Products")}
                     </Link>
                   </div>
                 </div>

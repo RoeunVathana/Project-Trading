@@ -43,6 +43,8 @@ const toCategorySlug = (value) => String(value || "")
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-+|-+$/g, "") || "category";
 
+const EMPTY_RECORDS = [];
+
 const DashboardPage = () => {
   const { theme, toggleTheme } = useTheme();
   const { language, translateText } = useLanguage();
@@ -75,6 +77,7 @@ const DashboardPage = () => {
   });
   const deferredSearch = useDeferredValue(search);
   const loadGenerationRef = useRef(0);
+  const loadAbortRef = useRef(null);
   const canManageUsers = account?.role === "admin";
   const hasPermission = (resource, action) => {
     if (account?.role === "admin") return true;
@@ -87,54 +90,31 @@ const DashboardPage = () => {
       && account.permissions.some((item) => String(item).toLowerCase().startsWith(`${resource}:`.toLowerCase())), [account]);
 
   const loadData = useCallback(async () => {
+    loadAbortRef.current?.abort();
+    const loadController = new AbortController();
+    loadAbortRef.current = loadController;
     const loadGeneration = loadGenerationRef.current + 1;
     loadGenerationRef.current = loadGeneration;
     setLoading(true);
+    const loadRequest = (path) => requestApi(path, {
+      token,
+      signal: loadController.signal,
+    }).then((result) => result.data || []);
     const loaders = [
-      ["machines", () => fetchAllMachines(token)],
-      [
-        "categories",
-        () =>
-          requestApi("/api/categories", { token }).then(
-            (result) => result.data || [],
-          ),
-      ],
-      [
-        "gallery",
-        () =>
-          requestApi("/api/machine-galleries", { token }).then(
-            (result) => result.data || [],
-          ),
-      ],
-      [
-        "specs",
-        () =>
-          requestApi("/api/machine-specs", { token }).then(
-            (result) => result.data || [],
-          ),
-      ],
-      [
-        "pdfs",
-        () =>
-          requestApi("/api/machine-pdfs", { token }).then(
-            (result) => result.data || [],
-          ),
-      ],
-      [
-        "users",
-        () =>
-          requestApi("/api/users", { token }).then(
-            (result) => result.data || [],
-          ),
-      ],
-      ["huawei", () => requestApi("/api/huawei", { token }).then((result) => result.data || [])],
-      ["huaweiCategories", () => requestApi("/api/huawei-categories", { token }).then((result) => result.data || [])],
-      ["huaweiImages", () => requestApi("/api/huawei-product-images", { token }).then((result) => result.data || [])],
-      ["huaweiPdfs", () => requestApi("/api/huawei-product-pdfs", { token }).then((result) => result.data || [])],
-      ["chintReferences", () => requestApi(RESOURCE_CONFIG.chintReferences.listEndpoint || RESOURCE_CONFIG.chintReferences.endpoint, { token }).then((result) => result.data || [])],
-      ["huaweiReferences", () => requestApi(RESOURCE_CONFIG.huaweiReferences.listEndpoint || RESOURCE_CONFIG.huaweiReferences.endpoint, { token }).then((result) => result.data || [])],
-      ["telegram", () => requestApi("/api/telegram-support/manage", { token }).then((result) => result.data || [])],
-      ["inquiries", () => requestApi("/api/inquiries/manage", { token }).then((result) => result.data || [])],
+      ["machines", () => fetchAllMachines(token, { signal: loadController.signal })],
+      ["categories", () => loadRequest("/api/categories")],
+      ["gallery", () => loadRequest("/api/machine-galleries")],
+      ["specs", () => loadRequest("/api/machine-specs")],
+      ["pdfs", () => loadRequest("/api/machine-pdfs")],
+      ["users", () => loadRequest("/api/users")],
+      ["huawei", () => loadRequest("/api/huawei")],
+      ["huaweiCategories", () => loadRequest("/api/huawei-categories")],
+      ["huaweiImages", () => loadRequest("/api/huawei-product-images")],
+      ["huaweiPdfs", () => loadRequest("/api/huawei-product-pdfs")],
+      ["chintReferences", () => loadRequest(RESOURCE_CONFIG.chintReferences.listEndpoint || RESOURCE_CONFIG.chintReferences.endpoint)],
+      ["huaweiReferences", () => loadRequest(RESOURCE_CONFIG.huaweiReferences.listEndpoint || RESOURCE_CONFIG.huaweiReferences.endpoint)],
+      ["telegram", () => loadRequest("/api/telegram-support/manage")],
+      ["inquiries", () => loadRequest("/api/inquiries/manage")],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));
     setLoadingResources(new Set(loaders.map(([resource]) => resource)));
 
@@ -144,7 +124,7 @@ const DashboardPage = () => {
     const issues = [];
 
     const applyResults = (results, scopedLoaders) => {
-      if (loadGeneration !== loadGenerationRef.current) return false;
+      if (loadController.signal.aborted || loadGeneration !== loadGenerationRef.current) return false;
 
       results.forEach((result, index) => {
         if (result.status === "rejected") {
@@ -182,6 +162,7 @@ const DashboardPage = () => {
 
     const backgroundResults = await backgroundPromise;
     applyResults(backgroundResults, backgroundLoaders);
+    if (loadAbortRef.current === loadController) loadAbortRef.current = null;
   }, [canAccessResource, canManageUsers, token]);
 
   useEffect(() => {
@@ -189,6 +170,8 @@ const DashboardPage = () => {
     const timer = window.setTimeout(() => loadData(), 0);
     return () => window.clearTimeout(timer);
   }, [loadData, token, account]);
+
+  useEffect(() => () => loadAbortRef.current?.abort(), []);
 
   useEffect(() => {
     if (!token) return;
@@ -288,11 +271,42 @@ const DashboardPage = () => {
     });
     return images;
   }, [records.huaweiImages]);
+  const searchableRecords = useMemo(() => ({
+    machines: records.machines,
+    categories: records.categories,
+    gallery: records.gallery,
+    specs: records.specs,
+    pdfs: records.pdfs,
+    huawei: records.huawei,
+    huaweiCategories: records.huaweiCategories,
+    huaweiImages: records.huaweiImages,
+    huaweiPdfs: records.huaweiPdfs,
+    chintReferences: records.chintReferences,
+    huaweiReferences: records.huaweiReferences,
+    telegram: records.telegram,
+    inquiries: records.inquiries,
+    users: records.users,
+  }), [
+    records.machines,
+    records.categories,
+    records.gallery,
+    records.specs,
+    records.pdfs,
+    records.huawei,
+    records.huaweiCategories,
+    records.huaweiImages,
+    records.huaweiPdfs,
+    records.chintReferences,
+    records.huaweiReferences,
+    records.telegram,
+    records.inquiries,
+    records.users,
+  ]);
   const searchIndex = useMemo(() => {
     const index = {};
 
     RESOURCE_KEYS.forEach((resource) => {
-      index[resource] = records[resource].map((record) => {
+      index[resource] = searchableRecords[resource].map((record) => {
         const machine = machinesById.get(record.machineId);
         const category = categoriesById.get(record.categoryId);
         const product = huaweiProductsById.get(record.productId);
@@ -316,7 +330,13 @@ const DashboardPage = () => {
     });
 
     return index;
-  }, [categoriesById, huaweiCategoriesById, huaweiProductsById, machinesById, records]);
+  }, [
+    categoriesById,
+    huaweiCategoriesById,
+    huaweiProductsById,
+    machinesById,
+    searchableRecords,
+  ]);
   const largestCategoryViewCount = Math.max(
     1,
     ...topCategoryStats.map((category) => category.viewCount),
@@ -339,14 +359,14 @@ const DashboardPage = () => {
       });
     return `conic-gradient(${segments.join(", ")})`;
   }, [categoryStats, categoryTotal]);
+  const activeRecords = records[activeSection] || EMPTY_RECORDS;
   const filteredRecords = useMemo(() => {
-    const activeRecords = activeConfig ? records[activeSection] : [];
     const term = deferredSearch.trim().toLowerCase();
     if (!term || !activeConfig) return activeRecords;
     return (searchIndex[activeSection] || [])
       .filter(({ text }) => text.includes(term))
       .map(({ record }) => record);
-  }, [activeSection, activeConfig, deferredSearch, records, searchIndex]);
+  }, [activeSection, activeConfig, activeRecords, deferredSearch, searchIndex]);
 
   const setCurrentSection = (section, options = {}) => {
     if (["users", "permissions"].includes(section) && !canManageUsers) {
@@ -664,6 +684,7 @@ const DashboardPage = () => {
   };
 
   const signOut = () => {
+    loadAbortRef.current?.abort();
     try {
       window.sessionStorage.removeItem(TOKEN_KEY);
     } catch {
@@ -780,6 +801,8 @@ const DashboardPage = () => {
         <img
           className={`dashboard-thumb ${resource === "users" ? "dashboard-user-thumb" : ""}`}
           src={publicFileUrl(path)}
+          loading="lazy"
+          decoding="async"
           alt={resource === "huawei" ? `${record.productName || "Huawei product"} image` : resource === "chintReferences" || resource === "huaweiReferences" ? `${record.title || "Project"} image` : resource === "users" ? `${record.name || record.email || "User"} profile` : ""}
         />
       ) : (

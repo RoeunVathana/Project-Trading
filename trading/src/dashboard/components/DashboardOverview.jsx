@@ -45,14 +45,25 @@ const DashboardOverview = ({
   const localizedText = (value) => translateText(value, value);
   const isHuawei = catalog === "huawei";
 
-  const huaweiCategoryStats = useMemo(() => records.huaweiCategories
-    .map((category) => ({
-      ...category,
-      value: records.huawei.filter((product) => getHuaweiCategoryIds(product)
-        .some((categoryId) => String(categoryId) === String(category.id))).length,
-    }))
-    .sort((left, right) => right.value - left.value || Number(left.displayOrder || 0) - Number(right.displayOrder || 0)),
-  [records.huawei, records.huaweiCategories]);
+  const huaweiCategoryStats = useMemo(() => {
+    const productCounts = new Map();
+
+    records.huawei.forEach((product) => {
+      // Count each product once per category even if the API returns duplicate
+      // category IDs. This keeps the calculation linear as the catalog grows.
+      new Set(getHuaweiCategoryIds(product).map((categoryId) => String(categoryId)))
+        .forEach((categoryId) => {
+          productCounts.set(categoryId, (productCounts.get(categoryId) || 0) + 1);
+        });
+    });
+
+    return records.huaweiCategories
+      .map((category) => ({
+        ...category,
+        value: productCounts.get(String(category.id)) || 0,
+      }))
+      .sort((left, right) => right.value - left.value || Number(left.displayOrder || 0) - Number(right.displayOrder || 0));
+  }, [records.huawei, records.huaweiCategories]);
 
   const huaweiCategoryTotal = huaweiCategoryStats.reduce((total, category) => total + category.value, 0);
   const huaweiDonutBackground = makeDonutBackground(huaweiCategoryStats, huaweiCategoryTotal);

@@ -1072,3 +1072,96 @@ body {
     font-size: clamp(1.25rem, 5.1vw, 1.7rem) !important;
   }
 }
+
+/* Final type scale: keep the public pages calm and scannable across routes.
+   Some older page styles define oversized hero headings, so these shared
+   values intentionally win at the end of the cascade. */
+:root {
+  --text-body-size: 1rem;
+  --text-caption-size: 0.875rem;
+  --text-small-size: 0.9375rem;
+  --text-control-size: 0.9375rem;
+  --text-body-leading: 1.62;
+  --text-heading-leading: 1.16;
+  --text-control-leading: 1.45;
+}
+
+.page-transition :where(h1, h2, h3, h4, h5, h6) {
+  max-width: 100%;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.page-transition :where(h1) {
+  font-size: clamp(1.8rem, 2.8vw, 2.45rem) !important;
+  line-height: 1.16 !important;
+}
+
+.page-transition :where(h2) {
+  font-size: clamp(1.45rem, 2.2vw, 2rem) !important;
+  line-height: 1.24 !important;
+}
+
+.page-transition :where(h3, h4) {
+  font-size: clamp(1.1rem, 1.5vw, 1.45rem) !important;
+  line-height: 1.34 !important;
+}
+
+.page-transition :where(h5, h6) {
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+}
+
+.page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  font-size: 1rem;
+  line-height: 1.68;
+}
+
+.page-transition :where(button, input, select, textarea, label, small, th, td) {
+  font-size: max(var(--text-caption-size), 0.875rem);
+}
+
+:root[data-language="km"] .page-transition :where(h1) {
+  font-size: clamp(1.55rem, 3.2vw, 2.3rem) !important;
+  line-height: 1.42 !important;
+  letter-spacing: 0 !important;
+}
+
+:root[data-language="km"] .page-transition :where(h2) {
+  font-size: clamp(1.3rem, 2.6vw, 1.95rem) !important;
+  line-height: 1.48 !important;
+  letter-spacing: 0 !important;
+}
+
+:root[data-language="km"] .page-transition :where(h3, h4, h5, h6) {
+  line-height: 1.55 !important;
+  letter-spacing: 0 !important;
+}
+
+:root[data-language="km"] .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+  line-height: 1.82 !important;
+}
+
+@media (max-width: 760px) {
+  .page-transition :where(h1) {
+    font-size: clamp(1.6rem, 6.5vw, 2.15rem) !important;
+  }
+
+  .page-transition :where(h2) {
+    font-size: clamp(1.35rem, 5.2vw, 1.8rem) !important;
+  }
+
+  .page-transition :where(p, li, dd, dt, figcaption, blockquote) {
+    line-height: 1.7;
+  }
+
+  :root[data-language="km"] .page-transition :where(h1) {
+    font-size: clamp(1.4rem, 6vw, 1.9rem) !important;
+    line-height: 1.46 !important;
+  }
+
+  :root[data-language="km"] .page-transition :where(h2) {
+    font-size: clamp(1.25rem, 5.2vw, 1.7rem) !important;
+  }
+}

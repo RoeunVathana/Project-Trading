@@ -51,8 +51,8 @@ export const requestApi = async (
   }
 };
 
-export const fetchAllMachines = async (token) => {
-  const firstPageResponse = await requestApi("/api/machines?page=1", { token });
+export const fetchAllMachines = async (token, { signal } = {}) => {
+  const firstPageResponse = await requestApi("/api/machines?page=1", { token, signal });
   const machines = [...(firstPageResponse.data || [])];
   const totalPages = firstPageResponse.pagination?.totalPages || 1;
 
@@ -63,7 +63,7 @@ export const fetchAllMachines = async (token) => {
     const pageBatch = await Promise.all(
       Array.from(
         { length: Math.min(pageBatchSize, totalPages - pageStart + 1) },
-        (_, index) => requestApi(`/api/machines?page=${pageStart + index}`, { token }),
+        (_, index) => requestApi(`/api/machines?page=${pageStart + index}`, { token, signal }),
       ),
     );
     pageBatch.forEach((result) => machines.push(...(result.data || [])));
