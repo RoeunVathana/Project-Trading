@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../components/ThemeContext";
 import { useLanguage } from "../components/LanguageContext";
@@ -8,7 +8,7 @@ import "./NewHome.css";
 const heroSlides = [
   {
     label: "LATEST NEWS",
-    title: "CHINT First 1000kV/1000MVA UHV-AC Transformer Passed All Type & Routine Tests in One Attempt",
+    title: "CHINT 1000kV/1000MVA Transformer Passes All Tests on First Attempt",
     description: "Powering reliable infrastructure with smarter, safer and more efficient electrical solutions.",
     image: "/Chint/499478832_1208686280604421_1108528605282731678_n.jpg",
     video: "/video/Comfirm.mp4",
@@ -68,7 +68,7 @@ const industries = [
     title: "Power Utility",
     description: "Providing innovative solutions for efficient power generation, transmission, and distribution",
     image: "/Chint/499478832_1208686280604421_1108528605282731678_n.jpg",
-    className: "industry-card--featured",
+    className: "new-home-industry-card--featured",
     tags: ["Distribution Grid", "Transmission Grid"],
   },
   { title: "Buildings", image: "/SmartEnergy/home.jpg" },
@@ -91,12 +91,12 @@ const updates = [
   },
   {
     date: "OCTOBER 30, 2026",
-    title: "Global Young Innovators Gather at the 2026 CHINT Cup Youth Innovation Competition Finals",
+    title: "Young Innovators Gather at the 2026 CHINT Cup Finals",
     image: "/smartPV/sec-3-pc.png",
   },
   {
     date: "OCTOBER 27, 2026",
-    title: "Integrated Solar Solutions for Enhanced Grid Compliance",
+    title: "Integrated Solar Solutions Improve Grid Compliance",
     image: "/smartPV/sec-4-2-pc.jpg",
   },
 ];
@@ -158,8 +158,83 @@ const QuickIcon = ({ type }) => {
 
 const NewHome = () => {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [playHeroVideo, setPlayHeroVideo] = useState(false);
   const { theme } = useTheme();
   const { translate: t } = useLanguage();
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const smallScreen = window.matchMedia("(max-width: 760px)");
+    const networkConnection = navigator.connection;
+    let videoEnabled = false;
+    let idleCallbackId = 0;
+    let videoStartTimer = 0;
+
+    const cancelVideoStart = () => {
+      if (idleCallbackId) {
+        window.cancelIdleCallback?.(idleCallbackId);
+        idleCallbackId = 0;
+      }
+      if (videoStartTimer) {
+        window.clearTimeout(videoStartTimer);
+        videoStartTimer = 0;
+      }
+    };
+
+    const startHeroVideo = () => {
+      idleCallbackId = 0;
+      videoStartTimer = 0;
+      if (
+        reducedMotion.matches ||
+        smallScreen.matches ||
+        document.visibilityState !== "visible" ||
+        networkConnection?.saveData
+      ) {
+        return;
+      }
+
+      videoEnabled = true;
+      setPlayHeroVideo(true);
+    };
+
+    const updateVideoPreference = () => {
+      const canPlayVideo = (
+        !reducedMotion.matches &&
+        !smallScreen.matches &&
+        document.visibilityState === "visible" &&
+        !networkConnection?.saveData
+      );
+
+      if (!canPlayVideo) {
+        cancelVideoStart();
+        videoEnabled = false;
+        setPlayHeroVideo(false);
+        return;
+      }
+
+      if (videoEnabled || idleCallbackId || videoStartTimer) return;
+
+      if (window.requestIdleCallback) {
+        idleCallbackId = window.requestIdleCallback(startHeroVideo, { timeout: 1_500 });
+      } else {
+        videoStartTimer = window.setTimeout(startHeroVideo, 1_000);
+      }
+    };
+
+    updateVideoPreference();
+    reducedMotion.addEventListener("change", updateVideoPreference);
+    smallScreen.addEventListener("change", updateVideoPreference);
+    networkConnection?.addEventListener?.("change", updateVideoPreference);
+    document.addEventListener("visibilitychange", updateVideoPreference);
+
+    return () => {
+      cancelVideoStart();
+      reducedMotion.removeEventListener("change", updateVideoPreference);
+      smallScreen.removeEventListener("change", updateVideoPreference);
+      networkConnection?.removeEventListener?.("change", updateVideoPreference);
+      document.removeEventListener("visibilitychange", updateVideoPreference);
+    };
+  }, []);
 
   const moveSlide = (direction) => {
     setActiveSlide((current) => (current + direction + heroSlides.length) % heroSlides.length);
@@ -171,19 +246,21 @@ const NewHome = () => {
     <main className="new-home" data-theme={theme}>
       <section className="new-home-hero" aria-labelledby="new-home-hero-title">
         <div className="new-home-hero__background" key={slide.image} style={{ backgroundImage: `url("${slide.image}")` }} />
-        <video
-          className="new-home-hero__video"
-          key={slide.video}
-          autoPlay
-          muted
-          playsInline
-          preload="metadata"
-          poster={slide.image}
-          aria-hidden="true"
-          onEnded={() => setActiveSlide((current) => (current + 1) % heroSlides.length)}
-        >
-          <source src={slide.video} type="video/mp4" />
-        </video>
+        {playHeroVideo && (
+          <video
+            className="new-home-hero__video"
+            key={slide.video}
+            autoPlay
+            muted
+            playsInline
+            preload="metadata"
+            poster={slide.image}
+            aria-hidden="true"
+            onEnded={() => setActiveSlide((current) => (current + 1) % heroSlides.length)}
+          >
+            <source src={slide.video} type="video/mp4" />
+          </video>
+        )}
         <div className="new-home-hero__overlay" aria-hidden="true" />
         <div className="new-home-container new-home-hero__inner">
           <div className="new-home-hero__copy" key={slide.label}>
@@ -271,8 +348,11 @@ const NewHome = () => {
       <section className="new-home-updates">
         <div className="new-home-container">
           <div className="new-home-section-topline">
-            <h2>Latest Updates</h2>
-            <div className="new-home-section-links"><a className="is-active" href="#latest-updates">News</a><a href="#latest-updates">Blog</a><Link to="/resources">View more <Arrow /></Link></div>
+            <div>
+              <span className="new-home-updates__eyebrow">News</span>
+              <h2>Latest Updates</h2>
+            </div>
+            <Link className="new-home-updates__more" to="/resources">View all updates <Arrow /></Link>
           </div>
           <div className="new-home-updates__grid" id="latest-updates">
             {updates.map((update) => (

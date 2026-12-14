@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./style/ProductPage.css";
 import { fetchCachedJson } from "../apiCache";
-import { searchMatches } from "../searchUtils";
+import { normalizeSearchText, searchMatchesNormalized } from "../searchUtils";
 
 import fallbackProducts from "./DataProduct";
 import EngineeringSection from "./EngineeringSection";
@@ -117,10 +117,11 @@ const toProduct = (machine) => {
       .filter(Boolean),
     category: categoryName.toUpperCase(),
     categoryKey: toCategoryKey(categoryName),
-    searchText: [machine.name, machine.model, categoryName, rawMachineType, machine.description]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase(),
+    searchText: normalizeSearchText(
+      [machine.name, machine.model, categoryName, rawMachineType, machine.description]
+        .filter(Boolean)
+        .join(" "),
+    ),
     specificationRows: specificationEntries,
     specificationEntries,
     specs,
@@ -511,7 +512,7 @@ const ProductPage = () => {
   const hasPrecisionFilter = filters.subMicron || filters.standardPrecision;
 
   const hasAvailabilityFilter = filters.inStock || filters.customOrder;
-  const normalizedSearch = appliedSearch.toLowerCase();
+  const normalizedSearch = normalizeSearchText(appliedSearch);
   const selectedCategoryKey = toCategoryKey(selectedCategory);
   const randomizedProducts = useMemo(
     () => shuffleProducts(products),
@@ -525,7 +526,7 @@ const ProductPage = () => {
   const filteredProducts = useMemo(() => {
     return randomizedProducts
       .filter((product) => {
-        const searchMatch = searchMatches(product.searchText, normalizedSearch);
+        const searchMatch = searchMatchesNormalized(product.searchText, normalizedSearch);
         const categoryMatch =
           !selectedCategoryKey || product.categoryKey === selectedCategoryKey;
         const productCategoryId = String(product.categoryId || "");

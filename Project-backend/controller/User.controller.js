@@ -4,6 +4,7 @@ const { Op, col, fn, where } = require("sequelize");
 const { User } = require("../models");
 const { logError } = require("../middlewares/LogError");
 const { getImageUrl, removeImage } = require("../utils/Upload");
+const { validatePassword } = require("../utils/passwordPolicy");
 const { normalizePermissions } = require("../middlewares/Authorization");
 
 const USER_ROLES = ["admin", "staff"];
@@ -76,15 +77,14 @@ const parseUserPayload = (body, { requirePassword = false, allowEmpty = false } 
   }
 
   if (Object.prototype.hasOwnProperty.call(body, "password")) {
-    if (typeof body.password !== "string" || body.password.length < 8) {
-      return { error: "password must contain at least 8 characters." };
-    }
-    if (Buffer.byteLength(body.password, "utf8") > 72) {
-      return { error: "password cannot exceed 72 bytes when using bcrypt." };
-    }
+    const passwordError = validatePassword(body.password, {
+      username: usernameValue,
+      email: body.email,
+    });
+    if (passwordError) return { error: passwordError };
     values.password = body.password;
   } else if (requirePassword) {
-    return { error: "password must contain at least 8 characters." };
+    return { error: validatePassword("") };
   }
 
   if (Object.prototype.hasOwnProperty.call(body, "role")) {
@@ -158,18 +158,15 @@ const register = async (req, res) => {
         message: "A valid email is required.",
       });
     }
-    if (typeof password !== "string" || password.length < 8) {
+    const passwordError = validatePassword(password, {
+      username: usernameValue,
+      email: emailValue,
+    });
+    if (passwordError) {
       discardUploadedImage(req);
       return res.status(400).json({
         success: false,
-        message: "password must contain at least 8 characters.",
-      });
-    }
-    if (Buffer.byteLength(password, "utf8") > 72) {
-      discardUploadedImage(req);
-      return res.status(400).json({
-        success: false,
-        message: "password cannot exceed 72 bytes when using bcrypt.",
+        message: passwordError,
       });
     }
 
@@ -356,6 +353,17 @@ const updateUser = async (req, res) => {
     if (!user) {
       discardUploadedImage(req);
       return res.status(404).json({ success: false, message: "User not found." });
+    }
+
+    if (values.password) {
+      const passwordError = validatePassword(values.password, {
+        username: values.username || user.username,
+        email: values.email || user.email,
+      });
+      if (passwordError) {
+        discardUploadedImage(req);
+        return res.status(400).json({ success: false, message: passwordError });
+      }
     }
 
     if (user.role === "admin" && values.role === "staff") {

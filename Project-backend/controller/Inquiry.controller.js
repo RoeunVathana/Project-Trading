@@ -1,7 +1,7 @@
 const { Inquiry } = require("../models");
 const { logError } = require("../middlewares/LogError");
 
-const INQUIRY_TYPES = new Set(["quotation", "feasibility", "spares", "support"]);
+const INQUIRY_TYPES = new Set(["feasibility", "spares", "support"]);
 const INQUIRY_STATUSES = new Set(["new", "in_progress", "resolved", "closed"]);
 
 const parseId = (value) => {

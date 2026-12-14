@@ -51,43 +51,55 @@ const ScrollReveal = ({ children }) => {
         })
       : null;
 
-    const registerTextTargets = () => {
-      scope.querySelectorAll(textRevealSelector).forEach((target, index) => {
-        if (textTargets.has(target)) return;
+    let textTargetIndex = 0;
+    const registerTextTarget = (target) => {
+      if (textTargets.has(target) || !scope.contains(target)) return;
 
-        textTargets.add(target);
-        target.classList.add("text-reveal");
-        const isHeading = target.matches("h1, h2, h3, h4, h5, h6");
-        target.style.setProperty(
-          "--text-reveal-delay",
-          `${Math.min(index * 52, 360)}ms`,
-        );
-        target.style.setProperty(
-          "--text-reveal-distance",
-          isHeading ? "28px" : "18px",
-        );
-        target.style.setProperty(
-          "--text-reveal-duration",
-          isHeading ? "760ms" : "640ms",
-        );
+      textTargets.add(target);
+      target.classList.add("text-reveal");
+      const isHeading = target.matches("h1, h2, h3, h4, h5, h6");
+      target.style.setProperty(
+        "--text-reveal-delay",
+        `${Math.min(textTargetIndex * 52, 360)}ms`,
+      );
+      textTargetIndex += 1;
+      target.style.setProperty(
+        "--text-reveal-distance",
+        isHeading ? "28px" : "18px",
+      );
+      target.style.setProperty(
+        "--text-reveal-duration",
+        isHeading ? "760ms" : "640ms",
+      );
 
-        if (textObserver) {
-          textObserver.observe(target);
-        } else {
-          target.classList.add("is-visible");
-          textTargetsMadeVisible.add(target);
-        }
-      });
+      if (textObserver) {
+        textObserver.observe(target);
+      } else {
+        target.classList.add("is-visible");
+        textTargetsMadeVisible.add(target);
+      }
     };
 
-    registerTextTargets();
+    const registerTextTargets = (root) => {
+      if (root.nodeType !== 1) return;
+
+      if (root.matches(textRevealSelector)) registerTextTarget(root);
+      root.querySelectorAll(textRevealSelector).forEach(registerTextTarget);
+    };
+
+    registerTextTargets(scope);
 
     let textMutationFrame = 0;
-    const scheduleTextRegistration = () => {
+    const pendingTextRoots = new Set();
+    const scheduleTextRegistration = (mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => pendingTextRoots.add(node));
+      });
       if (textMutationFrame) return;
       textMutationFrame = window.requestAnimationFrame(() => {
         textMutationFrame = 0;
-        registerTextTargets();
+        pendingTextRoots.forEach(registerTextTargets);
+        pendingTextRoots.clear();
       });
     };
     const textMutationObserver = "MutationObserver" in window

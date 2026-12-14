@@ -2,6 +2,7 @@
 
 const path = require("path");
 const bcrypt = require("bcryptjs");
+const { validatePassword } = require("../utils/passwordPolicy");
 
 const DEFAULT_SEED_ADMIN_EMAIL = "admin@schneitec-trading.com";
 
@@ -231,15 +232,20 @@ module.exports = {
       counts.specifications = specificationRows.length;
 
       if (process.env.SEED_ADMIN_PASSWORD) {
-        const existingUsers = await selectRows(queryInterface, Sequelize, "Users", transaction);
         const adminEmail = (process.env.SEED_ADMIN_EMAIL || DEFAULT_SEED_ADMIN_EMAIL).trim().toLowerCase();
-        const password = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12);
+        const existingUsers = await selectRows(queryInterface, Sequelize, "Users", transaction);
         const existingAdmin = existingUsers.find(
           (user) => String(user.role || "").toLowerCase() === "admin",
         );
         const existingTargetUser = existingUsers.find(
           (user) => String(user.email || "").trim().toLowerCase() === adminEmail,
         );
+        const passwordError = validatePassword(process.env.SEED_ADMIN_PASSWORD, {
+          username: existingTargetUser?.username || existingAdmin?.username || "admin",
+          email: adminEmail,
+        });
+        if (passwordError) throw new Error(`SEED_ADMIN_PASSWORD: ${passwordError}`);
+        const password = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12);
 
         if (existingTargetUser) {
           await queryInterface.bulkUpdate("Users", {

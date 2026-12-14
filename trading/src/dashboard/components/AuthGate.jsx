@@ -155,7 +155,7 @@ const AuthGate = ({
             <label className="dashboard-field">
               <span>{t("dashboard.auth.password", "Password")}</span>
               <div className="dashboard-password-input">
-                <input id="dashboard-auth-password" type={showPassword ? "text" : "password"} required minLength="8" placeholder={accountMode === "login" ? t("dashboard.auth.enterPassword", "Enter your password") : t("dashboard.auth.createPassword", "Create a password (8+ characters)")} value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} autoComplete={accountMode === "login" ? "current-password" : "new-password"} />
+                <input id="dashboard-auth-password" type={showPassword ? "text" : "password"} required minLength={accountMode === "register" ? 15 : undefined} placeholder={accountMode === "login" ? t("dashboard.auth.enterPassword", "Enter your password") : t("dashboard.auth.createPassword", "Create a password (15+ characters)")} value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} autoComplete={accountMode === "login" ? "current-password" : "new-password"} />
                 <button
                   type="button"
                   className={`dashboard-password-toggle ${showPassword ? "is-visible" : ""}`}
@@ -168,6 +168,7 @@ const AuthGate = ({
                   <PasswordVisibilityIcon visible={showPassword} />
                 </button>
               </div>
+              {accountMode === "register" && <small className="dashboard-field-hint">{t("dashboard.auth.passwordHelp", "Use 15 or more characters. A passphrase is welcome.")}</small>}
             </label>
 
             {accountMode === "register" && (

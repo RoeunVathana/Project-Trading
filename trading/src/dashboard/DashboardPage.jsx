@@ -32,16 +32,14 @@ import {
   recordTitle,
 } from "./dashboardUtils";
 import {
+  buildRecordSubmission,
+  createRecordRequests,
+  findMissingRequiredField,
+} from "./recordSubmission";
+import {
   formatSpecificationSection,
   splitSpecificationValue,
 } from "../frontend/ProductPage/specificationUtils";
-
-const toCategorySlug = (value) => String(value || "")
-  .trim()
-  .toLowerCase()
-  .replace(/&/g, "and")
-  .replace(/[^a-z0-9]+/g, "-")
-  .replace(/^-+|-+$/g, "") || "category";
 
 const EMPTY_RECORDS = [];
 
@@ -475,49 +473,19 @@ const DashboardPage = () => {
     event.preventDefault();
     const action = dialog?.profileOnly ? "update" : dialog?.record ? "update" : "create";
     if (!dialog || !requirePermission(dialog.resource, action, dialog.record)) return;
+
     const { resource, record } = dialog;
     const config = RESOURCE_CONFIG[resource];
-      const payload = {};
-    const fileUploads = [];
-
-    config.fields.forEach((field) => {
-        if (resource === "users" && !canManageUsers && ["role", "permissions"].includes(field.name)) return;
-      const value = form[field.name];
-      if (field.type === "file") {
-        const selectedFiles = Array.isArray(value) ? value : value ? [value] : [];
-        selectedFiles.forEach((file) => fileUploads.push({ key: field.apiField, file, field }));
-        if (field.clearField && form[field.clearField]) payload[field.clearField] = "true";
-      } else if (value !== "" && value !== undefined && value !== null) {
-        const normalizedValue = field.normalize === "lowercase" && typeof value === "string"
-          ? value.toLowerCase()
-          : value;
-        payload[field.name] = field.type === "number"
-          ? Number(normalizedValue)
-          : field.type === "permissions"
-            ? JSON.stringify(normalizedValue)
-            : normalizedValue;
-      }
+    const { payload, fileUploads } = buildRecordSubmission({
+      config,
+      form,
+      resource,
+      record,
+      canManageUsers,
     });
 
-    // Slugs remain an internal database key, but are generated from the name
-    // so dashboard users no longer need to maintain a separate slug field.
-    if (resource === "huaweiCategories" && form.name) {
-      payload.slug = toCategorySlug(form.name);
-    }
-
-    if (resource === "huawei") {
-      // Keep internal catalog fields automatic so the form stays focused on
-      // the product information dashboard users actually maintain.
-      payload.slug = record?.slug || toCategorySlug(form.modelCode || form.productName);
-      payload.status = record?.status || "PUBLISHED";
-    }
-
     if (!record) {
-      const missingRequired = config.fields.find((field) => {
-        if (field.type === "file")
-          return field.requiredOnCreate && !form[field.name];
-        return (field.required || field.requiredOnCreate) && !String(form[field.name] || "").trim();
-      });
+      const missingRequired = findMissingRequiredField(config.fields, form);
       if (missingRequired) {
         setNotice({
           type: "error",
@@ -535,41 +503,15 @@ const DashboardPage = () => {
           : `${config.endpoint}/${config.recordPath ? config.recordPath(record) : record.id}`
         : config.createEndpoint || config.endpoint;
       const method = record ? "PUT" : "POST";
-      const isBatchCreate = !record && fileUploads.length > 1 && fileUploads.every(({ field }) => field.multiple);
-      const requests = isBatchCreate
-        ? fileUploads.map(({ key, file }, index) => {
-            const batchPayload = { ...payload };
-            if (resource === "gallery" && batchPayload.sortOrder !== undefined) {
-              batchPayload.sortOrder = Number(batchPayload.sortOrder || 0) + index;
-            }
-            if (resource === "huaweiImages") {
-              if (batchPayload.displayOrder !== undefined) {
-                batchPayload.displayOrder = Number(batchPayload.displayOrder || 0) + index;
-              }
-              if (index > 0 && batchPayload.isPrimary === "true") {
-                batchPayload.isPrimary = "false";
-              }
-            }
-            if (resource === "huaweiPdfs" && typeof batchPayload.title === "string") {
-              const fileTitle = file.name.replace(/\.pdf$/i, "").trim();
-              batchPayload.title = `${batchPayload.title.trim()} · ${fileTitle}`;
-            }
-            const batchBody = new FormData();
-            Object.entries(batchPayload).forEach(([keyName, value]) => batchBody.append(keyName, value));
-            batchBody.append(key, file);
-            return requestApi(endpoint, { method, body: batchBody, token });
-          })
-        : [
-            (() => {
-              let body = payload;
-              if (fileUploads.length) {
-                body = new FormData();
-                Object.entries(payload).forEach(([key, value]) => body.append(key, value));
-                fileUploads.forEach(({ key, file }) => body.append(key, file));
-              }
-              return requestApi(endpoint, { method, body, token });
-            })(),
-          ];
+      const requests = createRecordRequests({
+        endpoint,
+        method,
+        payload,
+        fileUploads,
+        resource,
+        token,
+        isCreate: !record,
+      });
       const savedResults = await Promise.all(requests);
       const savedResult = savedResults[savedResults.length - 1];
       if (resource === "users" && record?.id === account?.id && savedResult?.data) {

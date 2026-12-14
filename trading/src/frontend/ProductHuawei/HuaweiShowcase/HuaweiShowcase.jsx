@@ -306,9 +306,12 @@ const HuaweiShowcase = ({ categorySlug = "smart-string-ess", productOverride = n
       setError("");
 
       try {
+        const imageFilter = /^[1-9]\d*$/.test(String(id))
+          ? `?productId=${encodeURIComponent(id)}`
+          : "";
         const [productResult, imageResult, categoryResult, catalogResult] = await Promise.allSettled([
           getJson(`/api/huawei/${id}`),
-          getJson("/api/huawei-product-images"),
+          getJson(`/api/huawei-product-images${imageFilter}`),
           getJson("/api/huawei-categories"),
           isCategoryRoute ? getJson("/api/huawei") : Promise.resolve([]),
         ]);

@@ -43,20 +43,25 @@ const ProductHuaweiDetail = () => {
       setLoading(!routeProduct);
       setError("");
       try {
+        const productId = routeProduct?.id || id;
+        const productFilter = /^[1-9]\d*$/.test(String(productId))
+          ? `?productId=${encodeURIComponent(productId)}`
+          : "";
         const [productRow, imageRows, pdfRows] = routeProduct
-          ? [routeProduct, [], await getJson("/api/huawei-product-pdfs")]
+          ? [routeProduct, [], await getJson(`/api/huawei-product-pdfs${productFilter}`)]
           : await Promise.all([
               getJson(`/api/huawei/${id}`),
-              getJson("/api/huawei-product-images"),
-              getJson("/api/huawei-product-pdfs"),
+              getJson(`/api/huawei-product-images${productFilter}`),
+              getJson(`/api/huawei-product-pdfs${productFilter}`),
             ]);
         if (!active) return;
+        const selectedProductId = productRow.id || productId;
         const productImages = (Array.isArray(imageRows) ? imageRows : [])
-          .filter((item) => Number(item.productId) === Number(id))
+          .filter((item) => Number(item.productId) === Number(selectedProductId))
           .sort((left, right) => Number(left.displayOrder || 0) - Number(right.displayOrder || 0));
         const primaryImage = productImages.find((item) => item.isPrimary) || productImages[0];
         const productDocuments = (Array.isArray(pdfRows) ? pdfRows : [])
-          .filter((item) => Number(item.productId) === Number(id) && item.isPublished !== false)
+          .filter((item) => Number(item.productId) === Number(selectedProductId) && item.isPublished !== false)
           .map((item) => ({ ...item, filePath: toMediaUrl(item.filePath) }));
 
         setProduct(productRow);

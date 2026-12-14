@@ -7639,11 +7639,10 @@ img.profile-avatar {
   }
 }
 
-/* Keep every desktop resource table inside the panel instead of forcing a
-   wide horizontal canvas with unused space and clipped first columns. */
+/* Let desktop resource tables scroll when their columns need more room. */
 @media (min-width: 851px) {
   .resource-panel .dashboard-table-wrap {
-    overflow-x: hidden;
+    overflow-x: auto;
   }
 
   .resource-panel .dashboard-table {
@@ -7668,6 +7667,11 @@ img.profile-avatar {
   .resource-panel .dashboard-table th.table-actions-heading,
   .resource-panel .dashboard-table td.table-actions {
     width: 150px !important;
+  }
+
+  .resource-panel-users .dashboard-table th.table-actions-heading,
+  .resource-panel-users .dashboard-table td.table-actions {
+    width: 300px !important;
   }
 
   .resource-panel .dashboard-table .dashboard-cell-text,

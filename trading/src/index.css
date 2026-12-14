@@ -12,4 +12,6 @@ body,
 
 body{
     background: var(--theme-surface-0, #050c1b);
+    /* The off-canvas navigation slides outside the viewport when closed. */
+    overflow-x: clip;
 }

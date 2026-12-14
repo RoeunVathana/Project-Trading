@@ -399,7 +399,6 @@ export const RESOURCE_CONFIG = {
         type: "select",
         required: true,
         options: [
-          { value: "quotation", label: "Quotation" },
           { value: "feasibility", label: "Feasibility" },
           { value: "spares", label: "Spares" },
           { value: "support", label: "Support" },
@@ -441,7 +440,7 @@ export const RESOURCE_CONFIG = {
         { value: "staff", label: "Staff" },
         { value: "admin", label: "Admin" },
       ] },
-      { name: "password", label: "Password", section: "Security", type: "password", requiredOnCreate: true, placeholder: "At least 8 characters" },
+      { name: "password", label: "Password", section: "Security", type: "password", requiredOnCreate: true, minLength: 15, placeholder: "At least 15 characters", helpText: "Use 15 or more characters. A passphrase is welcome." },
       { name: "profileImageFile", label: "Profile image", section: "Profile media", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label },
     ],
   },

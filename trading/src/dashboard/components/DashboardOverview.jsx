@@ -66,7 +66,10 @@ const DashboardOverview = ({
   }, [records.huawei, records.huaweiCategories]);
 
   const huaweiCategoryTotal = huaweiCategoryStats.reduce((total, category) => total + category.value, 0);
-  const huaweiDonutBackground = makeDonutBackground(huaweiCategoryStats, huaweiCategoryTotal);
+  const huaweiDonutBackground = useMemo(
+    () => makeDonutBackground(huaweiCategoryStats, huaweiCategoryTotal),
+    [huaweiCategoryStats, huaweiCategoryTotal],
+  );
   const activeCategoryStats = isHuawei
     ? huaweiCategoryStats
     : categoryStats.map((category) => ({ ...category, value: category.machineCount }));
@@ -81,6 +84,12 @@ const DashboardOverview = ({
   const categoryResource = isHuawei ? "huaweiCategories" : "categories";
   const brandLabel = isHuawei ? "HUAWEI" : "CHINT";
   const recordsForRecent = isHuawei ? records.huawei : records.machines;
+  const recentRecords = useMemo(
+    () => [...recordsForRecent]
+      .sort((left, right) => Number(right.id) - Number(left.id))
+      .slice(0, 5),
+    [recordsForRecent],
+  );
   const hasCreateAction = resourceKeys.some((key) => canCreateResource(key));
 
   return (
@@ -177,9 +186,9 @@ const DashboardOverview = ({
             <div><span className="panel-kicker">{localizedText(`${brandLabel} CATALOG`)}</span><h2>{localizedText(isHuawei ? "Recently added products" : "Recently added CHINT products")}</h2></div>
             <button type="button" className="text-button" onClick={() => setCurrentSection(primaryResource)}>{localizedText("View all")} <span>→</span></button>
           </div>
-          {recordsForRecent.length ? (
+          {recentRecords.length ? (
             <div className="recent-machine-list">
-              {[...recordsForRecent].sort((left, right) => Number(right.id) - Number(left.id)).slice(0, 5).map((record) => {
+              {recentRecords.map((record) => {
                 const title = isHuawei ? (record.productName || record.name || record.modelCode) : record.name;
                 const model = isHuawei ? (record.modelCode || record.model) : record.model;
                 const category = isHuawei ? (record.category?.name || record.categoryName || "Uncategorized") : (record.category?.name || "Uncategorized");

@@ -24,6 +24,12 @@ const translatedTextNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
 const TRANSLATABLE_ATTRIBUTES = ["aria-label", "title", "placeholder", "alt"];
 const KHMER_TEXT_OVERRIDES = {
+  "CHINT 1000kV/1000MVA Transformer Passes All Tests on First Attempt": "ប្លែងអគ្គិសនី 1000kV/1000MVA របស់ CHINT ឆ្លងកាត់ការធ្វើតេស្តទាំងអស់នៅលើកដំបូង",
+  "Young Innovators Gather at the 2026 CHINT Cup Finals": "អ្នកច្នៃប្រឌិតវ័យក្មេងជួបជុំគ្នានៅវគ្គផ្តាច់ព្រ័ត្រ CHINT Cup ឆ្នាំ 2026",
+  "Integrated Solar Solutions Improve Grid Compliance": "ដំណោះស្រាយថាមពលព្រះអាទិត្យរួមបញ្ចូលជួយបង្កើនការអនុលោមតាមស្តង់ដារបណ្តាញអគ្គិសនី",
+  "View all updates": "មើលព័ត៌មានថ្មីៗទាំងអស់",
+  "At least 15 characters": "យ៉ាងហោចណាស់ ១៥ តួអក្សរ",
+  "Use 15 or more characters. A passphrase is welcome.": "ប្រើយ៉ាងតិច ១៥ តួអក្សរ។ អាចប្រើឃ្លាសម្ងាត់បាន។",
   "CHINT Projects": "គម្រោង CHINT",
   "Huawei Projects": "គម្រោង Huawei",
   "CHINT projects": "គម្រោង CHINT",
@@ -294,63 +300,85 @@ const translateTextValue = (value, language) => {
   return translated ? `${leading}${translated}${trailing}` : value;
 };
 
-const translateRenderedPage = (language) => {
-  const root = document.getElementById("root");
-  if (!root) return;
+const translateTextNode = (textNode, language) => {
+  const parent = textNode.parentElement;
+  const isTranslatableText = parent
+    && !["SCRIPT", "STYLE", "TEXTAREA"].includes(parent.tagName);
+  if (!isTranslatableText) return;
+
+  const current = textNode.nodeValue || "";
+  const previous = translatedTextNodes.get(textNode);
+  // React can reuse a text node after a route or record changes. Keep its
+  // source text so a later update is translated from English, not Khmer.
+  const original = previous
+    && current !== previous.original
+    && current !== previous.translated
+    ? current
+    : previous?.original ?? current;
+  const translated = translateTextValue(original, "km");
+  translatedTextNodes.set(textNode, { original, translated });
+
+  const nextValue = language === "km" ? translated : original;
+  if (current !== nextValue) textNode.nodeValue = nextValue;
+};
+
+const translateElementAttributes = (
+  element,
+  language,
+  attributes = TRANSLATABLE_ATTRIBUTES,
+) => {
+  const records = translatedAttributes.get(element) || {};
+
+  attributes.forEach((attribute) => {
+    if (!attribute) return;
+
+    const current = element.getAttribute(attribute);
+    if (current === null) return;
+
+    const previous = records[attribute];
+    const previousOriginal = typeof previous === "string" ? previous : previous?.original;
+    const previousTranslated = typeof previous === "string"
+      ? translateTextValue(previous, "km")
+      : previous?.translated;
+    const original = previousOriginal !== undefined
+      && current !== previousOriginal
+      && current !== previousTranslated
+      ? current
+      : previousOriginal ?? current;
+    const translated = translateTextValue(original, "km");
+    records[attribute] = { original, translated };
+
+    const nextValue = language === "km" ? translated : original;
+    if (current !== nextValue) element.setAttribute(attribute, nextValue);
+  });
+
+  if (Object.keys(records).length) translatedAttributes.set(element, records);
+};
+
+const translateSubtree = (root, language) => {
+  if (root.nodeType === Node.TEXT_NODE) {
+    translateTextNode(root, language);
+    return;
+  }
+  if (root.nodeType !== Node.ELEMENT_NODE) return;
+
+  translateElementAttributes(root, language);
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let textNode = walker.nextNode();
-
   while (textNode) {
-    const parent = textNode.parentElement;
-    const isTranslatableText = parent
-      && !["SCRIPT", "STYLE", "TEXTAREA"].includes(parent.tagName);
-
-    if (isTranslatableText) {
-      const current = textNode.nodeValue || "";
-      const previous = translatedTextNodes.get(textNode);
-      // React may reuse a text node when a route or record changes. Keep the
-      // English source separate from the rendered Khmer value so a later
-      // update is translated from the new source instead of the old one.
-      const original = previous
-        && current !== previous.original
-        && current !== previous.translated
-        ? current
-        : previous?.original ?? current;
-      const translated = translateTextValue(original, "km");
-      translatedTextNodes.set(textNode, { original, translated });
-      const nextValue = language === "km" ? translated : original;
-      if (current !== nextValue) textNode.nodeValue = nextValue;
-    }
-
+    translateTextNode(textNode, language);
     textNode = walker.nextNode();
   }
 
   root.querySelectorAll("*").forEach((element) => {
-    const records = translatedAttributes.get(element) || {};
-
-    TRANSLATABLE_ATTRIBUTES.forEach((attribute) => {
-      const current = element.getAttribute(attribute);
-      if (current === null) return;
-
-      const previous = records[attribute];
-      const previousOriginal = typeof previous === "string" ? previous : previous?.original;
-      const previousTranslated = typeof previous === "string"
-        ? translateTextValue(previous, "km")
-        : previous?.translated;
-      const original = previousOriginal !== undefined
-        && current !== previousOriginal
-        && current !== previousTranslated
-        ? current
-        : previousOriginal ?? current;
-      const translated = translateTextValue(original, "km");
-      records[attribute] = { original, translated };
-      const nextValue = language === "km" ? translated : original;
-      if (current !== nextValue) element.setAttribute(attribute, nextValue);
-    });
-
-    if (Object.keys(records).length) translatedAttributes.set(element, records);
+    translateElementAttributes(element, language);
   });
+};
+
+const translateRenderedPage = (language) => {
+  const root = document.getElementById("root");
+  if (root) translateSubtree(root, language);
 };
 
 const KHMER_TRANSLATIONS = {
@@ -445,7 +473,8 @@ const KHMER_TRANSLATIONS = {
   "dashboard.auth.enterNameOrEmail": "បញ្ចូលឈ្មោះ ឬអ៊ីមែលរបស់អ្នក",
   "dashboard.auth.password": "ពាក្យសម្ងាត់",
   "dashboard.auth.enterPassword": "បញ្ចូលពាក្យសម្ងាត់របស់អ្នក",
-  "dashboard.auth.createPassword": "បង្កើតពាក្យសម្ងាត់ (យ៉ាងតិច ៨ តួអក្សរ)",
+  "dashboard.auth.createPassword": "បង្កើតពាក្យសម្ងាត់ (យ៉ាងតិច ១៥ តួអក្សរ)",
+  "dashboard.auth.passwordHelp": "ប្រើយ៉ាងតិច ១៥ តួអក្សរ។ អាចប្រើឃ្លាសម្ងាត់បាន។",
   "dashboard.auth.hidePassword": "លាក់ពាក្យសម្ងាត់",
   "dashboard.auth.showPassword": "បង្ហាញពាក្យសម្ងាត់",
   "dashboard.auth.profileImage": "រូបភាពកម្រងព័ត៌មាន",
@@ -594,12 +623,29 @@ export const LanguageProvider = ({ children }) => {
   useLayoutEffect(() => {
     let active = true;
     let scheduledFrame = 0;
+    const pendingMutations = [];
 
-    const scheduleTranslation = () => {
+    const scheduleTranslation = (mutations) => {
+      pendingMutations.push(...mutations);
       if (scheduledFrame) return;
       scheduledFrame = window.requestAnimationFrame(() => {
         scheduledFrame = 0;
-        if (active) translateRenderedPage(language);
+        if (!active) return;
+
+        const changes = pendingMutations.splice(0);
+        changes.forEach((mutation) => {
+          if (mutation.type === "characterData") {
+            translateTextNode(mutation.target, language);
+          } else if (mutation.type === "attributes") {
+            translateElementAttributes(
+              mutation.target,
+              language,
+              [mutation.attributeName],
+            );
+          } else {
+            mutation.addedNodes.forEach((node) => translateSubtree(node, language));
+          }
+        });
       });
     };
 
@@ -627,6 +673,7 @@ export const LanguageProvider = ({ children }) => {
     observer.observe(root, {
       subtree: true,
       childList: true,
+      characterData: true,
       attributes: true,
       attributeFilter: TRANSLATABLE_ATTRIBUTES,
     });

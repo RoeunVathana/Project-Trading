@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { fetchCachedJson } from "../apiCache";
-import { searchMatches } from "../searchUtils";
+import { normalizeSearchText, searchMatchesNormalized } from "../searchUtils";
 import "./ProductHuawei.css";
 
 const API_BASE_URL = (
@@ -39,6 +39,13 @@ const sortHuaweiCategories = (left, right) =>
   Number(left.displayOrder || 0) - Number(right.displayOrder || 0)
   || Number(left.id) - Number(right.id);
 
+const getCategoryParentKey = (category) => {
+  const parentId = category.parentId;
+  return parentId === null || parentId === undefined || parentId === ""
+    ? null
+    : String(parentId);
+};
+
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   if (currentPage <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", pageCount];
@@ -52,14 +59,50 @@ const buildHuaweiCategoryTree = (categories, products) => {
   const childrenByParent = new Map();
 
   activeCategories.forEach((category) => {
-    const parentKey = category.parentId === null || category.parentId === undefined || category.parentId === ""
-      ? null
-      : String(category.parentId);
+    const parentKey = getCategoryParentKey(category);
     const children = childrenByParent.get(parentKey) || [];
     children.push(category);
     childrenByParent.set(parentKey, children);
   });
   childrenByParent.forEach((children) => children.sort(sortHuaweiCategories));
+
+  const categoryAncestorsById = new Map();
+  const getCategoryAncestors = (categoryId, visited = new Set()) => {
+    const key = String(categoryId);
+    if (categoryAncestorsById.has(key)) return categoryAncestorsById.get(key);
+    if (visited.has(key)) return [];
+
+    const category = categoryById.get(key);
+    if (!category) return [];
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(key);
+    const parentKey = getCategoryParentKey(category);
+    const ancestors = [
+      key,
+      ...(parentKey ? getCategoryAncestors(parentKey, nextVisited) : []),
+    ];
+    categoryAncestorsById.set(key, ancestors);
+    return ancestors;
+  };
+
+  const productCountsByCategoryId = new Map();
+  products.forEach((product) => {
+    const categoriesForProduct = new Set();
+
+    getCategoryIds(product).forEach((categoryId) => {
+      getCategoryAncestors(categoryId).forEach((ancestorId) => {
+        categoriesForProduct.add(ancestorId);
+      });
+    });
+
+    categoriesForProduct.forEach((categoryId) => {
+      productCountsByCategoryId.set(
+        categoryId,
+        (productCountsByCategoryId.get(categoryId) || 0) + 1,
+      );
+    });
+  });
 
   const getDescendantIds = (categoryId, visited = new Set()) => {
     const key = String(categoryId);
@@ -75,8 +118,7 @@ const buildHuaweiCategoryTree = (categories, products) => {
       ...category,
       children: (childrenByParent.get(String(category.id)) || []).map(buildNode),
       descendantIds,
-      productCount: products.filter((product) => getCategoryIds(product)
-        .some((categoryId) => descendantIds.includes(String(categoryId)))).length,
+      productCount: productCountsByCategoryId.get(String(category.id)) || 0,
     };
   };
 
@@ -85,7 +127,11 @@ const buildHuaweiCategoryTree = (categories, products) => {
     .map(buildNode);
 };
 
-const getCategoryNames = (product, categories) => {
+const indexCategoriesById = (categories = []) => new Map(
+  categories.map((category) => [String(category.id), category]),
+);
+
+const getCategoryNames = (product, categoriesById, categoryIds = getCategoryIds(product)) => {
   const names = [];
   if (typeof product.category === "string" && product.category.trim()) names.push(product.category);
   if (product.category?.name) names.push(product.category.name);
@@ -93,14 +139,12 @@ const getCategoryNames = (product, categories) => {
   if (Array.isArray(product.categories)) {
     product.categories.forEach((category) => category?.name && names.push(category.name));
   }
-  getCategoryIds(product).forEach((categoryId) => {
-    const category = categories.find((item) => Number(item.id) === Number(categoryId));
+  categoryIds.forEach((categoryId) => {
+    const category = categoriesById.get(String(categoryId));
     if (category?.name) names.push(category.name);
   });
   return [...new Set(names)].filter(Boolean);
 };
-
-const getCategoryName = (product, categories) => getCategoryNames(product, categories)[0] || "Uncategorized";
 
 const normalizeCategoryName = (category) => {
   const categoryName = typeof category === "object" ? category?.name || category?.slug : category;
@@ -188,7 +232,8 @@ const indexRowsByProductId = (rows = []) => {
   return index;
 };
 
-const normalizeHuaweiProduct = (product, categories = [], imageRows = [], pdfRows = []) => {
+const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows = [], pdfRows = []) => {
+  const categoryIds = getCategoryIds(product);
   const images = (imageRows instanceof Map
     ? imageRows.get(String(product.id)) || []
     : imageRows.filter((image) => Number(image.productId) === Number(product.id)))
@@ -205,13 +250,13 @@ const normalizeHuaweiProduct = (product, categories = [], imageRows = [], pdfRow
     : pdfRows.filter((pdf) => Number(pdf.productId) === Number(product.id)))
     .filter((pdf) => pdf.isPublished !== false)
     .map((pdf) => ({ ...pdf, filePath: toMediaUrl(pdf.filePath) }));
-  const categoryNames = getCategoryNames(product, categories);
-  const categoryName = categoryNames[0] || getCategoryName(product, categories);
+  const categoryNames = getCategoryNames(product, categoriesById, categoryIds);
+  const categoryName = categoryNames[0] || "Uncategorized";
   const productName = product.productName || product.name || product.modelCode;
   const productModel = product.modelCode || product.model || "";
   const categoryRecord = product.category && typeof product.category === "object"
     ? product.category
-    : categories.find((category) => Number(category.id) === Number(getCategoryIds(product)[0]));
+    : categoriesById.get(String(categoryIds[0]));
   const baseImage = product.baseImageUrl || product.base_image_url || primaryImage?.imageUrl;
 
   return {
@@ -220,7 +265,7 @@ const normalizeHuaweiProduct = (product, categories = [], imageRows = [], pdfRow
     name: productName,
     model: productModel,
     category: categoryName,
-    categoryIds: getCategoryIds(product),
+    categoryIds,
     categoryNames,
     categorySlug: categoryRecord?.slug || "",
     displayCategory: categoryNames.join(" · ") || categoryName,
@@ -229,10 +274,11 @@ const normalizeHuaweiProduct = (product, categories = [], imageRows = [], pdfRow
     gallery,
     pdfs: productPdfs,
     description: product.description || product.shortDescription || "",
-    searchText: [productName, productModel, ...categoryNames, product.description, product.shortDescription]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase(),
+    searchText: normalizeSearchText(
+      [productName, productModel, ...categoryNames, product.description, product.shortDescription]
+        .filter(Boolean)
+        .join(" "),
+    ),
     specs: [
       ["BRAND", product.brandName || "Huawei"],
       ["STATUS", product.status || "PUBLISHED"],
@@ -272,11 +318,12 @@ const HuaweiCatalog = () => {
         ]);
         if (!active) return;
         const safeCategories = Array.isArray(categoryRows) ? categoryRows : [];
+        const categoriesById = indexCategoriesById(safeCategories);
         const safeImages = Array.isArray(imageRows) ? imageRows : [];
         const imagesByProductId = indexRowsByProductId(safeImages);
         const publicProducts = (Array.isArray(productRows) ? productRows : [])
           .filter((product) => String(product.status || "PUBLISHED").toUpperCase() === "PUBLISHED")
-          .map((product) => normalizeHuaweiProduct(product, safeCategories, imagesByProductId));
+          .map((product) => normalizeHuaweiProduct(product, categoriesById, imagesByProductId));
         setCategories(safeCategories.filter((category) => category.isActive !== false));
         setProducts(publicProducts);
       } catch (error) {
@@ -347,10 +394,10 @@ const HuaweiCatalog = () => {
   }, [categoriesWithProducts, products]);
 
   const filteredProducts = useMemo(() => {
-    const normalizedSearch = appliedSearch.trim().toLowerCase();
+    const normalizedSearch = normalizeSearchText(appliedSearch);
     const activeCategoryIds = Object.keys(selectedCategories).filter((id) => selectedCategories[id]);
     return products.filter((product) => {
-      const searchMatch = searchMatches(product.searchText, normalizedSearch);
+      const searchMatch = searchMatchesNormalized(product.searchText, normalizedSearch);
       const productCategoryIds = getCategoryIds(product).map((categoryId) => String(categoryId));
       const categoryMatch = !activeCategoryIds.length || activeCategoryIds.some((categoryId) => {
         const scope = categoryScopes.get(categoryId) || [categoryId];
@@ -547,26 +594,35 @@ const HuaweiProductDetail = () => {
     const loadProduct = async () => {
       setLoading(true);
       try {
+        const pdfFilter = /^[1-9]\d*$/.test(String(id))
+          ? `?productId=${encodeURIComponent(id)}`
+          : "";
         const [productRow, imageRows, pdfRows, productRows, categoryRows] = await Promise.all([
           fetchJson(`/api/huawei/${id}`),
           fetchJson("/api/huawei-product-images"),
-          fetchJson("/api/huawei-product-pdfs"),
+          fetchJson(`/api/huawei-product-pdfs${pdfFilter}`),
           fetchJson("/api/huawei"),
           fetchJson("/api/huawei-categories"),
         ]);
         if (!active) return;
         const safeCategories = Array.isArray(categoryRows) ? categoryRows : [];
+        const categoriesById = indexCategoriesById(safeCategories);
         const imagesByProductId = indexRowsByProductId(imageRows || []);
         const pdfsByProductId = indexRowsByProductId(pdfRows || []);
-        const normalized = normalizeHuaweiProduct(productRow, safeCategories, imagesByProductId, pdfsByProductId);
+        const normalized = normalizeHuaweiProduct(productRow, categoriesById, imagesByProductId, pdfsByProductId);
         setProduct(normalized);
         setActiveImage(normalized.image || normalized.gallery[0]?.imageUrl || "");
-        const allProducts = (Array.isArray(productRows) ? productRows : [])
+        const similarCategoryIds = new Set(
+          getCategoryIds(normalized).map((categoryId) => String(categoryId)),
+        );
+        const similarProductRows = (Array.isArray(productRows) ? productRows : [])
           .filter((item) => String(item.status || "PUBLISHED").toUpperCase() === "PUBLISHED")
-          .map((item) => normalizeHuaweiProduct(item, safeCategories, imagesByProductId));
-        const normalizedCategoryIds = getCategoryIds(normalized).map((categoryId) => String(categoryId));
-        setSimilarProducts(allProducts.filter((item) => String(item.id) !== String(id)
-          && getCategoryIds(item).some((categoryId) => normalizedCategoryIds.includes(String(categoryId)))).slice(0, 4));
+          .filter((item) => String(item.id ?? item.productId) !== String(id))
+          .filter((item) => getCategoryIds(item).some((categoryId) =>
+            similarCategoryIds.has(String(categoryId))))
+          .slice(0, 4);
+        setSimilarProducts(similarProductRows.map((item) =>
+          normalizeHuaweiProduct(item, categoriesById, imagesByProductId)));
       } catch (loadError) {
         if (active) setError(loadError.message || "Unable to load this Huawei product.");
       } finally {

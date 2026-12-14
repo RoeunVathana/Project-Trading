@@ -89,9 +89,12 @@ const SmartModuleController = () => {
       setError("");
 
       try {
+        const imageFilter = /^[1-9]\d*$/.test(String(id))
+          ? `?productId=${encodeURIComponent(id)}`
+          : "";
         const [productRow, imageRows, categoryRows] = await Promise.all([
           getJson(`/api/huawei/${id}`, controller.signal),
-          getJson("/api/huawei-product-images", controller.signal),
+          getJson(`/api/huawei-product-images${imageFilter}`, controller.signal),
           getJson("/api/huawei-categories", controller.signal),
         ]);
         const productId = productRow.id || id;

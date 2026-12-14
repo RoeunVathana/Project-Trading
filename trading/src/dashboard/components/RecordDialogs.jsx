@@ -266,7 +266,10 @@ const RecordDialogs = ({
                               {field.clearField && dialog.record?.[field.currentKey] && <span className="file-clear-control"><input type="checkbox" checked={Boolean(form[field.clearField])} onChange={(event) => setForm((current) => ({ ...current, [field.clearField]: event.target.checked }))} />{localizedText("Remove current video")}</span>}
                             </span>
                           ) : (
-                            <input type={field.type || "text"} min={field.min} value={form[field.name] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || `Enter ${field.label.toLowerCase()}`)} required={field.required || (!dialog.record && field.requiredOnCreate)} />
+                            <>
+                              <input type={field.type || "text"} min={field.min} minLength={field.minLength} autoComplete={field.type === "password" ? "new-password" : undefined} value={form[field.name] ?? ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || `Enter ${field.label.toLowerCase()}`)} required={field.required || (!dialog.record && field.requiredOnCreate)} />
+                              {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
+                            </>
                           )}
                         </label>
                       ))}

@@ -2,6 +2,7 @@
 
 const bcrypt = require('bcryptjs');
 const { Model } = require('sequelize');
+const { validatePassword } = require('../utils/passwordPolicy');
 
 const PASSWORD_SALT_ROUNDS = 12;
 const USER_ROLES = ['admin', 'staff'];
@@ -57,6 +58,11 @@ module.exports = (sequelize, DataTypes) => {
       hooks: {
         beforeSave: async (user) => {
           if (user.changed('password')) {
+            const passwordError = validatePassword(user.password, {
+              username: user.username,
+              email: user.email,
+            });
+            if (passwordError) throw new Error(passwordError);
             user.password = await bcrypt.hash(user.password, PASSWORD_SALT_ROUNDS);
           }
         },

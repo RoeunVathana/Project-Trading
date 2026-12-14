@@ -236,15 +236,18 @@ const createCrudController = ({
     getAll: async (req, res) => {
       try {
         const where = {};
-        if (req.query.machineId !== undefined && req.query.machineId !== "") {
-          const machineId = parseId(req.query.machineId);
-          if (!machineId) {
+        const filterField = parentField || "machineId";
+        const filterValue = req.query[filterField];
+
+        if (filterValue !== undefined && filterValue !== "") {
+          const parentId = parseId(filterValue);
+          if (!parentId) {
             return res.status(400).json({
               success: false,
-              message: "machineId must be a positive integer.",
+              message: `${filterField} must be a positive integer.`,
             });
           }
-          where.machineId = machineId;
+          where[filterField] = parentId;
         }
 
         const records = await model.findAll({

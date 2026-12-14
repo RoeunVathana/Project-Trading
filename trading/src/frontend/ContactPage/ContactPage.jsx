@@ -3,7 +3,6 @@ import { requestApi } from "../../dashboard/dashboardApi";
 import "./ContactPage.css";
 
 const inquiryTypes = [
-  { id: "quotation", label: "Quotation", icon: "document", description: "Request pricing, lead time, and a formal offer." },
   { id: "feasibility", label: "Feasibility", icon: "sliders", description: "Discuss the right technical solution for your project." },
   { id: "spares", label: "Spares", icon: "boxes", description: "Find replacement parts and maintenance support." },
   { id: "support", label: "Support", icon: "headset", description: "Get help with installation, operation, or service." },
@@ -11,7 +10,6 @@ const inquiryTypes = [
 
 function Icon({ name, className = "" }) {
   const paths = {
-    document: <><path d="M7 3.75h6l4 4v12.5H7z" /><path d="M13 3.75v4h4M9.5 12h5M9.5 15.5h5" /></>,
     sliders: <><path d="M4 7h7m4 0h5M4 17h3m4 0h9" /><circle cx="13" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
     boxes: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" /><path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12v9" /></>,
     headset: <><path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2v-6h4M4 13h4v6H6a2 2 0 0 1-2-2z" /></>,
@@ -56,7 +54,7 @@ function GlobeIllustration() {
 }
 
 const ContactPage = () => {
-  const [inquiryType, setInquiryType] = useState("quotation");
+  const [inquiryType, setInquiryType] = useState(inquiryTypes[0].id);
   const [submitState, setSubmitState] = useState({ status: "idle", message: "" });
   const [successPopupOpen, setSuccessPopupOpen] = useState(false);
   const selectedInquiryType = inquiryTypes.find((type) => type.id === inquiryType) || inquiryTypes[0];
@@ -82,7 +80,7 @@ const ContactPage = () => {
         },
       });
       form.reset();
-      setInquiryType("quotation");
+      setInquiryType(inquiryTypes[0].id);
       setSubmitState({ status: "success", message: "Your inquiry was sent successfully. Our team will contact you soon." });
       setSuccessPopupOpen(true);
     } catch (error) {
