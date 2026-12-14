@@ -1,3 +1,4 @@
+// Load support contacts and render a floating contact action.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../../dashboard/dashboardApi";
@@ -5,6 +6,7 @@ import { fetchCachedJson } from "../../apiCache";
 import { useLanguage } from "../LanguageContext";
 import "./SupportButton.css";
 
+// Use a safe fallback when the public support endpoint is unavailable.
 const DEFAULT_TELEGRAM_USERNAME = "support";
 
 const TelegramIcon = () => (

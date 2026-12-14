@@ -1,3 +1,4 @@
+// Legacy sample seeder kept for the original Sequelize project template.
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */

@@ -1,3 +1,4 @@
+// Render the company overview and link visitors to related site sections.
 import { Link } from "react-router-dom";
 import "./AboutPage.css";
 import AutomationImage from "../../assets/Homepage/Background.png";

@@ -1,3 +1,4 @@
+// Generated Khmer lookup table used by the language context.
 export const GENERATED_KHMER_TRANSLATIONS = {
   "(Optimized)": "(បានធ្វើឱ្យប្រសើរ)",
   "(optional)": "(ស្រេចចិត្ត)",

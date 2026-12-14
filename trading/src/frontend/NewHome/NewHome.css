@@ -1,3 +1,4 @@
+/* Redesigned homepage hero, sections, metrics, and responsive styles. */
 .new-home {
   --new-home-blue: #1769c2;
   --new-home-blue-bright: #2d80df;
@@ -6,16 +7,16 @@
   --new-home-line: #dce5ec;
   --new-home-surface: var(--theme-surface-0);
   --new-home-panel: var(--theme-surface-2);
-  --new-home-hero-background: #02070a;
+  --new-home-hero-background: var(--theme-surface-0);
   --new-home-hero-text: #ffffff;
   --new-home-hero-copy: rgba(255, 255, 255, 0.8);
   --new-home-hero-overlay: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.62) 42%, rgba(0, 0, 0, 0.24) 100%);
   --new-home-hero-image-opacity: 1;
-  --new-home-feature-background: #102c38;
+  --new-home-feature-background: var(--theme-surface-1);
   --new-home-feature-text: #ffffff;
   --new-home-feature-muted: rgba(255, 255, 255, 0.68);
   --new-home-feature-line: rgba(255, 255, 255, 0.12);
-  --new-home-sustain-background: #031014;
+  --new-home-sustain-background: var(--theme-surface-0);
   --new-home-sustain-overlay: linear-gradient(90deg, rgba(1, 10, 14, 0.94), rgba(1, 10, 14, 0.62) 55%, rgba(1, 10, 14, 0.2));
   --new-home-sustain-image-opacity: 0.48;
   min-width: 0;
@@ -37,8 +38,9 @@
   --new-home-ink: #f4f8fb;
   --new-home-muted: #a9bac7;
   --new-home-line: rgba(178, 211, 224, 0.16);
-  --new-home-surface: #071722;
-  --new-home-panel: #0d2633;
+  /* Match the dark login screen instead of using a separate blue background. */
+  --new-home-surface: #0c0d0c;
+  --new-home-panel: #171817;
 }
 
 .new-home[data-theme="light"] {
@@ -1381,13 +1383,13 @@
 }
 
 .new-home[data-theme="dark"] .new-home-intro {
-  background: linear-gradient(180deg, #071722 0%, #0b202d 100%);
+  background: linear-gradient(180deg, #0c0d0c 0%, #171817 100%);
 }
 
 .new-home[data-theme="dark"] .new-home-products {
   background:
-    radial-gradient(circle at 8% 0%, rgba(21, 153, 223, 0.14), transparent 32%),
-    linear-gradient(180deg, #0d2633 0%, #091d29 100%);
+    radial-gradient(circle at 8% 0%, rgba(75, 207, 168, 0.08), transparent 32%),
+    linear-gradient(180deg, #171817 0%, #0c0d0c 100%);
 }
 
 .new-home[data-theme="dark"] .new-home-industries,
@@ -1397,7 +1399,7 @@
 }
 
 .new-home[data-theme="dark"] .new-home-quick-card {
-  background: rgba(17, 40, 53, 0.78);
+  background: rgba(23, 27, 25, 0.78);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1510,6 +1512,31 @@
   font-size: clamp(1.4rem, 2.5vw, 2.1rem);
   line-height: 1.5;
   letter-spacing: 0;
+}
+
+/* Center the complete intro message as one page-level content block. */
+.new-home-intro__inner {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  /* Use the full section width so the copy is centered on the page, not
+     centered inside a left-side content column. */
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(18px, 5vw, 80px);
+  text-align: center;
+}
+
+.new-home-intro__inner > .new-home-heading,
+.new-home-intro__inner > p,
+.new-home-intro__inner > .new-home-button {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.new-home-intro__inner > p {
+  width: min(100%, 720px);
 }
 
 /* Give news titles a readable measure and let cards wrap before they get cramped. */
@@ -1657,5 +1684,105 @@
 
   .new-home-stats__visual {
     min-height: 300px;
+  }
+}
+
+/* Let the image under the pointer become the focus of the industry row. */
+@media (min-width: 981px) {
+  .new-home-industry-card,
+  .new-home-industry-card--featured {
+    will-change: transform;
+    transition:
+      flex-grow 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 280ms ease,
+      filter 280ms ease;
+  }
+
+  /* Zoom the photo itself so the hover feels visible without resizing the card. */
+  .new-home-industry-card img {
+    transition:
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 620ms ease;
+  }
+
+  /* Put the photo above the overlays so it can receive a real image hover. */
+  .new-home-industry-card img {
+    z-index: 0;
+  }
+
+  .new-home-industry-card .new-home-card-shade {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .new-home-industry-card__content {
+    z-index: 2;
+  }
+
+  /* Reset the old card-level zoom whenever the pointer is not on the image. */
+  .new-home-industry-card:hover img:not(:hover) {
+    transform: scale(1);
+    filter: none;
+  }
+
+  /* Zoom only while the image itself is under the pointer. */
+  .new-home-industry-card img:hover {
+    transform: scale(1.12);
+    filter: saturate(1.08) brightness(1.03);
+  }
+
+  /* Keep the featured card wide at rest. */
+  .new-home-industry-card--featured {
+    flex-grow: 2.5;
+  }
+
+  /* When another image is hovered, let the featured card become compact. */
+  .new-home-industry-grid:has(.new-home-industry-card:not(.new-home-industry-card--featured) > img:hover) .new-home-industry-card--featured {
+    flex-grow: 0.72;
+  }
+
+  /* Keep text/empty-area hover small; only image hover expands the card. */
+  .new-home-industry-card:hover:not(:has(> img:hover)) {
+    flex-grow: 0.72;
+    z-index: auto;
+    filter: none;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Grow the image-hovered card to the featured size. */
+  .new-home-industry-card:has(> img:hover) {
+    flex-grow: 2.5;
+    z-index: 2;
+    filter: brightness(1.06);
+    transform: translateY(-6px);
+    box-shadow: 0 22px 42px rgba(20, 54, 73, 0.24);
+  }
+
+  .new-home-industry-card__content {
+    transform: translateY(4px);
+    transition: transform 280ms ease;
+  }
+
+  .new-home-industry-card:has(> img:hover) .new-home-industry-card__content {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-home-industry-card,
+  .new-home-industry-card__content,
+  .new-home-industry-card img {
+    transition: none;
+  }
+
+  .new-home-industry-card:hover {
+    transform: none;
+  }
+
+  .new-home-industry-card img {
+    transform: none !important;
+    filter: none !important;
   }
 }

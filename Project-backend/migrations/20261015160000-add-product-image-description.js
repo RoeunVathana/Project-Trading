@@ -1,3 +1,4 @@
+// Add descriptions to Huawei product images.
 "use strict";
 
 const TABLE = { tableName: "product_images", schema: "huawei_catalog" };

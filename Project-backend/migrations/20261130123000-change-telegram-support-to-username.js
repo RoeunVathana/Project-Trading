@@ -1,3 +1,4 @@
+// Replace legacy Telegram URLs with normalized usernames.
 "use strict";
 
 const usernameFromUrl = (value) => {

@@ -1,8 +1,10 @@
+// Load the hybrid cooling ESS detail data and manage its page interactions.
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getHuaweiNavbarImage } from "../productAssets";
 import "./IHybridCoolingGridFormingESS.css";
 
+// Resolve static and remote product imagery from one place.
 const baseUrl = import.meta.env.BASE_URL;
 const localAsset = (fileName) => `${baseUrl}coverPage/${fileName}`;
 const remoteImage = (id, width = 1600) => (

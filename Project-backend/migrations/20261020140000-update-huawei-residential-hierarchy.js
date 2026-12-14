@@ -1,3 +1,4 @@
+// Add the residential Huawei navigation categories.
 "use strict";
 
 const SCHEMA = "huawei_catalog";

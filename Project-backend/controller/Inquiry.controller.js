@@ -1,14 +1,20 @@
+// Load the inquiry database model.
 const { Inquiry } = require("../models");
+// Send database failures through the shared API error logger.
 const { logError } = require("../middlewares/LogError");
 
+// Keep inquiry types in one allow-list for public and dashboard validation.
 const INQUIRY_TYPES = new Set(["feasibility", "spares", "support"]);
+// Keep workflow statuses in one allow-list for staff updates.
 const INQUIRY_STATUSES = new Set(["new", "in_progress", "resolved", "closed"]);
 
+// Convert a route parameter into a positive integer database ID.
 const parseId = (value) => {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
+// Validate and trim one text field while applying required and length rules.
 const textField = (body, field, { required = false, max = 255 } = {}) => {
   if (!Object.prototype.hasOwnProperty.call(body, field)) {
     return required ? { error: `${field} is required.` } : { missing: true };
@@ -23,11 +29,13 @@ const textField = (body, field, { required = false, max = 255 } = {}) => {
   return { value: trimmed };
 };
 
+// Convert a request body into a safe, normalized inquiry payload.
 const parsePayload = (body, { requireFields = false, allowStatus = false } = {}) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Request body must be a JSON object." };
   }
 
+  // Build only fields supported by this endpoint.
   const values = {};
   const typeResult = textField(body, "inquiryType", { required: requireFields, max: 32 });
   if (typeResult.error) return typeResult;

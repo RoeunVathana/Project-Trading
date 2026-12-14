@@ -1,6 +1,9 @@
+// Reuse the configured backend URL for uploaded file links.
 import { API_BASE_URL } from "./dashboardApi";
 
+// Resolve bundled frontend assets relative to the deployed base path.
 const PUBLIC_BASE_URL = import.meta.env.BASE_URL;
+// Prefixes that identify assets served by the frontend instead of the API.
 const FRONTEND_ASSET_PREFIXES = [
   "moreAccssories/",
   "images/",
@@ -8,7 +11,9 @@ const FRONTEND_ASSET_PREFIXES = [
   "logoCustomerHauwei/",
 ];
 
+// Create form state from a resource definition and optional existing record.
 export const defaultForm = (config, record) => {
+  // Initialize every configured field so controlled inputs have stable values.
   const values = {};
   config.fields.forEach((field) => {
     if (field.type === "file") values[field.name] = null;
@@ -21,6 +26,7 @@ export const defaultForm = (config, record) => {
   return values;
 };
 
+// Choose a readable title for dialogs, tables, and accessibility labels.
 export const recordTitle = (resource, record) => {
   if (resource === "machines") return record.name || record.model;
   if (resource === "categories") return record.name;
@@ -38,12 +44,14 @@ export const recordTitle = (resource, record) => {
   return `Record #${record.id}`;
 };
 
+// Prefer a display name while removing an email domain when needed.
 export const displayAccountName = (account, fallback = "User") => {
   const value = account?.name || account?.username || account?.email || fallback;
   const name = String(value).split("@")[0].trim();
   return name || fallback;
 };
 
+// Convert byte counts into a short human-readable label.
 export const bytesLabel = (bytes) => {
   if (!Number.isFinite(Number(bytes))) return "—";
   const size = Number(bytes);
@@ -52,6 +60,7 @@ export const bytesLabel = (bytes) => {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+// Convert API paths, frontend assets, and absolute URLs into usable links.
 export const publicFileUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;

@@ -1,3 +1,4 @@
+// Add descriptions to Huawei product PDFs.
 "use strict";
 
 const TABLE = { tableName: "product_pdfs", schema: "huawei_catalog" };

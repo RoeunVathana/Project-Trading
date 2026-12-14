@@ -1,12 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
+// Import React context and state/effect hooks.
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 
+// Create the private context object used by ThemeProvider and useTheme.
 const ThemeContext = createContext(null);
+// Use one stable browser-storage key for the user's theme choice.
 const THEME_STORAGE_KEY = "efs-machine-theme";
 
+// Read the saved theme or return the default dark theme.
 const readSavedTheme = () => {
   try {
+    // Read the previously selected theme from localStorage.
     const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    // Accept only the two supported theme values.
     if (savedTheme === "light" || savedTheme === "dark") {
       return savedTheme;
     }
@@ -14,38 +20,50 @@ const readSavedTheme = () => {
     // New visitors start in dark mode; an explicit saved choice still wins.
     return "dark";
   } catch {
+    // Use dark mode when browser storage is unavailable.
     return "dark";
   }
 };
 
+// Provide theme state and actions to child components.
 export const ThemeProvider = ({ children }) => {
+  // Initialize state from the saved browser preference.
   const [theme, setTheme] = useState(readSavedTheme);
 
+  // Apply theme changes to the document and save them.
   useLayoutEffect(() => {
+    // Let CSS select theme variables through the data attribute.
     document.documentElement.dataset.theme = theme;
+    // Tell the browser which native color scheme to use.
     document.documentElement.style.colorScheme = theme;
 
     try {
+      // Persist the user's theme choice for the next visit.
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // The selected theme still applies for this session if storage is unavailable.
     }
   }, [theme]);
 
+  // Switch between the two supported themes.
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
   return (
+    // Share theme data and the toggle action with descendants.
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
 };
 
+// Read the nearest ThemeProvider value from a component.
 export const useTheme = () => {
+  // Retrieve the current context value.
   const context = useContext(ThemeContext);
 
+  // Fail early when a component is used outside the provider.
   if (!context) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }

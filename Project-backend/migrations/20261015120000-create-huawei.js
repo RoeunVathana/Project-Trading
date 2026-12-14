@@ -1,3 +1,4 @@
+// Create the Huawei catalog schema and its product tables.
 "use strict";
 
 const SCHEMA = "huawei_catalog";

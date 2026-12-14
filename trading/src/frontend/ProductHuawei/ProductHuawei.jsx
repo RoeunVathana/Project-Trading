@@ -1,9 +1,11 @@
+// Load Huawei catalog records and manage filters, search, and route state.
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { fetchCachedJson } from "../apiCache";
 import { normalizeSearchText, searchMatchesNormalized } from "../searchUtils";
 import "./ProductHuawei.css";
 
+// Normalize the backend URL used by this catalog page.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");

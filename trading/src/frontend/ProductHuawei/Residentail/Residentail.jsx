@@ -1,9 +1,11 @@
+// Load residential Huawei categories/products and manage page filters.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchCachedJson } from "../../apiCache";
 import { getHuaweiNavbarImage } from "../productAssets";
 import "./Residentail.css";
 
+// Normalize the backend URL used by residential catalog requests.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");

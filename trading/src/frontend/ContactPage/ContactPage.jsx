@@ -1,7 +1,9 @@
+// Use local state for inquiry selection and form submission.
 import { useState } from "react";
 import { requestApi } from "../../dashboard/dashboardApi";
 import "./ContactPage.css";
 
+// Define the inquiry choices shown to visitors.
 const inquiryTypes = [
   { id: "feasibility", label: "Feasibility", icon: "sliders", description: "Discuss the right technical solution for your project." },
   { id: "spares", label: "Spares", icon: "boxes", description: "Find replacement parts and maintenance support." },

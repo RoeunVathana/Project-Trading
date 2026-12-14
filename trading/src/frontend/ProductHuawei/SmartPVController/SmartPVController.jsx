@@ -1,7 +1,9 @@
+// Manage the Smart PV Controller presentation and interactive media.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import "./SmartPVController.css";
 
+// Build URLs for the Smart PV Controller static assets.
 const smartPVAsset = (fileName) => (
   `${import.meta.env.BASE_URL}smartPV/${encodeURIComponent(fileName)}`
 );

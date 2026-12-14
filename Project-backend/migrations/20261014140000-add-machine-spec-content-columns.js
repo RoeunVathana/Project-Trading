@@ -1,3 +1,4 @@
+// Add readable section, label, value, and ordering fields to specifications.
 "use strict";
 
 module.exports = {

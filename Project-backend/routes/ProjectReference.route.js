@@ -1,12 +1,17 @@
+// Import the project-reference controller factory.
 const controller = require("../controller/ProjectReference.controller");
+// Import authentication, permission, and image upload helpers.
 const Authorization = require("../middlewares/Authorization");
 const { requirePermission } = Authorization;
 const { uploadImage } = require("../utils/Upload");
 
+// Register CHINT and Huawei project-reference endpoints.
 const ProjectReferenceRoute = (app) => {
+  // Create controller wrappers that force the correct division.
   const chint = controller.forDivision("chint");
   const huawei = controller.forDivision("huawei");
 
+  // Protected CHINT management endpoints.
   app.get("/api/chint-project-references/manage", Authorization, requirePermission("chintreferences", "view"), chint.getAll);
   app.get("/api/chint-project-references/manage/:id", Authorization, requirePermission("chintreferences", "view"), chint.getById);
   app.get("/api/chint-project-references", chint.getAll);
@@ -16,6 +21,7 @@ const ProjectReferenceRoute = (app) => {
   app.patch("/api/chint-project-references/:id", Authorization, requirePermission("chintreferences", "update"), uploadImage, chint.update);
   app.delete("/api/chint-project-references/:id", Authorization, requirePermission("chintreferences", "delete"), chint.remove);
 
+  // Protected Huawei management endpoints.
   app.get("/api/huawei-project-references/manage", Authorization, requirePermission("huaweireferences", "view"), huawei.getAll);
   app.get("/api/huawei-project-references/manage/:id", Authorization, requirePermission("huaweireferences", "view"), huawei.getById);
   app.get("/api/huawei-project-references", huawei.getAll);
@@ -27,4 +33,5 @@ const ProjectReferenceRoute = (app) => {
 
 };
 
+// Export the route-registration function.
 module.exports = ProjectReferenceRoute;

@@ -1,3 +1,4 @@
+// Create the inquiry table used by contact forms.
 "use strict";
 
 module.exports = {

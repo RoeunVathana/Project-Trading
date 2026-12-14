@@ -1,3 +1,4 @@
+// Add roles and permissions required by dashboard authorization.
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */

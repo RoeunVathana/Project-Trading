@@ -1,8 +1,10 @@
+// Render the main public homepage and its hero/content sections.
 import "./HomePage.css";
 import CompliancePage from "./CompliancePage";
 
 import ImageCover from "../../assets/Homepage/Background.png"
 
+// Render hero text with the page's entrance animation classes.
 const AnimatedHeroText = ({ text, delay = 0, className = "" }) => (
   <span className={`hero-count-text ${className}`} aria-label={text}>
     <span aria-hidden="true">

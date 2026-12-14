@@ -1,3 +1,4 @@
+// Use browser encoders to create a downloadable Huawei reference ledger.
 const encode = new TextEncoder();
 const xml = (value) => [...String(value ?? "")]
   .filter((character) => {

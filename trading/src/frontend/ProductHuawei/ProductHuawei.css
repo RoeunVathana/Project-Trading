@@ -1,3 +1,4 @@
+/* Reuse the core product catalog styles for Huawei catalog routes. */
 @import "../ProductPage/style/ProductPage.css";
 @import "../ProductPage/style/ProductDetail.css";
 

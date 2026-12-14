@@ -1,5 +1,7 @@
+// Seed project-reference cards from the frontend reference source data.
 'use strict';
 
+// Read source files and parse their reference arrays before inserting records.
 const fs = require('fs');
 const path = require('path');
 const { QueryTypes } = require('sequelize');

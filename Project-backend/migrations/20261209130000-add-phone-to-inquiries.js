@@ -1,3 +1,4 @@
+// Add an optional phone number to inquiries.
 "use strict";
 
 module.exports = {

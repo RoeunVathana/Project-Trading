@@ -1,8 +1,10 @@
+// Load and display the Smart Module Controller product page.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getHuaweiNavbarImage } from "../productAssets";
 import "./SmartModuleController.css";
 
+// Normalize the backend URL used by this product page.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");

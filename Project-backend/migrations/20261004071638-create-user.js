@@ -1,3 +1,4 @@
+// Define the original users table.
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {

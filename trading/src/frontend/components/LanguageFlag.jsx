@@ -1,3 +1,4 @@
+// Render the English flag used by the language toggle.
 const BritishFlag = () => (
   <svg viewBox="0 0 60 40" focusable="false" aria-hidden="true">
     <rect width="60" height="40" fill="#012169" />

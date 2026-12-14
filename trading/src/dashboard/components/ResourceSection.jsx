@@ -1,7 +1,9 @@
+// Keep table pagination local while resource data remains in DashboardPage.
 import { useState } from "react";
 import { TABLE_COLUMNS } from "../dashboardConfig";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+// Build compact pagination items with ellipses for long lists.
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) {
     return Array.from({ length: pageCount }, (_, index) => index + 1);
@@ -18,6 +20,7 @@ const getPaginationItems = (pageCount, currentPage) => {
   return [1, "ellipsis-start", currentPage - 1, currentPage, currentPage + 1, "ellipsis-end", pageCount];
 };
 
+// Render one configured resource table and its actions.
 const ResourceSection = ({
   activeSection,
   activeConfig,
@@ -38,6 +41,7 @@ const ResourceSection = ({
   canDelete,
   canManagePermissions = false,
 }) => {
+  // Translate table headings and resource descriptions when Khmer is selected.
   const { language, translate: t, translateText } = useLanguage();
   const localizedText = (value) => language === "km" ? translateText(value) : value;
   const localizedTitle = localizedText(activeConfig.title);

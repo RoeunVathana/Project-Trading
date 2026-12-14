@@ -1,4 +1,6 @@
+// Keep submenu expansion local to the sidebar.
 import { useState } from "react";
+// Import API and display helpers used by the account/navigation area.
 import { API_BASE_URL } from "../dashboardApi";
 import { displayAccountName, publicFileUrl } from "../dashboardUtils";
 import { NAV_ITEMS } from "../dashboardConfig";
@@ -6,6 +8,7 @@ import SnttLogo from "../../assets/SNTT.png";
 import LanguageFlag from "../../frontend/components/LanguageFlag";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+// Define SVG paths for catalog submenu icons.
 const SUBMENU_ICON_PATHS = {
   machines: <><path d="m4 7 8-4 8 4v10l-8 4-8-4V7Z" /><path d="m4 7 8 4 8-4M12 11v10" /></>,
   huawei: <><path d="m4 6 16 0 2 12H2L4 6Z" /><path d="M7 6 6 18m6-12v12m6-12 1 12M3 12h18" /></>,
@@ -18,6 +21,7 @@ const SUBMENU_ICON_PATHS = {
   huaweiPdfs: <><path d="M6 3h9l3 3v15H6z" /><path d="M14 3v4h4M9 12h6M9 16h4" /></>,
 };
 
+// Define SVG paths for top-level dashboard navigation icons.
 const NAV_ICON_PATHS = {
   overview: <><path d="M4 10.5 12 4l8 6.5" /><path d="M6.5 9.5V20h11V9.5M10 20v-5h4v5" /></>,
   machines: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
@@ -30,6 +34,7 @@ const NAV_ICON_PATHS = {
   permissions: <><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></>,
 };
 
+// Render one top-level navigation icon.
 const DashboardNavIcon = ({ item }) => (
   <span className="dashboard-nav-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -38,6 +43,7 @@ const DashboardNavIcon = ({ item }) => (
   </span>
 );
 
+// Render one catalog submenu icon.
 const DashboardNavSubIcon = ({ item }) => (
   <span className="dashboard-nav-submark" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

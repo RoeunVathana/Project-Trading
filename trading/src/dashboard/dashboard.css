@@ -3060,7 +3060,8 @@ img.account-avatar {
   --theme-surface-3: #dcecf1;
   --theme-text-strong: #183b49;
   --theme-text-primary: #3e5a67;
-  --theme-text-muted: #728995;
+  /* The previous muted blue was too light on the dashboard's white panels. */
+  --theme-text-muted: #5b737e;
   --theme-success-text: #176f82;
   --theme-border: #d5e4e9;
   min-height: 100vh;
@@ -6841,6 +6842,10 @@ img.profile-avatar {
   gap: 5px;
 }
 
+.dashboard-nav-group {
+  gap: 4px;
+}
+
 .dashboard-nav-item {
   min-height: 45px;
   border-radius: 11px;
@@ -6859,6 +6864,7 @@ img.profile-avatar {
 }
 
 .dashboard-nav-submenu {
+  gap: 3px;
   margin-left: 28px;
   padding: 6px 0 6px 11px;
   border-left-color: color-mix(in srgb, var(--dash-accent) 28%, var(--theme-border));
@@ -9405,5 +9411,143 @@ img.profile-avatar {
   .dashboard-global-search:focus-within {
     transform: none !important;
   }
+}
+
+/* Keep mobile dashboard controls visible, aligned, and free from search overlap. */
+.dashboard-mobile-search-toggle {
+  display: none;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--theme-border);
+  border-radius: 9px;
+  background: var(--theme-surface-1);
+  color: var(--theme-text-primary);
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.dashboard-mobile-search-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.dashboard-mobile-search-toggle:hover,
+.dashboard-mobile-search-toggle.is-active {
+  border-color: var(--dash-accent);
+  background: var(--dash-accent-soft);
+  color: var(--theme-success-text);
+}
+
+@media (max-width: 850px) {
+  .dashboard-topbar-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .dashboard-global-search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .dashboard-language-switch {
+    flex: 0 0 104px;
+    width: 104px;
+    min-width: 104px;
+  }
+
+  .dashboard-topbar-actions .theme-switch {
+    flex: 0 0 40px;
+    width: 40px;
+  }
+
+  .dashboard-account {
+    flex: 0 0 auto;
+    min-width: 0;
+    margin: 0;
+    width: auto;
+    justify-self: auto;
+  }
+}
+
+/* On narrow screens, open search below the control row instead of squeezing it. */
+@media (max-width: 600px) {
+  .dashboard-topbar-actions {
+    position: relative;
+    gap: 6px;
+  }
+
+  .dashboard-mobile-search-toggle {
+    display: grid;
+  }
+
+  .dashboard-global-search {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    display: none;
+    width: 100%;
+    max-width: none;
+    height: 40px;
+    flex: none;
+    box-shadow: 0 10px 24px rgba(21, 54, 67, 0.14);
+  }
+
+  .dashboard-global-search.is-mobile-open {
+    display: flex;
+    animation: dashboard-mobile-search-in 180ms ease both;
+  }
+
+  .dashboard-language-switch {
+    flex-basis: 92px;
+    width: 92px;
+    min-width: 92px;
+    padding-right: 4px;
+    padding-left: 4px;
+    gap: 3px;
+    font-size: 9px;
+  }
+
+  .dashboard-topbar-actions .theme-switch {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .dashboard-account {
+    gap: 4px;
+    padding: 2px 3px 2px 5px;
+  }
+
+  .account-avatar {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+
+  .account-action {
+    min-height: 28px;
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 10px;
+  }
+}
+
+@keyframes dashboard-mobile-search-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 

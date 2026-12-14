@@ -1,9 +1,12 @@
+// Load accessory navigation state and render the accessory catalog.
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import "./Accessories.css";
 
+// Build URLs for static accessory assets.
 const asset = (folder, fileName) => `${import.meta.env.BASE_URL}${folder}/${fileName}`;
 
+// Define accessory recommendations shown on the page.
 const recommendations = [
   {
     title: "Smart PV Controller",

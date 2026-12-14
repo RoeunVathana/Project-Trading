@@ -14,6 +14,7 @@ const COMMON_PASSWORDS = new Set([
   "schneitectrading",
   "schneitectrading2026",
   "staff12345678901",
+  "@password123"
 ]);
 
 const validatePassword = (password, { username, email } = {}) => {

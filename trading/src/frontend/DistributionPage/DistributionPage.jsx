@@ -1,10 +1,13 @@
+// Load and filter machine distribution data for the catalog page.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchCachedJson } from "../apiCache";
 import "./DistributionPage.css";
 
+// Normalize the backend URL used by distribution requests.
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000")
   .replace(/\/$/, "");
 
+// Convert API machine records into the fields used by this page.
 const normalizeMachine = (machine) => ({
   ...machine,
   name: String(machine?.name || machine?.model || `Machine #${machine?.id || "?"}`).trim(),

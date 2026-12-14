@@ -1,3 +1,4 @@
+// Build footer navigation links and show the company contact information.
 import { NavLink } from "react-router-dom";
 import SnttLogo from "../../../assets/SNTT.png";
 import { useLanguage } from "../LanguageContext";

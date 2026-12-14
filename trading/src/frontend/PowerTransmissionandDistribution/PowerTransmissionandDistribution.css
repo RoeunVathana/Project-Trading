@@ -1,8 +1,9 @@
+/* Power transmission and distribution solution page styles. */
 .ptd-page {
-  --ptd-bg: #09131d;
-  --ptd-tint: #101d28;
-  --ptd-panel: #0d1924;
-  --ptd-panel-strong: #152532;
+  --ptd-bg: var(--theme-surface-0);
+  --ptd-tint: var(--theme-surface-1);
+  --ptd-panel: var(--theme-surface-2);
+  --ptd-panel-strong: var(--theme-surface-3);
   --ptd-ink: #eef5f8;
   --ptd-muted: #9eb0bd;
   --ptd-soft-muted: #a5b6c4;

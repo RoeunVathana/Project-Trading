@@ -1,3 +1,4 @@
+// Create the Telegram support contact table.
 "use strict";
 
 module.exports = {

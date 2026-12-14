@@ -1,11 +1,13 @@
+/* Visual layout for the company overview page. */
 .about-page {
   --about-navbar-height: 76px;
-  --about-bg: var(--theme-surface-1);
-  --about-surface: #101518;
-  --about-raised: #151b1e;
-  --about-text: #f5f7f6;
-  --about-muted: #9ba5a8;
-  --about-line: rgba(223, 235, 235, 0.13);
+  /* Use the same neutral charcoal palette as the login and homepage dark mode. */
+  --about-bg: var(--theme-surface-0);
+  --about-surface: var(--theme-surface-1);
+  --about-raised: var(--theme-surface-2);
+  --about-text: var(--theme-text-strong);
+  --about-muted: var(--theme-text-muted);
+  --about-line: rgba(223, 235, 235, 0.15);
   --about-green: #00b86b;
   --about-orange: #ff8a00;
   width: 100%;

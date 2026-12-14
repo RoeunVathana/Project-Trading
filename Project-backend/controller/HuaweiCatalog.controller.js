@@ -1,16 +1,23 @@
+// Load the Huawei product and its child catalog models.
 const { Huawei, ProductImage, ProductPdf } = require("../models");
+// Use the shared CRUD factory for both catalog resource types.
 const createCrudController = require("../utils/crudController");
+// Remove stored catalog images during replacement and deletion.
 const { removeImage } = require("../utils/Upload");
+// Build PDF metadata and remove stored PDF files safely.
 const { getProductPdfMetadata, removePdf } = require("../utils/PdfUpload");
 
+// Include the parent product summary with every image or PDF record.
 const productInclude = [{
   model: Huawei,
   as: "product",
   attributes: ["id", "productName", "modelCode", "slug"],
 }];
 
+// Both child resources require a valid Huawei product ID.
 const productFields = { productId: { type: "id" } };
 
+// CRUD handlers for product gallery images.
 const productImages = createCrudController({
   model: ProductImage,
   resourceName: "Huawei product image",
@@ -33,6 +40,7 @@ const productImages = createCrudController({
   order: [["displayOrder", "ASC"], ["id", "ASC"]],
 });
 
+// CRUD handlers for product specification/download PDFs.
 const productPdfs = createCrudController({
   model: ProductPdf,
   resourceName: "Huawei product PDF",
@@ -58,4 +66,5 @@ const productPdfs = createCrudController({
   order: [["id", "DESC"]],
 });
 
+// Export both handlers for the catalog routes.
 module.exports = { productImages, productPdfs };

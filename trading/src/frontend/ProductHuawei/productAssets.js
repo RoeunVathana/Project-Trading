@@ -1,5 +1,7 @@
+// Build public URLs for Huawei navigation product thumbnails.
 const publicAsset = (fileName) => `${import.meta.env.BASE_URL}iconNavbar/${fileName}`;
 
+// Keep one stable map between product slugs and navbar images.
 export const HUAWEI_NAVBAR_PRODUCT_IMAGES = Object.freeze({
   "smart-string-ess": publicAsset("luna2000-7_14_21-s1.png"),
   "smart-energy-controller": publicAsset("sun2000-12_15_17_20_25k-mb0.png"),

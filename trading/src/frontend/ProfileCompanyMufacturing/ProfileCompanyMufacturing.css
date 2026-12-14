@@ -1,8 +1,9 @@
+/* Manufacturing company profile and capability styles. */
 .profile-manufacturing-page {
-  --manufacturing-bg: #07101f;
-  --manufacturing-soft: #0d1728;
-  --manufacturing-panel: #111d30;
-  --manufacturing-card: #142238;
+  --manufacturing-bg: var(--theme-surface-0);
+  --manufacturing-soft: var(--theme-surface-1);
+  --manufacturing-panel: var(--theme-surface-2);
+  --manufacturing-card: var(--theme-surface-3);
   --manufacturing-ink: #f4f7fb;
   --manufacturing-muted: #9eafc2;
   --manufacturing-line: rgba(175, 196, 219, .16);
@@ -82,7 +83,7 @@
 .manufacturing-process-card > b { position: absolute; top: 50%; right: -22px; color: var(--manufacturing-green-bright); font-size: 25px; font-weight: 400; transform: translateY(-50%); }
 .manufacturing-process-card:last-child > b { display: none; }
 
-.manufacturing-quality { padding-block: clamp(84px, 10vw, 140px); background: #091224; color: #fff; }
+.manufacturing-quality { padding-block: clamp(84px, 10vw, 140px); background: var(--manufacturing-soft); color: var(--manufacturing-ink); }
 .manufacturing-quality-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(55px, 10vw, 155px); }
 .manufacturing-quality h2 { color: #fff; }
 .manufacturing-quality > .manufacturing-container > div:first-child > p:last-child { max-width: 510px; margin-top: 33px !important; color: #a7b3c4; font-size: 15px; line-height: 1.5 !important; }

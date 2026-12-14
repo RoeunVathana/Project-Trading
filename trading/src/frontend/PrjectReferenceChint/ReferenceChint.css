@@ -1,12 +1,14 @@
+/* CHINT project-reference cards, metrics, and dossier controls. */
 .chint-reference-page {
-  --chint-bg: #0c1422;
-  --chint-panel: #131f30;
-  --chint-tint: #101b2b;
-  --chint-soft: #19263a;
-  --chint-ink: #eef3fb;
-  --chint-muted: #a7b7ce;
-  --chint-faint: #a1b2ca;
-  --chint-line: #2b3a50;
+  /* Match the shared charcoal dark mode used by the login and public pages. */
+  --chint-bg: var(--theme-surface-0);
+  --chint-panel: var(--theme-surface-1);
+  --chint-tint: #111312;
+  --chint-soft: var(--theme-surface-2);
+  --chint-ink: var(--theme-text-strong);
+  --chint-muted: var(--theme-text-muted);
+  --chint-faint: #b5c1bc;
+  --chint-line: rgba(214, 226, 220, 0.16);
   --chint-blue: #77b3ff;
   --chint-action: #2164b8;
   --chint-shadow: 0 12px 24px rgb(0 0 0 / 18%);
@@ -45,7 +47,7 @@
 .chint-reference-page :is(.chint-sr-only, .sr-only) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .chint-reference-page :is(a, button, select):focus-visible { outline: 3px solid var(--chint-blue); outline-offset: 4px; }
 
-.chint-hero { position: relative; isolation: isolate; overflow: hidden; background: #102333; color: #fff; }
+.chint-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--chint-bg); color: #fff; }
 .chint-hero-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
 .chint-hero::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, rgb(5 20 37 / 83%) 0%, rgb(5 20 37 / 61%) 58%, rgb(5 20 37 / 39%) 100%); }
 .chint-hero-content { padding-block: clamp(48px, 5vw, 80px) clamp(62px, 6.5vw, 105px); }
@@ -317,7 +319,7 @@
   to { transform: translateX(calc(-50% - 8px)); }
 }
 
-.chint-hubs { min-height: 600px; padding-block: clamp(90px, 14vw, 160px); background: #10182b; color: #fff; }
+.chint-hubs { min-height: 600px; padding-block: clamp(90px, 14vw, 160px); background: var(--chint-tint); color: #fff; }
 .chint-hubs-copy { max-width: 480px; margin-left: 9%; }
 .chint-hubs h2 { color: #fff; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.2; letter-spacing: -.03em; }
 .chint-hubs-intro { margin-top: 18px !important; color: #9aaac0; font-size: 14px; line-height: 1.65 !important; }
@@ -326,7 +328,7 @@
 .chint-service-icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 6px; background: #172b49; color: #6caeff; }
 .chint-hub-service h3 { margin-block: 1px 2px; color: #fff; font-size: 14px; line-height: 1.4; letter-spacing: -.01em; }
 .chint-hub-service p { color: #9aaac0; font-size: var(--text-small-size); line-height: 1.5 !important; }
-.chint-standards { display: flex; align-items: center; gap: 70px; margin-top: 34px; padding: 9px 40px; background: #111722; }
+.chint-standards { display: flex; align-items: center; gap: 70px; margin-top: 34px; padding: 9px 40px; background: var(--chint-panel); }
 .chint-standards span { color: #adb7c6; font-size: 20px; font-weight: 800; font-style: italic; line-height: 1.2; }
 .chint-standards span:first-child { color: #5095bf; font-size: 17px; font-style: normal; letter-spacing: -.04em; }
 

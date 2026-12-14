@@ -1,5 +1,7 @@
+// Seed Huawei categories and products from structured arrays.
 "use strict";
 
+// Keep all seeded catalog records inside the Huawei schema.
 const SCHEMA = "huawei_catalog";
 const table = (name) => `"${SCHEMA}"."${name}"`;
 

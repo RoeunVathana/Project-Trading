@@ -1,3 +1,4 @@
+/* Smart String ESS product page layout and responsive styles. */
 .smart-string-page {
   --smart-string-text: var(--theme-text-strong, #fff);
   --smart-string-text-primary: var(--theme-text-primary, #eef2f3);

@@ -1,3 +1,4 @@
+// Strengthen user credential columns and uniqueness rules.
 'use strict';
 
 module.exports = {

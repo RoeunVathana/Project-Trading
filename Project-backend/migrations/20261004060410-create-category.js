@@ -1,3 +1,4 @@
+// Define the categories table used by machines.
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */

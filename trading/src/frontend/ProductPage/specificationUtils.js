@@ -1,3 +1,4 @@
+// Normalize API specification records into rows used by product details.
 export const toSpecificationRows = (specifications) => (specifications || [])
   .map((specification) => ({
     frameVariation: specification.frameVariation || specification.specName || "",

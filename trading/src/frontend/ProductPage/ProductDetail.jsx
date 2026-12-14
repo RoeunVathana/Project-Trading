@@ -1,3 +1,4 @@
+// Load one CHINT product and manage its gallery/specification state.
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import DataProduct from "./DataProduct";

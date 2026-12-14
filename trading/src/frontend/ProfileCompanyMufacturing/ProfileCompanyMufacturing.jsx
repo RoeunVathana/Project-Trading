@@ -1,6 +1,8 @@
+// Render the company manufacturing profile and capability cards.
 import { Link } from "react-router-dom";
 import "./ProfileCompanyMufacturing.css";
 
+// Describe the manufacturing capabilities shown on the profile page.
 const capabilities = [
   { number: "01", title: "Electrical Enclosures", text: "Custom-built cabinets, panels and protective housings designed for safe equipment integration." },
   { number: "02", title: "Power Distribution Assemblies", text: "Low-voltage distribution assemblies engineered for organised, reliable power delivery." },

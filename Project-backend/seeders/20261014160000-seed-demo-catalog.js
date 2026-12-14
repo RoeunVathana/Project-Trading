@@ -1,5 +1,7 @@
+// Seed demo users, categories, machines, and related catalog data.
 "use strict";
 
+// Use file and password helpers while creating repeatable demo data.
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const { validatePassword } = require("../utils/passwordPolicy");

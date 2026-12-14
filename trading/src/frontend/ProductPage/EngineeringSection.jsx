@@ -1,3 +1,4 @@
+// Provide navigation from the product page to engineering content.
 import { useNavigate } from "react-router-dom";
 import "./style/EngineeringSection.css";
 

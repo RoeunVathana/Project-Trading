@@ -1,3 +1,4 @@
+// Use hooks for the interactive commercial/industrial showcase.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./CommercialIndustrialSolutions.jsx.css";

@@ -1,3 +1,4 @@
+// Add the optional machine video URL field.
 "use strict";
 
 /** @type {import('sequelize-cli').Migration} */

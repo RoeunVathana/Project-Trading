@@ -1,13 +1,23 @@
+// Hash passwords and compare login credentials securely.
 const bcrypt = require("bcryptjs");
+// Sign access tokens after successful authentication.
 const jwt = require("jsonwebtoken");
+// Build case-insensitive username/email queries.
 const { Op, col, fn, where } = require("sequelize");
+// Load the user database model.
 const { User } = require("../models");
+// Return consistent errors from user operations.
 const { logError } = require("../middlewares/LogError");
+// Convert and remove uploaded profile images.
 const { getImageUrl, removeImage } = require("../utils/Upload");
+// Validate passwords against the current account policy.
 const { validatePassword } = require("../utils/passwordPolicy");
+// Normalize the permission list stored on a user.
 const { normalizePermissions } = require("../middlewares/Authorization");
 
+// Roles accepted by registration and staff management.
 const USER_ROLES = ["admin", "staff"];
+// Use a real bcrypt hash for unknown users to reduce timing differences at login.
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
 const discardUploadedImage = (req) => {
@@ -355,6 +365,7 @@ const updateUser = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found." });
     }
 
+    // Enforce the password policy again when an existing password changes.
     if (values.password) {
       const passwordError = validatePassword(values.password, {
         username: values.username || user.username,

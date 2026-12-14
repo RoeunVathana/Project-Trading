@@ -1,5 +1,6 @@
 // Cambodia project references from the supplied 2026 achievement sheets.
 // Images are loaded from the referenced public project/company pages.
+// Fallback Huawei project references used when the API has no records.
 export const huaweiReferences = [
   {
     id: "KH-SEC-2200",

@@ -1,3 +1,4 @@
+/* Contact form, inquiry selector, and submission-state styles. */
 .contact-page {
   --contact-green: #00a65a;
   --contact-green-bright: #00b967;
@@ -823,9 +824,9 @@
 }
 
 :root[data-theme="dark"] .contact-page {
-  --contact-panel: #171c22;
-  --contact-card: #101215;
-  --contact-field: #0c0f12;
+  --contact-panel: var(--theme-surface-1);
+  --contact-card: var(--theme-surface-2);
+  --contact-field: var(--theme-surface-0);
 }
 
 @media (max-width: 900px) {

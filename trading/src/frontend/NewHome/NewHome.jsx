@@ -1,3 +1,4 @@
+// Use effects for the rotating hero and state for the selected slide.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../components/ThemeContext";
@@ -5,6 +6,7 @@ import { useLanguage } from "../components/LanguageContext";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
 import "./NewHome.css";
 
+// Configure the homepage hero slides and their calls to action.
 const heroSlides = [
   {
     label: "LATEST NEWS",

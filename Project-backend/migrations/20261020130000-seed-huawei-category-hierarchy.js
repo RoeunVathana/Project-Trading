@@ -1,3 +1,4 @@
+// Seed the initial Huawei category hierarchy.
 "use strict";
 
 const SCHEMA = "huawei_catalog";

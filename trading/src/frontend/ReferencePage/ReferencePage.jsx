@@ -1,5 +1,7 @@
+// Manage the legacy project-reference filter and card view.
 import { useState } from "react";
 import "./ReferencePage.css";
+// Keep the fallback project cards used by the legacy route.
 const projects = [
   {
     id: 1,

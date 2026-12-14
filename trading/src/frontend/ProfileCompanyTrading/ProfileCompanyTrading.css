@@ -1,8 +1,9 @@
+/* Trading company profile, logo rail, and content styles. */
 .profile-company-page {
-  --profile-bg: #07101f;
-  --profile-soft: #0d1728;
-  --profile-panel: #111d30;
-  --profile-card: #142238;
+  --profile-bg: var(--theme-surface-0);
+  --profile-soft: var(--theme-surface-1);
+  --profile-panel: var(--theme-surface-2);
+  --profile-card: var(--theme-surface-3);
   --profile-ink: #f3f7fc;
   --profile-muted: #9eafc2;
   --profile-line: rgba(175, 196, 219, .16);
@@ -52,7 +53,7 @@
 .profile-button--soft { background: var(--profile-panel); color: var(--profile-muted); }
 .profile-button--soft:hover { background: color-mix(in srgb, var(--profile-green) 14%, var(--profile-panel)); color: var(--profile-ink); }
 
-.profile-what-we-do { padding: 28px; border: 1px solid var(--profile-line); border-radius: 24px; background: var(--profile-panel); box-shadow: var(--profile-shadow); }
+.profile-what-we-do { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .profile-what-we-do h2 { color: var(--profile-ink); font-size: 21px; letter-spacing: -.025em; }
 .profile-what-we-do > p { margin-top: 5px !important; color: var(--profile-muted); font-size: var(--text-small-size); }
 .profile-service-list { display: grid; gap: 13px; margin-top: 22px; }
@@ -73,7 +74,7 @@
 .profile-value-card > span, .profile-product-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--profile-line); border-radius: 14px; background: var(--profile-panel); color: var(--profile-green-bright); }
 .profile-value-card h3 { margin-top: 16px; color: var(--profile-ink); font-size: 16px; }
 .profile-value-card p { margin-top: 10px !important; color: var(--profile-muted); font-size: var(--text-caption-size); line-height: 1.6 !important; }
-.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; padding: 34px 30px; border-radius: 25px; background: #091224; box-shadow: 0 22px 44px rgba(0, 0, 0, .12); }
+.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; padding: 34px 30px; border-radius: 25px; background: var(--profile-soft); box-shadow: 0 22px 44px rgba(0, 0, 0, .12); }
 .profile-stats > div { display: grid; justify-items: center; gap: 4px; padding-inline: 20px; border-right: 1px solid rgba(255, 255, 255, .14); text-align: center; }
 .profile-stats > div:last-child { border-right: 0; }
 .profile-stats strong { color: var(--profile-green-bright); font-size: clamp(36px, 5vw, 56px); letter-spacing: -.06em; line-height: 1; }
@@ -147,7 +148,7 @@
   .profile-hero-description { margin-top: 22px !important; font-size: 14px; }
   .profile-hero-actions { align-items: stretch; flex-direction: column; }
   .profile-button { width: 100%; }
-  .profile-what-we-do { padding: 20px; border-radius: 20px; }
+  .profile-what-we-do { padding: 0; border-radius: 0; }
   .profile-service { padding: 12px; }
   .profile-section-heading h2 { font-size: 34px; }
   .profile-section-heading > p:last-child { font-size: 14px; }

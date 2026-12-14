@@ -1,3 +1,4 @@
+// Add multi-category and base-image fields to Huawei products.
 "use strict";
 
 const TABLE = { tableName: "huawei", schema: "huawei_catalog" };

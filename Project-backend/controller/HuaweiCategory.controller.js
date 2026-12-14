@@ -1,6 +1,9 @@
+// Load the self-referencing Huawei category model.
 const { HuaweiCategory } = require("../models");
+// Reuse validation and CRUD behavior for category management.
 const createCrudController = require("../utils/crudController");
 
+// Configure category fields and the optional parent category relationship.
 module.exports = createCrudController({
   model: HuaweiCategory,
   resourceName: "Huawei category",

@@ -1,14 +1,17 @@
+// Use memoized staff filtering and local permission draft state.
 import { useMemo, useState } from "react";
 import { PERMISSION_ACTIONS, PERMISSION_OPTIONS } from "../dashboardConfig";
 import { requestApi } from "../dashboardApi";
 import { displayAccountName } from "../dashboardUtils";
 
+// Normalize saved permission names before comparing them with checkboxes.
 const normalizePermissions = (permissions) => (
   Array.isArray(permissions)
     ? permissions.map((permission) => String(permission).toLowerCase())
     : []
 );
 
+// Render the icon associated with a permission action.
 const PermissionIcon = ({ action }) => {
   const paths = {
     view: <><path d="M2.5 12s3.2-5 9.5-5 9.5 5 9.5 5-3.2 5-9.5 5-9.5-5-9.5-5Z" /><circle cx="12" cy="12" r="2.5" /></>,
@@ -24,6 +27,7 @@ const PermissionIcon = ({ action }) => {
   );
 };
 
+// Render the administrator page for editing staff resource permissions.
 const StaffPermissionsPage = ({
   users = [],
   token,
@@ -32,6 +36,7 @@ const StaffPermissionsPage = ({
   onBackToUsers,
   onSaved,
 }) => {
+  // Exclude administrators because their access is always unrestricted.
   const staffUsers = useMemo(
     () => users.filter((user) => user.role !== "admin"),
     [users],
@@ -40,6 +45,7 @@ const StaffPermissionsPage = ({
     || staffUsers[0]
     || null;
   const selectedUserKey = String(selectedUser?.id || "");
+  // Keep unsaved checkbox changes separate from the loaded account records.
   const [permissionDrafts, setPermissionDrafts] = useState({});
   const [statuses, setStatuses] = useState({});
   const [busy, setBusy] = useState(false);

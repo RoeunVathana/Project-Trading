@@ -1,8 +1,9 @@
+/* Low-voltage solution page layout and product family styles. */
 .low-voltage-page {
-  --lv-bg: #09131d;
-  --lv-tint: #101d28;
-  --lv-panel: #0d1924;
-  --lv-panel-strong: #152532;
+  --lv-bg: var(--theme-surface-0);
+  --lv-tint: var(--theme-surface-1);
+  --lv-panel: var(--theme-surface-2);
+  --lv-panel-strong: var(--theme-surface-3);
   --lv-ink: #eef5f8;
   --lv-muted: #9eb0bd;
   --lv-soft-muted: #9aafbf;

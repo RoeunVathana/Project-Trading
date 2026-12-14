@@ -1,7 +1,8 @@
+/* New project-reference layout, cards, and download controls. */
 .new-reference-page {
-  --np-bg: var(--theme-surface-1);
-  --np-panel: #11151b;
-  --np-panel-soft: #151a21;
+  --np-bg: var(--theme-surface-0);
+  --np-panel: var(--theme-surface-1);
+  --np-panel-soft: var(--theme-surface-2);
   --np-border: #252c34;
   --np-text: #f4f6f8;
   --np-copy: #b4bfcb;

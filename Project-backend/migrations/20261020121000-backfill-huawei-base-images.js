@@ -1,3 +1,4 @@
+// Backfill missing Huawei base images from primary gallery images.
 "use strict";
 
 module.exports = {

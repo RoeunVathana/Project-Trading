@@ -1,7 +1,8 @@
+/* Hybrid cooling grid-forming ESS product page styles. */
 .hybrid-ess-page {
-  --ess-bg: #050607;
-  --ess-surface: #101216;
-  --ess-surface-2: #17191e;
+  --ess-bg: var(--theme-surface-0);
+  --ess-surface: var(--theme-surface-1);
+  --ess-surface-2: var(--theme-surface-2);
   --ess-text: #f7f8fa;
   --ess-copy: #d0d5dc;
   --ess-muted: #858d98;

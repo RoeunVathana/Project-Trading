@@ -1,6 +1,9 @@
+// Load the machine parent and specification child models.
 const { Machine, MachineSpec } = require("../models");
+// Reuse standard CRUD validation and response handling.
 const createCrudController = require("../utils/crudController");
 
+// Configure the fields used to describe one machine specification row.
 module.exports = createCrudController({
   model: MachineSpec,
   resourceName: "Machine specification",

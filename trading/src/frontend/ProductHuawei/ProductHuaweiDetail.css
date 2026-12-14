@@ -1,3 +1,4 @@
+/* Huawei PDF/download detail page styles. */
 .huawei-download-page {
   min-height: calc(100vh - 76px);
   padding: clamp(56px, 8vw, 118px) clamp(24px, 8vw, 128px);

@@ -1,8 +1,9 @@
+/* Huawei project-reference page, metrics, cards, and ledger styles. */
 .huawei-reference-page {
-  --hr-bg: #0c1422;
-  --hr-panel: #142030;
-  --hr-filter: #111c2a;
-  --hr-control: #1a2938;
+  --hr-bg: var(--theme-surface-0);
+  --hr-panel: var(--theme-surface-1);
+  --hr-filter: var(--theme-surface-1);
+  --hr-control: var(--theme-surface-2);
   --hr-border: #2b3c4e;
   --hr-ink: #edf3f8;
   --hr-muted: #a2b3c4;
@@ -47,6 +48,7 @@
 .huawei-reference-page .hr-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap; }
 
 .hr-overview { background: #101827; color: #fff; }
+:root[data-theme="dark"] .hr-overview { background: var(--hr-panel); }
 .hr-overview-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 112px; padding-block: 28px; }
 .hr-metrics { display: grid; flex: 1; grid-template-columns: 1.1fr .85fr 1.35fr 1fr; align-items: start; gap: 26px; }
 .hr-metrics > div { min-width: 0; }

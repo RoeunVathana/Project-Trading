@@ -1,7 +1,10 @@
+// Format the account label and profile image URL shown in the top bar.
+import { useState } from "react";
 import { displayAccountName, publicFileUrl } from "../dashboardUtils";
 import LanguageFlag from "../../frontend/components/LanguageFlag";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+// Render the mobile menu, search box, language/theme controls, and profile menu.
 const DashboardTopbar = ({
   account,
   activeSection,
@@ -14,12 +17,15 @@ const DashboardTopbar = ({
   openProfile,
   setSidebarOpen,
 }) => {
+  // Resolve account display data and translated labels.
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const accountName = displayAccountName(account, "back");
   const { language, toggleLanguage, translate: t } = useLanguage();
   const accountRole = account?.role === "admin"
     ? t("dashboard.admin", "Admin")
     : t("dashboard.staff", "Staff");
   const nextLanguage = language === "en" ? "km" : "en";
+  // Choose a search placeholder based on the active resource section.
   const searchScope = {
     overview: ["inventory", "dashboard.search.overview"],
     machines: ["CHINT", "dashboard.search.machines"],
@@ -59,10 +65,11 @@ const DashboardTopbar = ({
 
     <div className="dashboard-topbar-actions">
       <form
-        className="dashboard-global-search"
+        className={`dashboard-global-search${mobileSearchOpen ? " is-mobile-open" : ""}`}
         onSubmit={(event) => {
           event.preventDefault();
           if (activeSection === "overview") setActiveSection("machines");
+          setMobileSearchOpen(false);
         }}
       >
         <input
@@ -77,6 +84,19 @@ const DashboardTopbar = ({
         />
         <button type="submit" className="dashboard-search-button" aria-label={`${t("dashboard.search", "Search")} ${searchScopeLabel}`} title={`${t("dashboard.search", "Search")} ${searchScopeLabel}`}>⌕</button>
       </form>
+      <button
+        type="button"
+        className={`dashboard-mobile-search-toggle${mobileSearchOpen ? " is-active" : ""}`}
+        onClick={() => setMobileSearchOpen((isOpen) => !isOpen)}
+        aria-label={t(mobileSearchOpen ? "dashboard.closeSearch" : "dashboard.openSearch", mobileSearchOpen ? "Close search" : "Open search")}
+        title={t(mobileSearchOpen ? "dashboard.closeSearch" : "dashboard.openSearch", mobileSearchOpen ? "Close search" : "Open search")}
+        aria-expanded={mobileSearchOpen}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.8" cy="10.8" r="6.2" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+      </button>
       <button
         type="button"
         className="dashboard-language-switch"

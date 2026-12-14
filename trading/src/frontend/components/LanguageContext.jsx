@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 
+// Share the active language and translation functions across the site.
 const LanguageContext = createContext(null);
 const LANGUAGE_STORAGE_KEY = "efs-machine-language";
 

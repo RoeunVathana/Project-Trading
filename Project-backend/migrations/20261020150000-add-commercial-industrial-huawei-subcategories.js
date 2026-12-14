@@ -1,3 +1,4 @@
+// Add commercial and industrial Huawei subcategories.
 "use strict";
 
 const SCHEMA = "huawei_catalog";

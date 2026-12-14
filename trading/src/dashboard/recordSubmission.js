@@ -1,10 +1,13 @@
+// Reuse the authenticated API request helper for record saves.
 import { requestApi } from "./dashboardApi";
 
 /** Build the API fields and collect selected files from a dashboard form. */
 export const buildRecordSubmission = ({ config, form, resource, record, canManageUsers }) => {
+  // Separate normal fields from files because multipart requests need special handling.
   const payload = {};
   const fileUploads = [];
 
+  // Convert each configured form field into the API's expected representation.
   config.fields.forEach((field) => {
     const isRestrictedUserField = resource === "users"
       && !canManageUsers
@@ -13,6 +16,7 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
     if (isRestrictedUserField) return;
 
     const value = form[field.name];
+    // Collect selected files and any clear-file command.
     if (field.type === "file") {
       const selectedFiles = Array.isArray(value) ? value : value ? [value] : [];
       selectedFiles.forEach((file) => {
@@ -31,6 +35,7 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
       ? value.toLowerCase()
       : value;
 
+    // Convert numeric and permission fields before sending them.
     if (field.type === "number") {
       payload[field.name] = Number(normalizedValue);
     } else if (field.type === "permissions") {
@@ -41,6 +46,7 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
   });
 
   // These database fields are generated automatically instead of being edited in the form.
+  // Generate internal Huawei category/product fields from user-facing values.
   if (resource === "huaweiCategories" && form.name) {
     payload.slug = toCategorySlug(form.name);
   }
@@ -50,6 +56,7 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
     payload.status = record?.status || "PUBLISHED";
   }
 
+  // Return the normalized fields and files to the dashboard request builder.
   return { payload, fileUploads };
 };
 
@@ -63,6 +70,7 @@ export const findMissingRequiredField = (fields, form) => fields.find((field) =>
   return isRequired && !String(form[field.name] || "").trim();
 });
 
+// Convert a category/product name into a URL-safe slug.
 const toCategorySlug = (value) => String(value || "")
   .trim()
   .toLowerCase()
@@ -70,6 +78,7 @@ const toCategorySlug = (value) => String(value || "")
   .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-+|-+$/g, "") || "category";
 
+// Create multipart form data when a record includes uploaded files.
 const createFormData = (payload, fileUploads = []) => {
   const body = new FormData();
 
@@ -79,6 +88,7 @@ const createFormData = (payload, fileUploads = []) => {
   return body;
 };
 
+// Adjust ordering and titles for one file in a multi-file submission.
 const createBatchPayload = (payload, resource, file, index) => {
   const batchPayload = { ...payload };
 
@@ -113,11 +123,13 @@ export const createRecordRequests = ({
   token,
   isCreate,
 }) => {
+  // Batch only when every selected field explicitly supports multiple files.
   const isBatchUpload = isCreate
     && fileUploads.length > 1
     && fileUploads.every(({ field }) => field.multiple);
 
   if (isBatchUpload) {
+    // Send one request per file while preserving display order.
     return fileUploads.map(({ key, file }, index) => {
       const batchPayload = createBatchPayload(payload, resource, file, index);
       const body = createFormData(batchPayload, [{ key, file }]);
@@ -126,6 +138,7 @@ export const createRecordRequests = ({
     });
   }
 
+  // Use multipart data for files and JSON for normal records.
   const body = fileUploads.length ? createFormData(payload, fileUploads) : payload;
   return [requestApi(endpoint, { method, body, token })];
 };

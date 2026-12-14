@@ -1,3 +1,4 @@
+/* Huawei product showcase layout, gallery, and detail styles. */
 .huawei-showcase {
   --showcase-bg: var(--theme-surface-0);
   --showcase-surface: var(--theme-surface-1);
@@ -233,6 +234,8 @@
 
 .showcase-card-copy h2 {
   margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.46);
   font-size: clamp(24px, 2.5vw, 38px);
   line-height: 1.08;
   letter-spacing: -0.045em;
@@ -765,9 +768,9 @@
 }
 
 :root[data-theme="dark"] .huawei-showcase {
-  --showcase-bg: #101010;
-  --showcase-surface: #171717;
-  --showcase-surface-soft: #202020;
+  --showcase-bg: var(--theme-surface-0);
+  --showcase-surface: var(--theme-surface-1);
+  --showcase-surface-soft: var(--theme-surface-2);
   --showcase-text: #f7f8f8;
   --showcase-copy: #d4d9db;
   --showcase-muted: #a3adb2;
@@ -1883,4 +1886,29 @@
   .huawei-showcase .showcase-final-copy h2 {
     font-size: 34px;
   }
+}
+
+/* Center the light safety feature copy as one readable content block. */
+.showcase-feature--light .showcase-feature-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(calc(100% - 48px), 900px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.showcase-feature--light .showcase-feature-copy h2,
+.showcase-feature--light .showcase-feature-copy p {
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+
+.showcase-feature--light .showcase-feature-copy h2 {
+  max-width: 720px;
+}
+
+.showcase-feature--light .showcase-feature-copy p {
+  max-width: 680px;
 }

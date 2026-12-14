@@ -1,3 +1,4 @@
+// Define the machine gallery table and its parent relationship.
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */

@@ -1,3 +1,4 @@
+// Create the project-reference card table.
 'use strict';
 
 module.exports = {

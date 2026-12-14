@@ -1,15 +1,18 @@
+// Resource keys shared by navigation, loading, permissions, and tables.
 export const RESOURCE_KEYS = [
   "machines", "categories", "gallery", "specs", "pdfs",
   "huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs",
   "chintReferences", "huaweiReferences",
   "telegram", "inquiries", "users",
 ];
+// Actions that an administrator can grant to staff users.
 export const PERMISSION_ACTIONS = [
   { value: "view", label: "View" },
   { value: "create", label: "Create" },
   { value: "update", label: "Edit" },
   { value: "delete", label: "Delete" },
 ];
+// Human-readable names for each resource permission group.
 export const PERMISSION_OPTIONS = [
   ["machines", "CHINT"],
   ["categories", "Categories"],
@@ -25,13 +28,16 @@ export const PERMISSION_OPTIONS = [
   ["telegram", "Telegram Support"],
   ["inquiries", "Technical inquiries"],
 ].map(([resource, label]) => ({ resource, label }));
+// Colors reused by category charts and dashboard statistics.
 export const CATEGORY_COLORS = ["#1a788c", "#48a6a0", "#7abcb4", "#e0a05f", "#8b9bd1"];
+// Client-side upload limits matching backend validation.
 export const UPLOAD_LIMITS = {
   image: { bytes: 100 * 1024 * 1024, label: "100 MB" },
   pdf: { bytes: 250 * 1024 * 1024, label: "250 MB" },
   video: { bytes: 250 * 1024 * 1024, label: "250 MB" },
 };
 
+// Select options used by the CHINT machine form.
 export const MACHINE_TYPE_OPTIONS = [
   { value: "Main Power Distribution", label: "Main Power Distribution" },
   { value: "Sub Power Distribution", label: "Sub Power Distribution" },
@@ -43,6 +49,7 @@ export const MACHINE_TYPE_OPTIONS = [
   { value: "Electricity Meter", label: "Electricity Meter" },
 ];
 
+// Shared field definitions for project-reference forms.
 const PROJECT_REFERENCE_FIELDS = [
   { name: "referenceCode", label: "Project ID", section: "Project details", required: true, placeholder: "KH-SEC-2200" },
   { name: "title", label: "Project title", section: "Project details", required: true, placeholder: "Solar project" },
@@ -67,6 +74,7 @@ const PROJECT_REFERENCE_FIELDS = [
   { name: "sourceUrl", label: "Source URL", section: "Card content", placeholder: "https://example.com/project" },
 ];
 
+// Derive the smaller Huawei reference form from the shared definitions.
 const HUAWEI_REFERENCE_FIELDS = PROJECT_REFERENCE_FIELDS
   .filter(({ name }) => [
     "referenceCode", "title", "sector", "country", "region", "location", "status",
@@ -115,6 +123,7 @@ const HUAWEI_REFERENCE_FIELDS = PROJECT_REFERENCE_FIELDS
     ...(field.name === "sourceUrl" && { label: "Project source URL", type: "url" }),
   }));
 
+// Define CHINT-specific project-reference fields.
 const CHINT_REFERENCE_FIELDS = [
   { name: "referenceCode", label: "Project ID", section: "Project details", required: true, placeholder: "CHINT-KH-001" },
   { name: "title", label: "Project title", section: "Project details", required: true, placeholder: "EAST Condo" },
@@ -157,6 +166,7 @@ const CHINT_REFERENCE_FIELDS = [
   { name: "imageFile", label: "Project image", section: "Publishing", type: "file", apiField: "image", accept: "image/*", requiredOnCreate: true, maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "image", currentLabel: "Open image" },
 ];
 
+// Configure labels, endpoints, form fields, and table behavior per resource.
 export const RESOURCE_CONFIG = {
   machines: {
     title: "CHINT",

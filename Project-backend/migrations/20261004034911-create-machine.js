@@ -1,3 +1,4 @@
+// Define the initial machines table used by the product catalog.
 'use strict';
 
 /** @type {import('sequelize-cli').Migration} */

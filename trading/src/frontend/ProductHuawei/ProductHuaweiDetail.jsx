@@ -1,8 +1,10 @@
+// Load one Huawei product and render its detail sections.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { fetchCachedJson } from "../apiCache";
 import "./ProductHuaweiDetail.css";
 
+// Normalize the backend URL used for product detail requests.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");

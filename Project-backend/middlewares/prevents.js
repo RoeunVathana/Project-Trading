@@ -1,3 +1,4 @@
+// Convert a truthy invalid flag into a simple boolean result.
 const invalid = (invalid) => {
     if(!invalid){
         return false
@@ -8,5 +9,6 @@ const invalid = (invalid) => {
 }
 
 
+// Export the helper for middleware that needs a boolean validation result.
 module.exports = invalid;
 

@@ -1,3 +1,4 @@
+// Normalize ranking API rows for product/category analytics cards.
 export const normalizeRanking = (records, kind) => records
   .filter((record) => record && Number.isSafeInteger(Number(record.id)) && Number(record.id) > 0)
   .map((record) => {

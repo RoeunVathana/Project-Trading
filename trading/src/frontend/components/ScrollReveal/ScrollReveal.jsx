@@ -1,3 +1,4 @@
+// Observe page elements and reveal them when they enter the viewport.
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 

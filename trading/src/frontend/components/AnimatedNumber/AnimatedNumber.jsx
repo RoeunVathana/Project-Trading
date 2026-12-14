@@ -1,10 +1,13 @@
+// Animate numeric values when dashboard or public metrics change.
 import { useEffect, useRef } from "react";
 
+// Keep displayed numbers consistent with the selected decimal precision.
 const formatNumber = (value, decimals) => Number(value).toLocaleString("en-US", {
   minimumFractionDigits: decimals,
   maximumFractionDigits: decimals,
 });
 
+// Count smoothly from the previous value to the current value.
 const AnimatedNumber = ({ value, decimals = 0, prefix = "", suffix = "", duration = 1400 }) => {
   const numberRef = useRef(null);
   const target = Number(value) || 0;

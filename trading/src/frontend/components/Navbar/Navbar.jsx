@@ -1,9 +1,11 @@
+// Use hooks for responsive navigation, menus, and active route state.
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import SnttLogo from "../../../assets/SNTT.png";
 import { getHuaweiNavbarImage } from "../../ProductHuawei/productAssets";
 import LanguageFlag from "../LanguageFlag";
 import { useLanguage } from "../LanguageContext";
+import { useTheme } from "../ThemeContext";
 import "./Navbar.css";
 
 const productPath = (parameters) => {
@@ -207,7 +209,10 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { language, toggleLanguage, translate: t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const nextLanguage = language === "en" ? "km" : "en";
+  const themeActionKey = theme === "dark" ? "theme.switchToLight" : "theme.switchToDark";
+  const themeActionText = t(themeActionKey, `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
 
   const collectionLabel = (collection) => t(`nav.collection.${collection.id}`, collection.label);
   const solutionLabel = (solution) => t(`nav.solution.${solution.id}`, solution.label);
@@ -673,6 +678,29 @@ const Navbar = () => {
           <NavLink to="/get-started" className="get-started" onClick={closeMenu}>
             {t("nav.getStarted", "Get Started")}
           </NavLink>
+
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={themeActionText}
+            title={themeActionText}
+            aria-pressed={theme === "dark"}
+          >
+            <span className="theme-toggle-icon" aria-hidden="true">
+              {theme === "dark" ? (
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />
+                </svg>
+              )}
+            </span>
+            <span className="theme-toggle-label">{theme === "dark" ? t("theme.lightMode", "Light mode") : t("theme.darkMode", "Dark mode")}</span>
+          </button>
 
           <button
             type="button"

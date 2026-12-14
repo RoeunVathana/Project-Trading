@@ -1,6 +1,8 @@
+// Import hooks used for loading, filtering, pagination, and comparison state.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./style/ProductPage.css";
 import { fetchCachedJson } from "../apiCache";
+// Use normalized search helpers for URL and product text matching.
 import { normalizeSearchText, searchMatchesNormalized } from "../searchUtils";
 
 import fallbackProducts from "./DataProduct";
@@ -12,16 +14,19 @@ import {
 } from "./specificationUtils";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+// Normalize the backend URL used by product requests.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
+// Convert API media paths into browser-ready URLs.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// Convert display machine types into stable filter keys.
 const toMachineTypeSlug = (value) =>
   String(value || "")
     .trim()
@@ -79,6 +84,7 @@ const toCardSpecificationRows = (entries) => (entries || [])
   }))
   .filter(([, value]) => value);
 
+// Convert a backend machine record into the product-card shape.
 const toProduct = (machine) => {
   const categoryValue = machine.category;
   const categoryName = typeof categoryValue === "string"
@@ -178,6 +184,7 @@ const productContexts = {
   },
 };
 
+// Render the searchable, filterable CHINT product catalog.
 const ProductPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

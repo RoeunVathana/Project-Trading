@@ -1,8 +1,12 @@
+// Import lazy page loading and the loading boundary.
 import { lazy, Suspense } from "react";
+// Import route components and URL parameter hooks.
 import { Navigate, Route, Routes, useParams, useSearchParams } from "react-router-dom";
 
+// Import the public website layout.
 import Layout from "./frontend/components/Layout";
 
+// Load public pages only when their routes are opened.
 const NewHome = lazy(() => import("./frontend/NewHomePage/NewHome"));
 const ProductPage = lazy(() => import("./frontend/ProductPage/ProductPage"));
 const DistributionPage = lazy(() => import("./frontend/DistributionPage/DistributionPage"));
@@ -32,9 +36,12 @@ const HuaweiShowcase = lazy(() => import("./frontend/ProductHuawei/HuaweiShowcas
 const LowVoltage = lazy(() => import("./frontend/Low-voltage/Low-voltage"));
 const InstrumentsandMeters = lazy(() => import("./frontend/InstrumentsandMeters/InstrumentsandMeters"));
 const CommercialIndustrialSolutions = lazy(() => import("./frontend/Commercial&IndustrialSolutions/CommercialIndustrialSolutions"));
+// Import the separate dashboard layout because it is not part of the public site layout.
 import DashboardLayout from "./dashboard/components/Layout";
+// Load the dashboard page lazily as well.
 const DashboardPage = lazy(() => import("./dashboard/DashboardPage"));
 
+// Displayed while a lazy route component is being downloaded.
 const RouteLoading = () => (
   <main className="route-loading" aria-live="polite">
     <span className="route-loading-spinner" aria-hidden="true" />
@@ -42,25 +49,37 @@ const RouteLoading = () => (
   </main>
 );
 
+// Select the correct general product page from query parameters.
 const ProductRoute = () => {
+  // Read the current product query values.
   const [searchParams] = useSearchParams();
+  // Open the meters page for the dedicated solution query.
   if (searchParams.get("solution") === "instruments-meters") return <InstrumentsandMeters />;
 
+  // Redirect old Huawei collection URLs to the Huawei catalog route.
   return searchParams.get("collection") === "huawei"
     ? <Navigate to="/product-huawei" replace />
     : <ProductPage />;
 };
 
+// Select the correct project-reference division from query parameters.
 const ReferenceRoute = () => {
+  // Read the category query value.
   const [searchParams] = useSearchParams();
+  // Render CHINT references when requested.
   if (searchParams.get("category") === "chint") return <ReferenceChint />;
+  // Render Huawei references when requested.
   if (searchParams.get("category") === "huawei") return <ReferenceHuawei />;
+  // Render the general reference page by default.
   return <NewPreference />;
 };
 
+// Select a specialized Huawei page from the URL product ID.
 const HuaweiProductRoute = () => {
+  // Read the dynamic :id route parameter.
   const { id } = useParams();
 
+  // Match each known product slug to its specialized page.
   if (id === "smart-string-ess") return <SmartStringESS />;
   if (id === "smart-energy-controller") return <SmartEnergyController />;
   if (id === "smart-module-controller"
@@ -79,19 +98,27 @@ const HuaweiProductRoute = () => {
     return <Accessories />;
   }
   if (id === "smart-guard") return <SmartGuard />;
+  // Non-numeric unknown slugs are treated as Huawei category showcases.
   if (id && !/^\d+$/.test(id)) return <HuaweiShowcase categorySlug={id} />;
 
+  // Fall back to the Huawei catalog when no specialized ID matches.
   return <ProductHuawei />;
 };
 
+// Define the complete application route tree.
 const App = () => {
   return (
+    // Keep all lazy pages inside one loading boundary.
     <Suspense fallback={<RouteLoading />}>
+      {/* Match the current browser URL to one route. */}
       <Routes>
+        {/* Dashboard routes use the private dashboard layout. */}
         <Route path="/dashboard" element={<DashboardLayout />}>
+          {/* The index route displays the main dashboard page. */}
           <Route index element={<DashboardPage />} />
         </Route>
 
+        {/* Public routes use the navbar/footer layout. */}
         <Route element={<Layout />}>
           <Route path="/" element={<NewHome />} />
 

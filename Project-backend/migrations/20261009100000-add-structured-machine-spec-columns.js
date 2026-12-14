@@ -1,3 +1,4 @@
+// Add structured technical columns to machine specifications.
 module.exports = {
   async up(queryInterface, Sequelize) {
     const columns = [

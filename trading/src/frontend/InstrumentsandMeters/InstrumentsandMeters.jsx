@@ -1,6 +1,8 @@
+// Render the instruments and meters solution page.
 import { Link } from "react-router-dom";
 import "./InstrumentsandMeters.css";
 
+// Highlight the measurement capabilities presented on the page.
 const metrics = [
   ["Sensor → data", "Traceable measurement architecture"],
   ["CT / Rogowski", "Current sensing by application"],

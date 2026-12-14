@@ -1,8 +1,9 @@
+/* Instruments and meters solution page styles. */
 .iam-page {
-  --iam-bg: #07131d;
-  --iam-tint: #0e1d29;
-  --iam-panel: #0d1a25;
-  --iam-panel-strong: #142635;
+  --iam-bg: var(--theme-surface-0);
+  --iam-tint: var(--theme-surface-1);
+  --iam-panel: var(--theme-surface-2);
+  --iam-panel-strong: var(--theme-surface-3);
   --iam-ink: #edf6fa;
   --iam-muted: #9cafbd;
   --iam-soft: #9aafbf;

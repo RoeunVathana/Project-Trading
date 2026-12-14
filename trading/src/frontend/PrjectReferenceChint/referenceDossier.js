@@ -1,3 +1,4 @@
+// Convert values into safe printable text for generated dossier files.
 const ascii = (value) => String(value ?? "")
   .normalize("NFKD")
   .replace(/[\u0300-\u036f]/g, "")

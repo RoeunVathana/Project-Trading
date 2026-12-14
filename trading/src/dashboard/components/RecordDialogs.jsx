@@ -1,9 +1,11 @@
+// Use hooks for file previews, relation search, and dialog lifecycle handling.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RESOURCE_CONFIG, TABLE_COLUMNS } from "../dashboardConfig";
 import { publicFileUrl, recordTitle } from "../dashboardUtils";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+// Validate selected file sizes and store the accepted file in form state.
 const handleFileChange = (event, field, setForm) => {
   const input = event.target;
   const files = Array.from(input.files || []);
@@ -25,17 +27,20 @@ const handleFileChange = (event, field, setForm) => {
   }));
 };
 
+// Return a readable label for a relation option.
 const relationLabel = (item, resource) => {
   if (resource === "huawei") return item.productName ? `${item.productName} - ${item.modelCode}` : `Product #${item.id}`;
   if (resource === "huaweiCategories") return item.name || `Category #${item.id}`;
   return item.name || item.model || item.title || `Record #${item.id}`;
 };
 
+// Add a machine model to relation labels when it makes the choice clearer.
 const relationOptionLabel = (item, resource) => {
   const label = relationLabel(item, resource);
   return resource === "machines" && item.model ? `${label} · ${item.model}` : label;
 };
 
+// Render a searchable relation picker for large parent-resource lists.
 const SearchableRelationField = ({ field, value, records, onChange }) => {
   const { translateText } = useLanguage();
   const localizedLabel = translateText(field.label);

@@ -1,10 +1,13 @@
+// Use memoized chart calculations and local catalog selection state.
 import { useMemo, useState } from "react";
 import { CATEGORY_COLORS, RESOURCE_CONFIG } from "../dashboardConfig";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 
+// Group resource counters by the two catalog divisions shown in the overview.
 const CHINT_RESOURCES = ["machines", "categories", "gallery", "specs", "pdfs"];
 const HUAWEI_RESOURCES = ["huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs"];
 
+// Normalize all supported Huawei category relationship shapes into an array.
 const getHuaweiCategoryIds = (product) => {
   if (Array.isArray(product?.categoryIds) && product.categoryIds.length) return product.categoryIds;
   if (typeof product?.categoryIds === "string" && product.categoryIds.trim()) {
@@ -14,6 +17,7 @@ const getHuaweiCategoryIds = (product) => {
   return product?.categoryId ? [product.categoryId] : [];
 };
 
+// Build a CSS donut gradient from chart item values.
 const makeDonutBackground = (items, total) => {
   if (!total) return "conic-gradient(var(--theme-surface-3) 0deg 360deg)";
   let start = 0;
@@ -28,6 +32,7 @@ const makeDonutBackground = (items, total) => {
   return `conic-gradient(${segments.join(", ")})`;
 };
 
+// Render dashboard summary cards, charts, and catalog shortcuts.
 const DashboardOverview = ({
   records,
   loading,
@@ -40,6 +45,7 @@ const DashboardOverview = ({
   setCurrentSection,
   canCreateResource,
 }) => {
+  // Let the user switch overview statistics between catalog divisions.
   const [catalog, setCatalog] = useState("chint");
   const { translateText } = useLanguage();
   const localizedText = (value) => translateText(value, value);

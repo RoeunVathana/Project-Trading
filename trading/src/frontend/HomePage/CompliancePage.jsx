@@ -1,3 +1,4 @@
+// Render the compliance credentials section on the home page.
 import "./CompliancePage.css";
 
 const CompliancePage = () => {

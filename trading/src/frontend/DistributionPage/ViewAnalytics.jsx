@@ -1,8 +1,10 @@
+// Load and display top product/category view counts.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getRankingSummary, normalizeRanking } from "./viewAnalytics";
 import "./ViewAnalytics.css";
 
+// Normalize the backend URL used by analytics requests.
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 const ENDPOINTS = {
   products: "/api/machines/top?limit=5",

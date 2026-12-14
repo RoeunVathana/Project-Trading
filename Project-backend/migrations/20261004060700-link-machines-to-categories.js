@@ -1,3 +1,4 @@
+// Backfill and enforce the relationship between machines and categories.
 "use strict";
 
 const MACHINE_TABLE = "machines";

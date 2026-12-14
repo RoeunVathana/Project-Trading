@@ -1,9 +1,11 @@
+// Load Huawei product data and derive the showcase view state.
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchCachedJson } from "../../apiCache";
 import { getHuaweiNavbarImage, HUAWEI_NAVBAR_PRODUCT_IMAGES } from "../productAssets";
 import "./HuaweiShowcase.css";
 
+// Normalize the backend URL used by the Huawei catalog requests.
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");

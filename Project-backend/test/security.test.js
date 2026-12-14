@@ -1,3 +1,4 @@
+// Use Node's test helpers to verify authorization behavior.
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const jwt = require("jsonwebtoken");
@@ -7,6 +8,7 @@ const {
   verifyAccessToken,
 } = require("../middlewares/Authorization");
 
+// Permission input should be normalized and invalid actions removed.
 test("normalizes and filters dashboard permissions", () => {
   assert.deepEqual(
     normalizePermissions([" Machines:View ", "invalid:action", "machines:view"]),
@@ -17,6 +19,7 @@ test("normalizes and filters dashboard permissions", () => {
   assert.equal(hasPermission({ role: "admin", permissions: [] }, "inquiries", "delete"), true);
 });
 
+// Access tokens must use the algorithm accepted by the application.
 test("accepts only HS256 access tokens", () => {
   const secret = "test-secret";
   const validToken = jwt.sign({ sub: "1" }, secret, { algorithm: "HS256" });

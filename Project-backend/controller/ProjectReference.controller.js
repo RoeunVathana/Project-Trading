@@ -1,8 +1,13 @@
+// Load the project reference database model.
 const { ProjectReference } = require("../models");
+// Reuse standard CRUD validation and upload handling.
 const createCrudController = require("../utils/crudController");
+// Remove stored reference images during replacement and deletion.
 const { removeImage } = require("../utils/Upload");
+// Log errors with the same API response format as other controllers.
 const { logError } = require("../middlewares/LogError");
 
+// Configure project-reference fields and accepted divisions.
 const controller = createCrudController({
   model: ProjectReference,
   resourceName: "Project reference",
@@ -34,43 +39,67 @@ const controller = createCrudController({
     displayOrder: { type: "integer", min: 0 },
     isPublished: { type: "boolean" },
   },
-  order: [["displayOrder", "ASC"], ["id", "DESC"]],
+  order: [
+    ["displayOrder", "ASC"],
+    ["id", "DESC"],
+  ],
 });
 
+// Preserve the generic lookup for invalid or non-public requests.
 const defaultGetById = controller.getById;
 
+// Apply public visibility and division filtering to single-record reads.
 controller.getById = async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return defaultGetById(req, res);
 
   try {
+    // Start with the requested ID and add route-specific restrictions.
     const where = { id };
-    if (req.projectReferenceDivision) where.division = req.projectReferenceDivision;
+    if (req.projectReferenceDivision)
+      where.division = req.projectReferenceDivision;
     if (!req.user) where.isPublished = true;
     const record = await ProjectReference.findOne({ where });
     if (!record) {
-      return res.status(404).json({ success: false, message: "Project reference not found." });
+      return res
+        .status(404)
+        .json({ success: false, message: "Project reference not found." });
     }
     return res.status(200).json({ success: true, data: record });
   } catch (error) {
-    return logError("ProjectReference_retrieve", error, res, "Unable to retrieve project reference.");
+    return logError(
+      "ProjectReference_retrieve",
+      error,
+      res,
+      "Unable to retrieve project reference.",
+    );
   }
 };
 
+// Confirm that a route-scoped update/delete targets the requested division.
 const ensureDivision = async (req, res, division) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return true;
 
-  const record = await ProjectReference.findByPk(id, { attributes: ["id", "division"] });
+  const record = await ProjectReference.findByPk(id, {
+    attributes: ["id", "division"],
+  });
   if (!record || record.division !== division) {
-    res.status(404).json({ success: false, message: "Project reference not found." });
+    res
+      .status(404)
+      .json({ success: false, message: "Project reference not found." });
     return false;
   }
   return true;
 };
 
+// List references with optional division and published filters.
 controller.getAll = async (req, res) => {
-  const division = String(req.projectReferenceDivision || req.query.division || "").trim().toLowerCase();
+  const division = String(
+    req.projectReferenceDivision || req.query.division || "",
+  )
+    .trim()
+    .toLowerCase();
   if (division && !["chint", "huawei"].includes(division)) {
     return res.status(400).json({
       success: false,
@@ -79,23 +108,34 @@ controller.getAll = async (req, res) => {
   }
 
   const isPublicRequest = !req.user;
-  const onlyPublished = isPublicRequest || String(req.query.published).toLowerCase() === "true";
+  const onlyPublished =
+    isPublicRequest || String(req.query.published).toLowerCase() === "true";
 
   try {
+    // Build the query filters only when they are needed.
     const where = {};
     if (division) where.division = division;
     if (onlyPublished) where.isPublished = true;
 
     const records = await ProjectReference.findAll({
       where: Object.keys(where).length ? where : undefined,
-      order: [["displayOrder", "ASC"], ["id", "DESC"]],
+      order: [
+        ["displayOrder", "ASC"],
+        ["id", "DESC"],
+      ],
     });
     return res.status(200).json({ success: true, data: records });
   } catch (error) {
-    return logError("ProjectReference_retrieve", error, res, "Unable to retrieve project references.");
+    return logError(
+      "ProjectReference_retrieve",
+      error,
+      res,
+      "Unable to retrieve project references.",
+    );
   }
 };
 
+// Create route handlers that automatically apply one fixed division.
 controller.forDivision = (division) => ({
   getAll: (req, res) => {
     req.projectReferenceDivision = division;
@@ -122,4 +162,5 @@ controller.forDivision = (division) => ({
   },
 });
 
+// Export the configured controller and its division helper.
 module.exports = controller;

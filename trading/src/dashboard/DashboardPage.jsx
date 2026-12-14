@@ -1,4 +1,6 @@
+// Import React hooks used for dashboard state, data loading, and memoized views.
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+// Read shared theme and language settings.
 import { useTheme } from "../frontend/components/ThemeContext";
 import { useLanguage } from "../frontend/components/LanguageContext";
 import { clearCachedJson } from "../frontend/apiCache";
@@ -41,19 +43,24 @@ import {
   splitSpecificationValue,
 } from "../frontend/ProductPage/specificationUtils";
 
+// Use one shared empty list when a resource has not loaded yet.
 const EMPTY_RECORDS = [];
 
 const DashboardPage = () => {
+  // Read global appearance and language settings.
   const { theme, toggleTheme } = useTheme();
   const { language, translateText } = useLanguage();
   const localizedText = (value) => language === "km" ? translateText(value, value) : value;
+  // Track the selected dashboard section and mobile sidebar state.
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Store loaded API records grouped by dashboard resource key.
   const [records, setRecords] = useState(emptyRecords);
   const [loading, setLoading] = useState(true);
   const [loadingResources, setLoadingResources] = useState(() => new Set(RESOURCE_KEYS));
   const [loadIssues, setLoadIssues] = useState([]);
   const [search, setSearch] = useState("");
+  // Track forms, read-only views, image previews, and delete confirmation.
   const [dialog, setDialog] = useState(null);
   const [viewTarget, setViewTarget] = useState(null);
   const [imageTarget, setImageTarget] = useState(null);
@@ -62,6 +69,7 @@ const DashboardPage = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [permissionUserId, setPermissionUserId] = useState("");
   const [notice, setNotice] = useState(null);
+  // Keep the current session token and authenticated account in memory.
   const [token, setToken] = useState(savedToken);
   const [account, setAccount] = useState(null);
   const [authChecking, setAuthChecking] = useState(() => Boolean(savedToken()));
@@ -73,6 +81,7 @@ const DashboardPage = () => {
     password: "",
     profileImage: null,
   });
+  // Defer filtering so typing stays responsive with large record lists.
   const deferredSearch = useDeferredValue(search);
   const loadGenerationRef = useRef(0);
   const loadAbortRef = useRef(null);
@@ -87,6 +96,7 @@ const DashboardPage = () => {
     || RESOURCE_KEYS.includes(resource) && Array.isArray(account?.permissions)
       && account.permissions.some((item) => String(item).toLowerCase().startsWith(`${resource}:`.toLowerCase())), [account]);
 
+  // Load core and optional resources while allowing partial API failures.
   const loadData = useCallback(async () => {
     loadAbortRef.current?.abort();
     const loadController = new AbortController();
@@ -163,12 +173,14 @@ const DashboardPage = () => {
     if (loadAbortRef.current === loadController) loadAbortRef.current = null;
   }, [canAccessResource, canManageUsers, token]);
 
+  // Refresh dashboard data after authentication and permissions are ready.
   useEffect(() => {
     if (!token || !account) return;
     const timer = window.setTimeout(() => loadData(), 0);
     return () => window.clearTimeout(timer);
   }, [loadData, token, account]);
 
+  // Abort an in-flight request when the dashboard unmounts.
   useEffect(() => () => loadAbortRef.current?.abort(), []);
 
   useEffect(() => {
@@ -211,6 +223,7 @@ const DashboardPage = () => {
   }, [notice]);
 
   const activeConfig = RESOURCE_CONFIG[activeSection];
+  // Calculate category machine/view totals for the overview charts.
   const categoryStats = useMemo(() => {
     const totalsByCategory = new Map();
     records.machines.forEach((machine) => {
@@ -300,6 +313,7 @@ const DashboardPage = () => {
     records.inquiries,
     records.users,
   ]);
+  // Build normalized search text while including related names.
   const searchIndex = useMemo(() => {
     const index = {};
 
@@ -358,6 +372,7 @@ const DashboardPage = () => {
     return `conic-gradient(${segments.join(", ")})`;
   }, [categoryStats, categoryTotal]);
   const activeRecords = records[activeSection] || EMPTY_RECORDS;
+  // Filter the active resource using the deferred search value.
   const filteredRecords = useMemo(() => {
     const term = deferredSearch.trim().toLowerCase();
     if (!term || !activeConfig) return activeRecords;
@@ -366,6 +381,7 @@ const DashboardPage = () => {
       .map(({ record }) => record);
   }, [activeSection, activeConfig, activeRecords, deferredSearch, searchIndex]);
 
+  // Change sections only when the account may view them.
   const setCurrentSection = (section, options = {}) => {
     if (["users", "permissions"].includes(section) && !canManageUsers) {
       setNotice({
@@ -386,6 +402,7 @@ const DashboardPage = () => {
     if (options.closeSidebar !== false) setSidebarOpen(false);
   };
 
+  // Guard every create/update/delete action before it reaches the API.
   const requirePermission = (resource, action, record = null) => {
     if (!token) {
       setNotice({
@@ -418,6 +435,7 @@ const DashboardPage = () => {
     return true;
   };
 
+  // Open a blank form for a new resource record.
   const openCreate = (resource) => {
     if (!requirePermission(resource, "create")) return;
     setActiveSection(resource);
@@ -469,6 +487,7 @@ const DashboardPage = () => {
     if (image?.src) setImageTarget(image);
   };
 
+  // Build a submission through the shared helper and save the record.
   const submitRecord = async (event) => {
     event.preventDefault();
     const action = dialog?.profileOnly ? "update" : dialog?.record ? "update" : "create";
@@ -534,6 +553,7 @@ const DashboardPage = () => {
     }
   };
 
+  // Delete a record after the user confirms the action.
   const removeRecord = async () => {
     if (!deleteTarget || !requirePermission(deleteTarget.resource, "delete", deleteTarget.record)) return;
     const { resource, record } = deleteTarget;
@@ -559,6 +579,7 @@ const DashboardPage = () => {
     }
   };
 
+  // Handle registration and normal dashboard login.
   const submitAccount = async (event) => {
     event.preventDefault();
     setBusy(true);
@@ -625,6 +646,7 @@ const DashboardPage = () => {
     }
   };
 
+  // Clear the session and reset dashboard state.
   const signOut = () => {
     loadAbortRef.current?.abort();
     try {
@@ -655,6 +677,7 @@ const DashboardPage = () => {
     return product ? `${product.productName} - ${product.modelCode}` : `Product #${productId}`;
   };
 
+  // Render special table cells such as links, images, statuses, and relations.
   const renderCell = (resource, key, record) => {
     if (resource === "users" && key === "name") {
       return displayAccountName(record, `User #${record.id}`);

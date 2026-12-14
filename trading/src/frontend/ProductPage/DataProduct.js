@@ -1,3 +1,4 @@
+// Keep the local legacy product dataset used as a fallback catalog.
 const products = [
   {
     id: 1,

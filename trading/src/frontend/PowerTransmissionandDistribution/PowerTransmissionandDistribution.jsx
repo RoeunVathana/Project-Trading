@@ -1,6 +1,8 @@
+// Render the power transmission and distribution solution page.
 import { Link } from "react-router-dom";
 import "./PowerTransmissionandDistribution.css";
 
+// Use the electrical infrastructure hero image at the top of the page.
 const heroImage = "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1800&q=88";
 
 const metrics = [

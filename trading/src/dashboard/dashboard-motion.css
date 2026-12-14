@@ -667,3 +667,232 @@
     transform: none !important;
   }
 }
+
+/* Refined sidebar hover: keep navigation still and let the color change carry the feedback. */
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-nav-item {
+    transition:
+      color 260ms ease,
+      background-color 260ms ease,
+      border-color 260ms ease,
+      box-shadow 260ms ease;
+  }
+
+  .dashboard-nav-item:hover,
+  .dashboard-nav-item:focus-visible {
+    transform: none;
+  }
+
+  .dashboard-nav-item:hover .dashboard-nav-icon,
+  .dashboard-nav-item:focus-visible .dashboard-nav-icon {
+    transform: scale(1.04);
+  }
+
+  .dashboard-nav-item::before {
+    transition:
+      opacity 260ms ease,
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-nav-item,
+  .dashboard-nav-item::before,
+  .dashboard-nav-icon {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Animate catalog dropdowns instead of switching them instantly with display:none. */
+.dashboard-nav-group.has-submenu > .dashboard-nav-submenu {
+  display: grid;
+  max-height: 0;
+  min-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-left-color: transparent;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transform-origin: top;
+  visibility: hidden;
+  transition:
+    max-height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 360ms ease,
+    padding 360ms ease,
+    border-color 220ms ease,
+    opacity 220ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 360ms;
+}
+
+.dashboard-nav-group.has-submenu:hover > .dashboard-nav-submenu,
+.dashboard-nav-group.has-submenu:focus-within > .dashboard-nav-submenu,
+.dashboard-nav-group.has-submenu.is-open > .dashboard-nav-submenu {
+  max-height: 420px;
+  margin-bottom: 4px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-left-color: color-mix(in srgb, var(--dash-accent) 28%, var(--theme-border));
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.dashboard-nav-subitem {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    opacity 260ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-nav-group.has-submenu:hover > .dashboard-nav-submenu .dashboard-nav-subitem,
+.dashboard-nav-group.has-submenu:focus-within > .dashboard-nav-submenu .dashboard-nav-subitem,
+.dashboard-nav-group.has-submenu.is-open > .dashboard-nav-submenu .dashboard-nav-subitem {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-nav-group.has-submenu > .dashboard-nav-submenu .dashboard-nav-subitem:nth-child(2) {
+  transition-delay: 25ms;
+}
+
+.dashboard-nav-group.has-submenu > .dashboard-nav-submenu .dashboard-nav-subitem:nth-child(3) {
+  transition-delay: 50ms;
+}
+
+.dashboard-nav-group.has-submenu > .dashboard-nav-submenu .dashboard-nav-subitem:nth-child(4) {
+  transition-delay: 75ms;
+}
+
+.dashboard-nav-chevron {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-nav-group.has-submenu > .dashboard-nav-submenu,
+  .dashboard-nav-subitem,
+  .dashboard-nav-chevron {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Keep the auth composition identical in both themes; only the palette changes. */
+.dashboard-auth-screen,
+.dashboard-auth-card,
+.dashboard-auth-aside,
+.dashboard-auth-form-panel,
+.dashboard-auth-loading {
+  transition:
+    background 240ms ease,
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    color 240ms ease;
+}
+
+.dashboard-auth-screen[data-theme="light"] {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(37, 140, 155, 0.14), transparent 30%),
+    radial-gradient(circle at 92% 88%, rgba(58, 171, 134, 0.1), transparent 32%),
+    linear-gradient(145deg, #f7fcfb 0%, #eaf5f2 100%);
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-card {
+  border-color: rgba(37, 127, 126, 0.24);
+  background: #fbfffd;
+  box-shadow: 0 32px 90px rgba(32, 85, 82, 0.15), 0 12px 30px rgba(32, 85, 82, 0.08);
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(67, 177, 141, 0.2), transparent 27%),
+    linear-gradient(150deg, #f0faf6 0%, #deeee8 56%, #cce3da 100%);
+  color: #173d4b;
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside::before {
+  border-color: rgba(23, 117, 130, 0.16);
+  box-shadow: 0 0 0 26px rgba(23, 117, 130, 0.05), 0 0 0 60px rgba(23, 117, 130, 0.035);
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside-copy > span {
+  color: #176f82;
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside-copy h1 {
+  color: #173d4b;
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside-copy p {
+  color: #47656c;
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-aside-foot {
+  color: #527b79;
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-form-panel {
+  background: linear-gradient(145deg, #ffffff 0%, #f7fcfa 100%);
+}
+
+.dashboard-auth-screen[data-theme="dark"] {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(75, 207, 168, 0.12), transparent 30%),
+    radial-gradient(circle at 92% 88%, rgba(32, 112, 105, 0.15), transparent 32%),
+    linear-gradient(145deg, #171817 0%, #0c0d0c 100%);
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-card {
+  border-color: rgba(93, 158, 137, 0.3);
+  background: #171b19;
+  box-shadow: 0 34px 95px rgba(0, 0, 0, 0.62), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-aside {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.07), transparent 27%),
+    linear-gradient(150deg, #292a29 0%, #171817 56%, #0a0b0a 100%);
+}
+
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-form-panel {
+  background: linear-gradient(145deg, #171b19 0%, #1c2421 100%);
+}
+
+.dashboard-auth-screen[data-theme="light"] .dashboard-auth-loading,
+.dashboard-auth-screen[data-theme="dark"] .dashboard-auth-loading {
+  background: var(--theme-surface-1);
+}
+
+/* Reduce the large vertical gap between the logo and the auth message. */
+.dashboard-auth-aside {
+  justify-content: flex-start;
+}
+
+.dashboard-auth-aside-copy {
+  padding-top: clamp(54px, 7vh, 78px);
+  padding-bottom: 0;
+}
+
+.dashboard-auth-aside-foot {
+  margin-top: auto;
+}
+
+@media (max-width: 760px) {
+  .dashboard-auth-aside-copy {
+    padding-top: 34px;
+    padding-bottom: 0;
+  }
+
+  .dashboard-auth-aside-foot {
+    margin-top: 30px;
+  }
+}

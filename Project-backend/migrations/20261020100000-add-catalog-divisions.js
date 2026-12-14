@@ -1,3 +1,4 @@
+// Split legacy machine/category data into catalog divisions.
 "use strict";
 
 const MACHINE_TABLE = "machines";

@@ -1,9 +1,12 @@
+// Use local state for password visibility in the authentication form.
 import { useState } from "react";
+// Reuse the brand logo and shared language/configuration helpers.
 import SnttLogo from "../../assets/SNTT.png";
 import LanguageFlag from "../../frontend/components/LanguageFlag";
 import { useLanguage } from "../../frontend/components/LanguageContext";
 import { UPLOAD_LIMITS } from "../dashboardConfig";
 
+// Show an eye icon that reflects whether the password is visible.
 const PasswordVisibilityIcon = ({ visible }) => (
   <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
     {visible ? (
@@ -21,6 +24,7 @@ const PasswordVisibilityIcon = ({ visible }) => (
   </svg>
 );
 
+// Render login, registration, loading, and authentication messages.
 const AuthGate = ({
   checking = false,
   accountMode,
@@ -34,9 +38,11 @@ const AuthGate = ({
   theme,
   toggleTheme,
 }) => {
+  // Keep the password field hidden by default.
   const [showPassword, setShowPassword] = useState(false);
   const { language, toggleLanguage, translate: t } = useLanguage();
 
+  // Translate common backend authentication messages for Khmer users.
   const translateAuthMessage = (message) => {
     if (language !== "km" || !message) return message;
 

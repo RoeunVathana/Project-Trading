@@ -1,3 +1,4 @@
+// Load references and manage the landing page's interactive filters.
 import { useEffect, useState } from "react";
 import {
   loadProjectReferences,
@@ -6,6 +7,7 @@ import {
 } from "../projectReferences";
 import "./NewRreference.css";
 
+// Draw the download icon used by reference buttons.
 const DownloadIcon = () => (
   <svg viewBox="0 0 20 20" aria-hidden="true">
     <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 14v3h12v-3" />

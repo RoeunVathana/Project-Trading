@@ -1,7 +1,11 @@
+// Load the machine parent and PDF child models.
 const { Machine, MachinePdf } = require("../models");
+// Reuse standard CRUD validation and response handling.
 const createCrudController = require("../utils/crudController");
+// Build PDF metadata and remove stored files safely.
 const { getPdfMetadata, getPdfUrl, removePdf } = require("../utils/PdfUpload");
 
+// Configure machine PDF fields and upload cleanup behavior.
 module.exports = createCrudController({
   model: MachinePdf,
   resourceName: "Machine PDF",

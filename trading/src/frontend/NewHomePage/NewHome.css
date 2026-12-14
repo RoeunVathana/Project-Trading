@@ -1,1 +1,2 @@
+/* Reuse the redesigned homepage stylesheet for the legacy route. */
 @import "../NewHome/NewHome.css";

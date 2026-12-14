@@ -1,3 +1,4 @@
+// Add the machine view counter used by ranking widgets.
 'use strict';
 
 module.exports = {

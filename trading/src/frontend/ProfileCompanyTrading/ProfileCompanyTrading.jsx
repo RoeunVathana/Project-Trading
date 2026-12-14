@@ -1,7 +1,9 @@
+// Manage the trading profile carousel and customer logo presentation.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./ProfileCompanyTrading.css";
 
+// Build URLs for customer logos stored in the public assets.
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCHINT/${encodeURIComponent(name)}`;
 
 const customerLogos = [

@@ -1,7 +1,11 @@
+// Load the machine parent and gallery child models.
 const { Machine, MachineGallery } = require("../models");
+// Reuse standard CRUD validation and response handling.
 const createCrudController = require("../utils/crudController");
+// Remove gallery files when records are replaced or deleted.
 const { removeImage } = require("../utils/Upload");
 
+// Configure gallery fields and the required machine relationship.
 module.exports = createCrudController({
   model: MachineGallery,
   resourceName: "Machine gallery item",

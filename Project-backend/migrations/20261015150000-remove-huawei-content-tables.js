@@ -1,3 +1,4 @@
+// Remove obsolete Huawei catalog content tables.
 "use strict";
 
 const SCHEMA = "huawei_catalog";

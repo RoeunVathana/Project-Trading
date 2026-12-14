@@ -1,7 +1,9 @@
+// Manage the accessory filter and render the secondary accessory page.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "./MoreAccssorise.css";
 
+// Resolve remote or bundled accessory image paths.
 const imageUrl = (source) => {
   if (/^https?:\/\//i.test(source)) return source;
   return `${import.meta.env.BASE_URL}moreAccssories/${source.split("/").map(encodeURIComponent).join("/")}`;

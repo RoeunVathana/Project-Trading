@@ -1,3 +1,4 @@
+// Load Huawei references, animate metrics, and provide ledger downloads.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { huaweiReferences as fallbackHuaweiReferences } from "./huaweiReferences";

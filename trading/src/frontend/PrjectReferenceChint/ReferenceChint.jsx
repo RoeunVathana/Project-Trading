@@ -1,3 +1,4 @@
+// Load CHINT references, animate metrics, and manage the reference page view.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { downloadReferenceDossier } from "./referenceDossier";
@@ -5,6 +6,7 @@ import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
 import { loadProjectReferences, parseReferenceSpecs, referenceImageUrl } from "../projectReferences";
 import "./ReferenceChint.css";
 
+// Use the shared reference image URL normalizer.
 const imageUrl = referenceImageUrl;
 const handleImageError = (event) => {
   event.currentTarget.onerror = null;

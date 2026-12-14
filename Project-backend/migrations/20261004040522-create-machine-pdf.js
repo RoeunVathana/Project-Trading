@@ -1,3 +1,4 @@
+// Define the machine PDF metadata table.
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable("machine_pdfs", {
