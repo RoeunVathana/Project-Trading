@@ -1,7 +1,5 @@
-const PhnomPenh = () => {
-  return (
-    <div>PhnomPenh</div>
-  )
-}
+import "./Province.css";
 
-export default PhnomPenh
+const PhnomPenh = () => <main className="province-page" />;
+
+export default PhnomPenh;

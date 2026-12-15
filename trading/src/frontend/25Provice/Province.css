@@ -1,0 +1,5 @@
+.province-page {
+  min-height: 100vh;
+  background: var(--theme-surface-0);
+  color: var(--theme-text-strong);
+}

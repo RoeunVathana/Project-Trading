@@ -256,6 +256,7 @@ const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows =
   const categoryName = categoryNames[0] || "Uncategorized";
   const productName = product.productName || product.name || product.modelCode;
   const productModel = product.modelCode || product.model || "";
+  const productBrand = product.brandName || product.brand || product.manufacturer || "Huawei";
   const categoryRecord = product.category && typeof product.category === "object"
     ? product.category
     : categoriesById.get(String(categoryIds[0]));
@@ -266,6 +267,7 @@ const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows =
     id: product.id ?? product.productId,
     name: productName,
     model: productModel,
+    brandName: productBrand,
     category: categoryName,
     categoryIds,
     categoryNames,
@@ -277,12 +279,22 @@ const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows =
     pdfs: productPdfs,
     description: product.description || product.shortDescription || "",
     searchText: normalizeSearchText(
-      [productName, productModel, ...categoryNames, product.description, product.shortDescription]
+      [
+        productName,
+        product.name,
+        product.productName,
+        productModel,
+        productBrand,
+        ...categoryNames,
+        product.categorySlug,
+        product.description,
+        product.shortDescription,
+      ]
         .filter(Boolean)
         .join(" "),
     ),
     specs: [
-      ["BRAND", product.brandName || "Huawei"],
+      ["BRAND", productBrand],
       ["STATUS", product.status || "PUBLISHED"],
     ],
   };
@@ -505,7 +517,7 @@ const HuaweiCatalog = () => {
                   type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search by product, model, or category"
+                  placeholder="Search by product, brand, model, or category"
                   aria-label="Search Huawei products"
                 />
                 <button type="submit">SEARCH</button>

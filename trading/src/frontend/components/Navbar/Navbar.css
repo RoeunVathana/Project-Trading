@@ -2971,6 +2971,25 @@
   line-height: 1;
 }
 
+/* Keep the theme control icon-only while preserving its toggle action. */
+.navbar-actions .theme-toggle {
+  width: 40px;
+  min-width: 40px;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.navbar-actions .theme-toggle-label {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .navbar-menu {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
 @media (max-width: 650px) {
   .navbar-actions .theme-toggle {
     width: 40px;
