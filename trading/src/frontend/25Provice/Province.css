@@ -1,5 +1,65 @@
+/* Shared base styling keeps every province route consistent and theme-aware. */
 .province-page {
-  min-height: 100vh;
-  background: var(--theme-surface-0);
+  min-height: calc(100vh - 84px);
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 6vw, 5rem) 1.25rem;
+  background:
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--theme-accent-text) 12%, transparent), transparent 32%),
+    var(--theme-surface-0);
   color: var(--theme-text-strong);
+}
+
+.province-page__content {
+  width: min(100%, 760px);
+  padding: clamp(2rem, 5vw, 4.5rem);
+  border: 1px solid var(--theme-border);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--theme-surface-1) 92%, transparent);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--theme-text-strong) 12%, transparent);
+  text-align: center;
+}
+
+.province-page__eyebrow {
+  margin: 0 0 1rem;
+  color: var(--theme-accent-text);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.province-page h1 {
+  margin: 0;
+  color: var(--theme-text-strong);
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.province-page__description {
+  max-width: 34rem;
+  margin: 1.25rem auto 2rem;
+  color: var(--theme-text-primary);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.province-page__back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem 1.1rem;
+  border: 1px solid var(--theme-accent-text);
+  border-radius: 999px;
+  color: var(--theme-accent-text);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.province-page__back-link:hover,
+.province-page__back-link:focus-visible {
+  background: var(--theme-accent-text);
+  color: var(--theme-text-on-accent);
+  transform: translateY(-2px);
 }

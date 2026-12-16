@@ -3,6 +3,7 @@
 
 // Keep all seeded catalog records inside the Huawei schema.
 const SCHEMA = "huawei_catalog";
+// table contains a reusable backend process for this feature.
 const table = (name) => `"${SCHEMA}"."${name}"`;
 
 const rootCategories = [
@@ -74,11 +75,13 @@ const products = [
   },
 ];
 
+// queryRows loads or reads the data required by the next process step.
 const queryRows = async (queryInterface, sql, replacements, transaction) => {
   const [rows] = await queryInterface.sequelize.query(sql, { replacements, transaction });
   return rows;
 };
 
+// upsertCategory converts or prepares input for the next backend process step.
 const upsertCategory = async (queryInterface, values, transaction) => {
   const rows = await queryRows(queryInterface, `
     INSERT INTO ${table("category_huawei")} (parent_id, name, slug, display_order)
@@ -92,6 +95,7 @@ const upsertCategory = async (queryInterface, values, transaction) => {
   return rows[0].category_id;
 };
 
+// upsertProduct converts or prepares input for the next backend process step.
 const upsertProduct = async (queryInterface, values, transaction) => {
   const rows = await queryRows(queryInterface, `
     INSERT INTO ${table("huawei")} (

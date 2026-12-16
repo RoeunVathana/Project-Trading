@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
+// ScrollReveal renders or coordinates this feature's reusable process.
 const ScrollReveal = ({ children }) => {
   const scopeRef = useRef(null);
   const location = useLocation();

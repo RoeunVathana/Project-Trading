@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const PreyVeng = () => <main className="province-page" />;
+// Render the Prey Veng province page.
+const PreyVeng = () => <ProvincePage provinceName="Prey Veng" />;
 
 export default PreyVeng;

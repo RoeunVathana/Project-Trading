@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Battambang = () => <main className="province-page" />;
+// Render the Battambang province page.
+const Battambang = () => <ProvincePage provinceName="Battambang" />;
 
 export default Battambang;

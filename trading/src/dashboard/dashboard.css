@@ -3,6 +3,7 @@
   background: var(--theme-surface-0);
 }
 
+/* Dashboard styles define the shell, panels, forms, tables, and responsive layout. */
 :root[data-language="km"] .dashboard-shell,
 :root[data-language="km"] .dashboard-auth-screen {
   font-family: var(--font-family-khmer);

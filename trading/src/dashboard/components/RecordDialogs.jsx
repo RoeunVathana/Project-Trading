@@ -133,6 +133,7 @@ const SearchableRelationField = ({ field, value, records, onChange }) => {
   );
 };
 
+// ImagePreviewDialog renders or coordinates this feature's reusable process.
 const ImagePreviewDialog = ({ imageTarget, onCloseImage }) => (
   <div className="dashboard-modal-backdrop dashboard-image-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onCloseImage()}>
     <section className="dashboard-image-modal" role="dialog" aria-modal="true" aria-labelledby="image-preview-title">
@@ -149,6 +150,7 @@ const ImagePreviewDialog = ({ imageTarget, onCloseImage }) => (
   </div>
 );
 
+// RecordViewDialog renders or coordinates this feature's reusable process.
 const RecordViewDialog = ({ viewTarget, onCloseView, onImageView, renderCell }) => {
   const { resource, record } = viewTarget;
   const columns = TABLE_COLUMNS[resource] || [];

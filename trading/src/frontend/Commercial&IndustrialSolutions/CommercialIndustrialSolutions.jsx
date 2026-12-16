@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./CommercialIndustrialSolutions.jsx.css";
 
+// publicAsset renders or coordinates this feature's reusable process.
 const publicAsset = (fileName) => (
   `${import.meta.env.BASE_URL}smartPV/${encodeURIComponent(fileName)}`
 );
@@ -33,6 +34,7 @@ const smartPVImages = {
   ],
 };
 
+// getHuaweiNavbarImage loads or reads the data required by the next process step.
 const getHuaweiNavbarImage = () => smartPVImages.performance;
 
 const heroImage = smartPVImages.hero;
@@ -98,6 +100,7 @@ const audiences = [
   { title: "For Installers", description: "Fast-track your projects with simplified wiring and automated commissioning tools.", image: smartPVImages.audiences[1], action: "Installer Portal", href: "/contact" },
 ];
 
+// FeatureIcon renders or coordinates this feature's reusable process.
 const FeatureIcon = ({ name }) => {
   const paths = {
     solar: <><path d="M4 16h16" /><path d="M6 13.5 8 5h8l2 8.5" /><path d="M9 13.5V17m6-3.5V17" /><path d="M12 5v8.5" /><path d="M7 9.5h10" /><path d="M12 17v3" /></>,
@@ -113,6 +116,7 @@ const FeatureIcon = ({ name }) => {
   return <svg className="ci-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.solar}</svg>;
 };
 
+// CountUpNumber renders or coordinates this feature's reusable process.
 const CountUpNumber = ({ value, decimals = 0 }) => {
   const numberRef = useRef(null);
   const hasEntered = useRef(false);
@@ -164,6 +168,7 @@ const CountUpNumber = ({ value, decimals = 0 }) => {
   return <span ref={numberRef}>{displayValue.toFixed(decimals)}</span>;
 };
 
+// CommercialIndustrialSolutions renders or coordinates this feature's reusable process.
 const CommercialIndustrialSolutions = () => {
   const pageRef = useRef(null);
   const [intelligenceMode, setIntelligenceMode] = useState("day");

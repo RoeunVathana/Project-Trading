@@ -10,6 +10,7 @@ const inquiryTypes = [
   { id: "support", label: "Support", icon: "headset", description: "Get help with installation, operation, or service." },
 ];
 
+// Icon renders or coordinates this feature's reusable process.
 function Icon({ name, className = "" }) {
   const paths = {
     sliders: <><path d="M4 7h7m4 0h5M4 17h3m4 0h9" /><circle cx="13" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
@@ -39,6 +40,7 @@ function Icon({ name, className = "" }) {
   );
 }
 
+// GlobeIllustration renders or coordinates this feature's reusable process.
 function GlobeIllustration() {
   return (
     <svg className="contact-globe" viewBox="0 0 320 210" fill="none" aria-hidden="true">
@@ -55,6 +57,7 @@ function GlobeIllustration() {
   );
 }
 
+// ContactPage renders or coordinates this feature's reusable process.
 const ContactPage = () => {
   const [inquiryType, setInquiryType] = useState(inquiryTypes[0].id);
   const [submitState, setSubmitState] = useState({ status: "idle", message: "" });

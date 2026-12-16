@@ -20,10 +20,12 @@ const USER_ROLES = ["admin", "staff"];
 // Use a real bcrypt hash for unknown users to reduce timing differences at login.
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
+// discardUploadedImage handles the related request, database action, or validation state.
 const discardUploadedImage = (req) => {
   if (req.file) removeImage(getImageUrl(req.file));
 };
 
+// publicUser contains a reusable backend process for this feature.
 const publicUser = (user) => ({
   id: user.id,
   name: user.username,
@@ -34,6 +36,7 @@ const publicUser = (user) => ({
   permissions: normalizePermissions(user.permissions),
 });
 
+// createAccessToken handles the related request, database action, or validation state.
 const createAccessToken = (user) => {
   const secret = process.env.TOKEN_SECRET;
   if (!secret) {
@@ -51,11 +54,13 @@ const createAccessToken = (user) => {
   );
 };
 
+// parseUserId converts or prepares input for the next backend process step.
 const parseUserId = (value) => {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
+// parseUserPayload converts or prepares input for the next backend process step.
 const parseUserPayload = (body, { requirePassword = false, allowEmpty = false } = {}) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Request body must be a JSON object." };
@@ -119,6 +124,7 @@ const parseUserPayload = (body, { requirePassword = false, allowEmpty = false } 
   return { values };
 };
 
+// findDuplicateUser contains a reusable backend process for this feature.
 const findDuplicateUser = async (values, ignoredId) => {
   const duplicateChecks = [];
   if (values.username) duplicateChecks.push(where(fn("LOWER", col("username")), values.username));
@@ -130,6 +136,7 @@ const findDuplicateUser = async (values, ignoredId) => {
   return User.findOne({ where: duplicateWhere });
 };
 
+// register handles the related request, database action, or validation state.
 const register = async (req, res) => {
   try {
     const body = req.body;
@@ -250,6 +257,7 @@ const register = async (req, res) => {
   }
 };
 
+// login handles the related request, database action, or validation state.
 const login = async (req, res) => {
   try {
     const body = req.body;
@@ -314,6 +322,7 @@ const login = async (req, res) => {
   }
 };
 
+// getCurrentUser loads or reads the data required by the next process step.
 const getCurrentUser = async (req, res) => {
   try {
     const userId = Number(req.user?.sub);
@@ -332,6 +341,7 @@ const getCurrentUser = async (req, res) => {
   }
 };
 
+// getUsers loads or reads the data required by the next process step.
 const getUsers = async (_req, res) => {
   try {
     const users = await User.findAll({
@@ -344,6 +354,7 @@ const getUsers = async (_req, res) => {
   }
 };
 
+// updateUser handles the related request, database action, or validation state.
 const updateUser = async (req, res) => {
   let imageSaved = false;
   try {
@@ -410,6 +421,7 @@ const updateUser = async (req, res) => {
   }
 };
 
+// deleteUser handles the related request, database action, or validation state.
 const deleteUser = async (req, res) => {
   try {
     const id = parseUserId(req.params.id);
@@ -443,6 +455,7 @@ const deleteUser = async (req, res) => {
   }
 };
 
+// updateCurrentUser handles the related request, database action, or validation state.
 const updateCurrentUser = async (req, res) => {
   req.params.id = req.user?.sub;
   if (req.body && typeof req.body === "object" && !Array.isArray(req.body)) {

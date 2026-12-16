@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import "./style/EngineeringSection.css";
 
+// EngineeringSection renders or coordinates this feature's reusable process.
 const EngineeringSection = () => {
   const navigate = useNavigate();
 

@@ -15,12 +15,14 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
+// toMediaUrl converts or prepares input for the next process step.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// formatFileSize converts or prepares input for the next process step.
 const formatFileSize = (bytes) => {
   const size = Number(bytes);
   if (!Number.isFinite(size) || size < 0) return "—";
@@ -28,6 +30,7 @@ const formatFileSize = (bytes) => {
   return `${(size / (1024 * 1024)).toFixed(2)}MB`;
 };
 
+// formatReleaseTime converts or prepares input for the next process step.
 const formatReleaseTime = (value) => {
   if (!value) return "—";
   const date = new Date(value);
@@ -35,6 +38,7 @@ const formatReleaseTime = (value) => {
   return date.toISOString().slice(0, 10);
 };
 
+// deduplicateSpecificationEntries renders or coordinates this feature's reusable process.
 const deduplicateSpecificationEntries = (entries) => {
   const uniqueEntries = new Map();
   entries.forEach((entry) => {
@@ -57,6 +61,7 @@ const INFO_TABS = [
 
 const SIMILAR_PRODUCTS_PER_SLIDE = 4;
 
+// normalizeApiProduct converts or prepares input for the next process step.
 const normalizeApiProduct = (machine) => {
   const image = toMediaUrl(machine.image);
   const gallery = Array.isArray(machine.gallery)
@@ -97,6 +102,7 @@ const normalizeApiProduct = (machine) => {
   };
 };
 
+// ProductDetail renders or coordinates this feature's reusable process.
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();

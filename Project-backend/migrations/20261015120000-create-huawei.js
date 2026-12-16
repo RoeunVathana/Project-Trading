@@ -2,15 +2,19 @@
 "use strict";
 
 const SCHEMA = "huawei_catalog";
+// table contains a reusable backend process for this feature.
 const table = (tableName) => ({ tableName, schema: SCHEMA });
+// reference contains a reusable backend process for this feature.
 const reference = (tableName, key) => ({ model: table(tableName), key });
 
+// timestamp contains a reusable backend process for this feature.
 const timestamp = (Sequelize, allowNull = false) => ({
   type: Sequelize.DATE,
   allowNull,
   defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
 });
 
+// createTableIfMissing handles the related request, database action, or validation state.
 async function createTableIfMissing(queryInterface, tableName, attributes) {
   const tableRef = table(tableName);
   if (!(await queryInterface.tableExists(tableRef))) {
@@ -18,6 +22,7 @@ async function createTableIfMissing(queryInterface, tableName, attributes) {
   }
 }
 
+// addIndexIfMissing contains a reusable backend process for this feature.
 async function addIndexIfMissing(queryInterface, tableName, fields, name) {
   const indexes = await queryInterface.showIndex(table(tableName));
   if (!indexes.some((index) => index.name === name)) {
@@ -25,6 +30,7 @@ async function addIndexIfMissing(queryInterface, tableName, fields, name) {
   }
 }
 
+// addCheckIfMissing contains a reusable backend process for this feature.
 async function addCheckIfMissing(queryInterface, Sequelize, tableName, name, expression) {
   const [rows] = await queryInterface.sequelize.query(
     `SELECT 1

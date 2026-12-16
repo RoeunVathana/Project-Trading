@@ -1,5 +1,6 @@
 // Use browser encoders to create a downloadable Huawei reference ledger.
 const encode = new TextEncoder();
+// xml renders or coordinates this feature's reusable process.
 const xml = (value) => [...String(value ?? "")]
   .filter((character) => {
     const code = character.charCodeAt(0);
@@ -8,6 +9,7 @@ const xml = (value) => [...String(value ?? "")]
   .join("")
   .replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]);
 
+// crc32 renders or coordinates this feature's reusable process.
 const crc32 = (bytes) => {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -65,6 +67,7 @@ const zip = (files) => {
   return new Blob([...chunks, ...directory, end], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 };
 
+// downloadHuaweiLedger renders or coordinates this feature's reusable process.
 export const downloadHuaweiLedger = (projects, filename = "Huawei-project-ledger.xlsx") => {
   const rows = [["Project ID", "Project Name", "Country", "Region", "Industry Sector", "Status", "System Capacity", "Battery Storage", "Project Location", "Specifications"]];
   projects.forEach((project) => {

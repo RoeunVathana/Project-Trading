@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const StungTreng = () => <main className="province-page" />;
+// Render the Stung Treng province page.
+const StungTreng = () => <ProvincePage provinceName="Stung Treng" />;
 
 export default StungTreng;

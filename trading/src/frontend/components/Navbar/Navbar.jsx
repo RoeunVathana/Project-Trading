@@ -8,6 +8,7 @@ import { useLanguage } from "../LanguageContext";
 import { useTheme } from "../ThemeContext";
 import "./Navbar.css";
 
+// productPath renders or coordinates this feature's reusable process.
 const productPath = (parameters) => {
   if (parameters.collection === "huawei") {
     const huaweiSolutionPaths = {
@@ -195,6 +196,36 @@ const referenceLinks = [
   { id: "chint", label: "Project References (CHINT)" },
 ];
 
+// Map each visible province label to the route slug used by the router.
+const provinceSlugByName = {
+  "Phnom Penh": "phnom-penh",
+  "Banteay Meanchey": "banteay-meanchey",
+  Battambang: "battambang",
+  "Kampong Cham": "kampong-cham",
+  "Kampong Chhnang": "kampong-chhnang",
+  "Kampong Speu": "kampong-speu",
+  "Kampong Thom": "kampong-thom",
+  Kampot: "kampot",
+  Kandal: "kandal",
+  Kep: "kep",
+  "Koh Kong": "koh-kong",
+  Kratie: "kratie",
+  Mondulkiri: "mondulkiri",
+  "Oddar Meanchey": "oddar-meanchey",
+  Pailin: "pailin",
+  "Preah Vihear": "preah-vihear",
+  "Prey Veng": "prey-veng",
+  Pursat: "pursat",
+  Ratanakiri: "ratanakiri",
+  "Siem Reap": "siem-reap",
+  "Preah Sihanouk": "preah-sihanouk",
+  "Stung Treng": "stung-treng",
+  "Svay Rieng": "svay-rieng",
+  Takeo: "takeo",
+  "Tbong Khmum": "tbong-khmum",
+};
+
+// Navbar renders or coordinates this feature's reusable process.
 const Navbar = () => {
   const navbarRef = useRef(null);
   const dropdownCloseTimer = useRef(null);
@@ -619,7 +650,7 @@ const Navbar = () => {
               <div className="nav-tree-menu__links">
                 {locationLinks.map((location) => (
                   <Link
-                    to={"/distribution?location=" + location.id}
+                    to={"/province/" + provinceSlugByName[location.id]}
                     onClick={closeMenu}
                     key={location.id}
                   >

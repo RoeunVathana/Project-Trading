@@ -86,6 +86,7 @@ const parsePayload = (body, { requireFields = false, allowStatus = false } = {})
   return { values };
 };
 
+// getInquiries loads or reads the data required by the next process step.
 const getInquiries = async (_req, res) => {
   try {
     const inquiries = await Inquiry.findAll({ order: [["createdAt", "DESC"], ["id", "DESC"]] });
@@ -95,6 +96,7 @@ const getInquiries = async (_req, res) => {
   }
 };
 
+// createInquiry handles the related request, database action, or validation state.
 const createInquiry = async (req, res) => {
   try {
     const { values, error } = parsePayload(req.body, { requireFields: true, allowStatus: Boolean(req.user) });
@@ -106,6 +108,7 @@ const createInquiry = async (req, res) => {
   }
 };
 
+// updateInquiry handles the related request, database action, or validation state.
 const updateInquiry = async (req, res) => {
   try {
     const id = parseId(req.params.id);
@@ -121,6 +124,7 @@ const updateInquiry = async (req, res) => {
   }
 };
 
+// deleteInquiry handles the related request, database action, or validation state.
 const deleteInquiry = async (req, res) => {
   try {
     const id = parseId(req.params.id);

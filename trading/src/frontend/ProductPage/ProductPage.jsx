@@ -35,11 +35,13 @@ const toMachineTypeSlug = (value) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+// toCategoryKey converts or prepares input for the next process step.
 const toCategoryKey = (value) => String(value || "")
   .trim()
   .toLowerCase()
   .replace(/\s+/g, " ");
 
+// shuffleProducts converts or prepares input for the next process step.
 const shuffleProducts = (items) => {
   const shuffled = [...items];
 
@@ -65,6 +67,7 @@ const MACHINE_TYPE_OPTIONS = [
   { slug: "electricity-meter", label: "Electricity Meter" },
 ];
 
+// getPaginationItems loads or reads the data required by the next process step.
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   if (currentPage <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", pageCount];
@@ -72,6 +75,7 @@ const getPaginationItems = (pageCount, currentPage) => {
   return [1, "ellipsis-start", currentPage - 1, currentPage, currentPage + 1, "ellipsis-end", pageCount];
 };
 
+// toCardSpecificationRows converts or prepares input for the next process step.
 const toCardSpecificationRows = (entries) => (entries || [])
   .flatMap((entry) => splitSpecificationValue(entry.value).map((value) => {
     const inlineLabel = !entry.label

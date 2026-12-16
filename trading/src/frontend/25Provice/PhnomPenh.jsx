@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const PhnomPenh = () => <main className="province-page" />;
+// Render the Phnom Penh province page.
+const PhnomPenh = () => <ProvincePage provinceName="Phnom Penh" />;
 
 export default PhnomPenh;

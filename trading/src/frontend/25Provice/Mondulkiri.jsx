@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Mondulkiri = () => <main className="province-page" />;
+// Render the Mondulkiri province page.
+const Mondulkiri = () => <ProvincePage provinceName="Mondulkiri" />;
 
 export default Mondulkiri;

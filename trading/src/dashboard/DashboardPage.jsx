@@ -46,6 +46,7 @@ import {
 // Use one shared empty list when a resource has not loaded yet.
 const EMPTY_RECORDS = [];
 
+// DashboardPage renders or coordinates this feature's reusable process.
 const DashboardPage = () => {
   // Read global appearance and language settings.
   const { theme, toggleTheme } = useTheme();

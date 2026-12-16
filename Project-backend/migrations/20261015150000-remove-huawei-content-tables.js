@@ -2,7 +2,9 @@
 "use strict";
 
 const SCHEMA = "huawei_catalog";
+// ref contains a reusable backend process for this feature.
 const ref = (tableName) => ({ tableName, schema: SCHEMA });
+// exists contains a reusable backend process for this feature.
 const exists = (queryInterface, tableName) => queryInterface.tableExists(ref(tableName));
 
 module.exports = {

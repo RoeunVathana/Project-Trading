@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Kratie = () => <main className="province-page" />;
+// Render the Kratie province page.
+const Kratie = () => <ProvincePage provinceName="Kratie" />;
 
 export default Kratie;

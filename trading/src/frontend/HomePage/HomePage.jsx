@@ -27,6 +27,7 @@ const AnimatedHeroText = ({ text, delay = 0, className = "" }) => (
   </span>
 );
 
+// HomePage renders or coordinates this feature's reusable process.
 const HomePage = () => {
   return (
     <main className="home">

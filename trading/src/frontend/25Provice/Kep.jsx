@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Kep = () => <main className="province-page" />;
+// Render the Kep province page.
+const Kep = () => <ProvincePage provinceName="Kep" />;
 
 export default Kep;

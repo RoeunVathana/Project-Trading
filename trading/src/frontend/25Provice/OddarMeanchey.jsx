@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const OddarMeanchey = () => <main className="province-page" />;
+// Render the Oddar Meanchey province page.
+const OddarMeanchey = () => <ProvincePage provinceName="Oddar Meanchey" />;
 
 export default OddarMeanchey;

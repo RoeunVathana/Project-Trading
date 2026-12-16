@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const KampongChhnang = () => <main className="province-page" />;
+// Render the Kampong Chhnang province page.
+const KampongChhnang = () => <ProvincePage provinceName="Kampong Chhnang" />;
 
 export default KampongChhnang;

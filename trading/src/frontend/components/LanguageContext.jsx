@@ -8,6 +8,7 @@ const LANGUAGE_STORAGE_KEY = "efs-machine-language";
 let generatedKhmerTranslations = null;
 let generatedKhmerTranslationsPromise = null;
 
+// loadGeneratedKhmerTranslations loads or reads the data required by the next process step.
 const loadGeneratedKhmerTranslations = () => {
   if (generatedKhmerTranslations) return Promise.resolve(generatedKhmerTranslations);
   if (!generatedKhmerTranslationsPromise) {
@@ -288,6 +289,7 @@ const KHMER_TEXT_OVERRIDES = {
   "SchneiTec Trading / Power Systems": "SchneiTec Trading / ប្រព័ន្ធថាមពល",
 };
 
+// translateTextValue renders or coordinates this feature's reusable process.
 const translateTextValue = (value, language) => {
   if (language !== "km" || typeof value !== "string") return value;
 
@@ -301,6 +303,7 @@ const translateTextValue = (value, language) => {
   return translated ? `${leading}${translated}${trailing}` : value;
 };
 
+// translateTextNode renders or coordinates this feature's reusable process.
 const translateTextNode = (textNode, language) => {
   const parent = textNode.parentElement;
   const isTranslatableText = parent
@@ -356,6 +359,7 @@ const translateElementAttributes = (
   if (Object.keys(records).length) translatedAttributes.set(element, records);
 };
 
+// translateSubtree renders or coordinates this feature's reusable process.
 const translateSubtree = (root, language) => {
   if (root.nodeType === Node.TEXT_NODE) {
     translateTextNode(root, language);
@@ -377,6 +381,7 @@ const translateSubtree = (root, language) => {
   });
 };
 
+// translateRenderedPage renders or coordinates this feature's reusable process.
 const translateRenderedPage = (language) => {
   const root = document.getElementById("root");
   if (root) translateSubtree(root, language);
@@ -440,6 +445,48 @@ const KHMER_TRANSLATIONS = {
   "nav.product.power-quality-automation": "គុណភាពថាមពល និងស្វ័យប្រវត្តិកម្ម",
   "nav.product.electricity-meter": "ម៉ែត្រអគ្គិសនី",
   "nav.product.product-huawei-all": "ផលិតផល Huawei",
+
+  // Factory profile content is rendered by React, so it needs explicit keys
+  // in addition to the DOM translation fallback used by older pages.
+  "factory.title": "រោងចក្រ SchneiTec CHINT",
+  "factory.breadcrumb": "ផ្លូវបង្ហាញទីតាំង",
+  "factory.breadcrumbFactory": "រោងចក្រ",
+  "factory.breadcrumbPanels": "រោងចក្របន្ទះ MV និង LV",
+  "factory.overview": "ព័ត៌មានទូទៅអំពីរោងចក្រ",
+  "factory.intro": "SchneiTec CHINT Co., LTD ត្រូវបានបង្កើតឡើងនៅខែមីនា ឆ្នាំ ២០២១ ជាក្រុមហ៊ុន Joint Venture របស់ SchneiTec Group និង CHINT Group។ រោងចក្រនេះផ្តោតលើផលិតផល MV អភិវឌ្ឍសមត្ថភាពរចនា សមត្ថភាពផលិតក្នុងស្រុក សមត្ថភាពដំឡើង និងសេវាកម្មក្រោយការលក់ ព្រមទាំងបណ្តុះបណ្តាលក្រុមការងារផ្នែកលក់ ការគ្រប់គ្រង និងបច្ចេកទេសក្នុងស្រុក។",
+  "factory.visionLabel": "ចក្ខុវិស័យ៖",
+  "factory.vision": "ផ្តល់ថាមពលសម្រាប់កម្ពុជាដែលមានសុវត្ថិភាព បៃតង ងាយស្រួល និងមានប្រសិទ្ធភាពជាងមុន។",
+  "factory.missionLabel": "បេសកកម្ម៖",
+  "factory.mission": "ក្លាយជាដៃគូយុទ្ធសាស្ត្រជាមួយ EDC (អគ្គិសនីកម្ពុជា) និងក្លាយជាអ្នកដឹកនាំទីផ្សារក្នុងឧស្សាហកម្មថាមពលកម្ពុជា។",
+  "factory.openOverviewImage": "បើកមើលរូបភាពទូទៅរបស់រោងចក្រ",
+  "factory.factsTitle": "ស្វែងយល់អំពីរោងចក្ររបស់យើង",
+  "factory.fact.location.label": "ទីតាំង",
+  "factory.fact.location.value": "ពោធិ៍សាត់ ប្រទេសកម្ពុជា",
+  "factory.fact.area.label": "ផ្ទៃដី",
+  "factory.fact.area.value": "២០០,០០០ ម៉ែត្រការ៉េ",
+  "factory.fact.products.label": "ផលិតផល",
+  "factory.fact.products.value": "ឧបករណ៍បិទបើក MV, RMU, ត្រង់ស្វ័រម័រចែកចាយ MV និងធនាគារកាប៉ាស៊ីទ័រ",
+  "factory.fact.keywords.label": "ពាក្យគន្លឹះ",
+  "factory.fact.keywords.value": "ខ្សែសង្វាក់ឧស្សាហកម្មពេញលេញ, ជំនួយបច្ចេកទេស",
+  "factory.galleryTitle": "រូបភាពរោងចក្រ",
+  "factory.productsTitle": "ផលិតផល MV",
+  "factory.videosTitle": "វីដេអូរោងចក្រ",
+  "factory.video.electricalPanel": "ការផលិតបន្ទះអគ្គិសនី",
+  "factory.video.facilities": "ការផលិត និងបរិក្ខាររោងចក្រ",
+  "factory.videoUnsupported": "វីដេអូនេះមិនអាចចាក់បានក្នុងកម្មវិធីរុករកបច្ចុប្បន្នទេ។",
+  "factory.openVideo": "បើកវីដេអូដោយផ្ទាល់",
+  "factory.videoTagUnsupported": "កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រស្លាកវីដេអូទេ។",
+  "factory.imageViewer": "កម្មវិធីមើលរូបភាពរោងចក្រ",
+  "factory.closeImageViewer": "បិទកម្មវិធីមើលរូបភាព",
+  "factory.previousImage": "រូបភាពមុន",
+  "factory.nextImage": "រូបភាពបន្ទាប់",
+  "factory.openImage": "បើកមើលរូបភាពរោងចក្រ",
+  "factory.imageAlt.entrance": "ច្រកចូលរោងចក្រ SchneiTec CHINT",
+  "factory.imageAlt.aerial": "ទិដ្ឋភាពពីលើអាកាសនៃរោងចក្រ SchneiTec CHINT",
+  "factory.imageAlt.front": "ទិដ្ឋភាពខាងមុខនៃរោងចក្រ SchneiTec CHINT",
+  "factory.imageAlt.site": "រោងចក្រ SchneiTec CHINT និងតំបន់ជុំវិញ",
+  "factory.productAlt.range": "ជួរផលិតផលតង់ស្យុងមធ្យម",
+  "factory.productAlt.equipment": "ឧបករណ៍បិទបើក និងបរិក្ខារតង់ស្យុងមធ្យម",
 
   "dashboard.dashboard": "ផ្ទាំងគ្រប់គ្រង",
   "dashboard.welcome": "សូមស្វាគមន៍",
@@ -599,6 +646,7 @@ const KHMER_TRANSLATIONS = {
   "dashboard.deletePermanently": "លុបជាអចិន្ត្រៃយ៍",
 };
 
+// readSavedLanguage loads or reads the data required by the next process step.
 const readSavedLanguage = () => {
   try {
     return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "km" ? "km" : "en";
@@ -607,6 +655,7 @@ const readSavedLanguage = () => {
   }
 };
 
+// LanguageProvider renders or coordinates this feature's reusable process.
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguage] = useState(readSavedLanguage);
 
@@ -705,6 +754,7 @@ export const LanguageProvider = ({ children }) => {
   );
 };
 
+// useLanguage renders or coordinates this feature's reusable process.
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
 

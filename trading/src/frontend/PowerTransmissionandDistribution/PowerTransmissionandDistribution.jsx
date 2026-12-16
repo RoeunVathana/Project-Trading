@@ -46,6 +46,7 @@ const measurementApplications = [
   ["cloud", "IoT monitoring", "Publish selected data through a secure gateway. Device identity, buffering and data ownership make the connection maintainable.", "GATEWAY / HISTORIAN / CLOUD"],
 ];
 
+// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const paths = {
     meter: <><path d="M4 15a8 8 0 1 1 16 0" /><path d="m12 15 3-4" /><path d="M5 19h14" /></>,
@@ -56,6 +57,7 @@ const Icon = ({ name }) => {
   return <svg className="ptd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.meter}</svg>;
 };
 
+// PowerTransmissionandDistribution renders or coordinates this feature's reusable process.
 const PowerTransmissionandDistribution = () => (
   <main className="ptd-page">
     <section className="ptd-hero">

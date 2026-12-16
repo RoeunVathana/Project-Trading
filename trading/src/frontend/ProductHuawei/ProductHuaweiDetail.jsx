@@ -9,12 +9,14 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
+// toMediaUrl converts or prepares input for the next process step.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// formatFileSize converts or prepares input for the next process step.
 const formatFileSize = (value) => {
   const size = Number(value);
   if (!Number.isFinite(size) || size < 0) return "—";
@@ -22,11 +24,13 @@ const formatFileSize = (value) => {
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 };
 
+// getJson loads or reads the data required by the next process step.
 const getJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
+// ProductHuaweiDetail renders or coordinates this feature's reusable process.
 const ProductHuaweiDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();

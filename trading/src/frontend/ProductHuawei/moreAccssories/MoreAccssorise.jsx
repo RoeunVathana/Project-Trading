@@ -9,6 +9,7 @@ const imageUrl = (source) => {
   return `${import.meta.env.BASE_URL}moreAccssories/${source.split("/").map(encodeURIComponent).join("/")}`;
 };
 
+// handleImageError handles the related user action and updates the feature state.
 const handleImageError = (event) => {
   event.currentTarget.onerror = null;
   event.currentTarget.src = imageUrl("list (4).jpg");
@@ -57,14 +58,17 @@ const stories = [
 ];
 
 const featuredStory = stories.find((story) => story.id === "east-condo");
+// storyMeta converts or prepares the project summary shown in the feature card.
 const storyMeta = (story) => `${story.location} · ${story.year} · Products: ${story.products} · Permission: ${story.permission}`;
 
+// PageArrow renders or coordinates this feature's reusable process.
 const PageArrow = ({ previous = false }) => (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d={previous ? "m14 6-6 6 6 6" : "m10 6 6 6-6 6"} />
   </svg>
 );
 
+// MoreAccssorise renders or coordinates this feature's reusable process.
 const MoreAccssorise = () => {
   const [category, setCategory] = useState("All");
   const [page, setPage] = useState(1);

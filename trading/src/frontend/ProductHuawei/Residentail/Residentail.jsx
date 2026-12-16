@@ -10,16 +10,19 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
+// toMediaUrl converts or prepares input for the next process step.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// normalizeCategoryName converts or prepares input for the next process step.
 const normalizeCategoryName = (value) => String(value || "")
   .replace(/[^a-z0-9]/gi, "")
   .toLowerCase();
 
+// getCategoryName loads or reads the data required by the next process step.
 const getCategoryName = (product, categories) => {
   if (typeof product.category === "string" && product.category.trim()) return product.category;
   if (product.category?.name) return product.category.name;
@@ -27,6 +30,7 @@ const getCategoryName = (product, categories) => {
   return categories.find((category) => Number(category.id) === Number(product.categoryId))?.name || "Huawei Smart Energy";
 };
 
+// getProductLink loads or reads the data required by the next process step.
 const getProductLink = (product) => {
   if (product.href) return product.href;
   const category = normalizeCategoryName(product.category);
@@ -36,10 +40,12 @@ const getProductLink = (product) => {
   return `/product-huawei/${product.id}/learn-more`;
 };
 
+// residentialAsset renders or coordinates this feature's reusable process.
 const residentialAsset = (fileName) => (
   `${import.meta.env.BASE_URL}residential/${encodeURIComponent(fileName)}`
 );
 
+// publicAsset renders or coordinates this feature's reusable process.
 const publicAsset = (fileName) => (
   `${import.meta.env.BASE_URL}${fileName.replace(/^\/+/, "")}`
 );
@@ -92,12 +98,14 @@ stories.forEach((story, index) => {
   story.image = residentialAsset(localResidentialImages.stories[index]);
 });
 
+// ArrowButton renders or coordinates this feature's reusable process.
 const ArrowButton = ({ direction, label, onClick }) => (
   <button type="button" className={`residential-arrow residential-arrow--${direction}`} onClick={onClick} aria-label={label}>
     <span aria-hidden="true">{direction === "previous" ? "‹" : "›"}</span>
   </button>
 );
 
+// Residentail renders or coordinates this feature's reusable process.
 const Residentail = () => {
   const [productStart, setProductStart] = useState(0);
   const [productSlideDirection, setProductSlideDirection] = useState("next");

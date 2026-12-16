@@ -21,11 +21,13 @@ const SMART_PV_ASSETS = Object.freeze({
   facility: smartPVAsset("sec-9-6-pc.png"),
 });
 
+// formatCount converts or prepares input for the next process step.
 const formatCount = (value, decimals) => Number(value).toLocaleString("en-US", {
   minimumFractionDigits: decimals,
   maximumFractionDigits: decimals,
 });
 
+// CountUpNumber renders or coordinates this feature's reusable process.
 const CountUpNumber = ({ value, decimals = 0, prefix = "", suffix = "" }) => {
   const numberRef = useRef(null);
 
@@ -201,6 +203,7 @@ const featureCards = [
   { value: { value: 25, suffix: " yr" }, title: "Long service life", description: "A tested platform built for dependable long-term generation." },
 ];
 
+// SmartPVController renders or coordinates this feature's reusable process.
 const SmartPVController = () => {
   const location = useLocation();
   const [activeIndustry, setActiveIndustry] = useState(0);

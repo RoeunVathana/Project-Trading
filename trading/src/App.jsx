@@ -36,6 +36,32 @@ const HuaweiShowcase = lazy(() => import("./frontend/ProductHuawei/HuaweiShowcas
 const LowVoltage = lazy(() => import("./frontend/Low-voltage/Low-voltage"));
 const InstrumentsandMeters = lazy(() => import("./frontend/InstrumentsandMeters/InstrumentsandMeters"));
 const CommercialIndustrialSolutions = lazy(() => import("./frontend/Commercial&IndustrialSolutions/CommercialIndustrialSolutions"));
+// Load each province page only when its province route is opened.
+const BanteayMeanchey = lazy(() => import("./frontend/25Provice/BanteayMeanchey"));
+const Battambang = lazy(() => import("./frontend/25Provice/Battambang"));
+const KampongCham = lazy(() => import("./frontend/25Provice/KampongCham"));
+const KampongChhnang = lazy(() => import("./frontend/25Provice/KampongChhnang"));
+const KampongSpeu = lazy(() => import("./frontend/25Provice/KampongSpeu"));
+const KampongThom = lazy(() => import("./frontend/25Provice/KampongThom"));
+const Kampot = lazy(() => import("./frontend/25Provice/Kampot"));
+const Kandal = lazy(() => import("./frontend/25Provice/Kandal"));
+const Kep = lazy(() => import("./frontend/25Provice/Kep"));
+const KohKong = lazy(() => import("./frontend/25Provice/KohKong"));
+const Kratie = lazy(() => import("./frontend/25Provice/Kratie"));
+const Mondulkiri = lazy(() => import("./frontend/25Provice/Mondulkiri"));
+const OddarMeanchey = lazy(() => import("./frontend/25Provice/OddarMeanchey"));
+const Pailin = lazy(() => import("./frontend/25Provice/Pailin"));
+const PhnomPenh = lazy(() => import("./frontend/25Provice/PhnomPenh"));
+const PreahSihanouk = lazy(() => import("./frontend/25Provice/PreahSihanouk"));
+const PreahVihear = lazy(() => import("./frontend/25Provice/PreahVihear"));
+const PreyVeng = lazy(() => import("./frontend/25Provice/PreyVeng"));
+const Pursat = lazy(() => import("./frontend/25Provice/Pursat"));
+const Ratanakiri = lazy(() => import("./frontend/25Provice/Ratanakiri"));
+const SiemReap = lazy(() => import("./frontend/25Provice/SiemReap"));
+const StungTreng = lazy(() => import("./frontend/25Provice/StungTreng"));
+const SvayRieng = lazy(() => import("./frontend/25Provice/SvayRieng"));
+const Takeo = lazy(() => import("./frontend/25Provice/Takeo"));
+const TboungKhmum = lazy(() => import("./frontend/25Provice/TboungKhmum"));
 // Import the separate dashboard layout because it is not part of the public site layout.
 import DashboardLayout from "./dashboard/components/Layout";
 // Load the dashboard page lazily as well.
@@ -105,6 +131,45 @@ const HuaweiProductRoute = () => {
   return <ProductHuawei />;
 };
 
+// Keep province route slugs in one map so every navbar link opens its matching page file.
+const provincePages = {
+  "phnom-penh": PhnomPenh,
+  "banteay-meanchey": BanteayMeanchey,
+  battambang: Battambang,
+  "kampong-cham": KampongCham,
+  "kampong-chhnang": KampongChhnang,
+  "kampong-speu": KampongSpeu,
+  "kampong-thom": KampongThom,
+  kampot: Kampot,
+  kandal: Kandal,
+  kep: Kep,
+  "koh-kong": KohKong,
+  kratie: Kratie,
+  mondulkiri: Mondulkiri,
+  "oddar-meanchey": OddarMeanchey,
+  pailin: Pailin,
+  "preah-vihear": PreahVihear,
+  "prey-veng": PreyVeng,
+  pursat: Pursat,
+  ratanakiri: Ratanakiri,
+  "siem-reap": SiemReap,
+  "preah-sihanouk": PreahSihanouk,
+  "stung-treng": StungTreng,
+  "svay-rieng": SvayRieng,
+  takeo: Takeo,
+  "tbong-khmum": TboungKhmum,
+};
+
+// Render the province page selected by the URL slug.
+const ProvinceRoute = () => {
+  const { provinceSlug } = useParams();
+  const ProvinceComponent = provincePages[provinceSlug];
+
+  return ProvinceComponent
+    ? <ProvinceComponent />
+    : <Navigate to="/distribution" replace />;
+};
+
 // Define the complete application route tree.
 const App = () => {
   return (
@@ -138,6 +203,7 @@ const App = () => {
           <Route path="/product-huawei/:id" element={<HuaweiProductRoute />} />
 
           <Route path="/distribution" element={<DistributionPage />} />
+          <Route path="/province/:provinceSlug" element={<ProvinceRoute />} />
 
           <Route path="/low-voltage" element={<LowVoltage />} />
           <Route path="/power-transmission-distribution" element={<AboutPage />} />

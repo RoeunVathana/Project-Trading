@@ -7,6 +7,7 @@ const ascii = (value) => String(value ?? "")
   .replace(/[\u201c\u201d]/g, '"')
   .replace(/[^\x20-\x7e]/g, " ");
 
+// wrap converts or prepares input for the next process step.
 const wrap = (value, limit) => {
   const lines = [""];
   for (const word of ascii(value).split(/\s+/)) {
@@ -17,6 +18,7 @@ const wrap = (value, limit) => {
   return lines;
 };
 
+// downloadReferenceDossier renders or coordinates this feature's reusable process.
 export const downloadReferenceDossier = (projects) => {
   if (!projects.length) return;
 

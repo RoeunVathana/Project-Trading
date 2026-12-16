@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const PreahSihanouk = () => <main className="province-page" />;
+// Render the Preah Sihanouk province page.
+const PreahSihanouk = () => <ProvincePage provinceName="Preah Sihanouk" />;
 
 export default PreahSihanouk;

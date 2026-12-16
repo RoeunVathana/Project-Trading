@@ -6,7 +6,9 @@ import "./IHybridCoolingGridFormingESS.css";
 
 // Resolve static and remote product imagery from one place.
 const baseUrl = import.meta.env.BASE_URL;
+// localAsset renders or coordinates this feature's reusable process.
 const localAsset = (fileName) => `${baseUrl}coverPage/${fileName}`;
+// remoteImage renders or coordinates this feature's reusable process.
 const remoteImage = (id, width = 1600) => (
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=86`
 );
@@ -122,6 +124,7 @@ const recommendationCards = [
   },
 ];
 
+// IHybridCoolingGridFormingESS renders or coordinates this feature's reusable process.
 const IHybridCoolingGridFormingESS = () => {
   const location = useLocation();
   const [activeElectrical, setActiveElectrical] = useState(0);

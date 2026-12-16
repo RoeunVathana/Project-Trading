@@ -1,6 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 // Import React context and state/effect hooks.
-import { createContext, useContext, useLayoutEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 // Create the private context object used by ThemeProvider and useTheme.
 const ThemeContext = createContext(null);
@@ -29,6 +36,8 @@ const readSavedTheme = () => {
 export const ThemeProvider = ({ children }) => {
   // Initialize state from the saved browser preference.
   const [theme, setTheme] = useState(readSavedTheme);
+  // Keep the short visual transition timer outside React state.
+  const themeTransitionTimer = useRef(null);
 
   // Apply theme changes to the document and save them.
   useLayoutEffect(() => {
@@ -45,9 +54,35 @@ export const ThemeProvider = ({ children }) => {
     }
   }, [theme]);
 
+  // Clear the animation timer when the provider is removed.
+  useEffect(() => () => {
+    if (themeTransitionTimer.current) {
+      window.clearTimeout(themeTransitionTimer.current);
+    }
+  }, []);
+
   // Switch between the two supported themes.
   const toggleTheme = () => {
-    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
+    const root = document.documentElement;
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const currentBackground = getComputedStyle(root)
+      .getPropertyValue("--theme-surface-0")
+      .trim();
+
+    // Keep the old surface above the new theme so the switch becomes a true cross-fade.
+    root.style.setProperty("--theme-switch-overlay", currentBackground);
+
+    root.classList.remove("theme-is-switching");
+    // Force a reflow so repeated clicks restart the same animation reliably.
+    void root.offsetWidth;
+    root.classList.add("theme-is-switching");
+    window.clearTimeout(themeTransitionTimer.current);
+    themeTransitionTimer.current = window.setTimeout(() => {
+      root.classList.remove("theme-is-switching");
+      root.style.removeProperty("--theme-switch-overlay");
+    }, 360);
+
+    setTheme(nextTheme);
   };
 
   return (

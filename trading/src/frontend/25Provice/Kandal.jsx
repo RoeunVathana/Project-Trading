@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Kandal = () => <main className="province-page" />;
+// Render the Kandal province page.
+const Kandal = () => <ProvincePage provinceName="Kandal" />;
 
 export default Kandal;

@@ -69,6 +69,7 @@ const workflow = [
   ["04", "Review the assembly", "Confirm ratings, verification evidence, access and maintainability."],
 ];
 
+// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const paths = {
     distribution: <><rect x="5" y="4" width="14" height="16" rx="2" /><path d="M9 8h6M9 12h6M9 16h2" /></>,
@@ -82,6 +83,7 @@ const Icon = ({ name }) => {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 };
 
+// LowVoltage renders or coordinates this feature's reusable process.
 const LowVoltage = () => (
   <main className="low-voltage-page">
     <section className="lv-hero">

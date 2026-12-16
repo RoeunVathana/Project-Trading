@@ -21,6 +21,7 @@ const LEGACY_SPEC_FIELDS = [
   { key: "mounting", section: "Mounting", label: "Installation method" },
 ];
 
+// splitSpecificationValue converts or prepares input for the next process step.
 export const splitSpecificationValue = (value) => String(value || "")
   .split(/\r?\n/)
   .map((line) => line.trim())
@@ -28,6 +29,7 @@ export const splitSpecificationValue = (value) => String(value || "")
 
 const SMALL_SECTION_WORDS = new Set(["a", "an", "and", "for", "in", "of", "on", "or", "the", "to", "with"]);
 
+// formatSpecificationSection converts or prepares input for the next process step.
 export const formatSpecificationSection = (section) => {
   const value = String(section || "General").trim() || "General";
   if (value !== value.toLocaleLowerCase()) return value;
@@ -38,6 +40,7 @@ export const formatSpecificationSection = (section) => {
   }).join(" ");
 };
 
+// toSpecificationEntries converts or prepares input for the next process step.
 export const toSpecificationEntries = (specifications) => (specifications || [])
   .flatMap((specification, specificationIndex) => {
     const structuredValue = specification.value || specification.specValue || "";
@@ -78,6 +81,7 @@ export const toSpecificationEntries = (specifications) => (specifications || [])
   })
   .sort((left, right) => left.sortOrder - right.sortOrder);
 
+// groupSpecificationEntries converts or prepares input for the next process step.
 export const groupSpecificationEntries = (entries) => {
   const groups = [];
   const groupMap = new Map();

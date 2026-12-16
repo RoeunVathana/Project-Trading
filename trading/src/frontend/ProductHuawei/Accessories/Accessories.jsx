@@ -29,6 +29,7 @@ const recommendations = [
   },
 ];
 
+// Accessories renders or coordinates this feature's reusable process.
 const Accessories = () => {
   const location = useLocation();
   const selectedProduct = location.state?.product;

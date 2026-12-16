@@ -4,6 +4,7 @@
 const MACHINE_TABLE = "machines";
 const CATEGORY_TABLE = "categories";
 
+// getTableNames loads or reads the data required by the next process step.
 const getTableNames = async (queryInterface) => {
   const tables = await queryInterface.showAllTables();
   return tables.map((table) =>
@@ -11,6 +12,7 @@ const getTableNames = async (queryInterface) => {
   );
 };
 
+// selectRows converts or prepares input for the next backend process step.
 const selectRows = (queryInterface, Sequelize, tableName, transaction) => {
   const quotedTable = queryInterface.queryGenerator.quoteTable(tableName);
   return queryInterface.sequelize.query(`SELECT * FROM ${quotedTable}`, {

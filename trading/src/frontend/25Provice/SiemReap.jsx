@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const SiemReap = () => <main className="province-page" />;
+// Render the Siem Reap province page.
+const SiemReap = () => <ProvincePage provinceName="Siem Reap" />;
 
 export default SiemReap;

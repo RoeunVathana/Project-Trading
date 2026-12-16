@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Pursat = () => <main className="province-page" />;
+// Render the Pursat province page.
+const Pursat = () => <ProvincePage provinceName="Pursat" />;
 
 export default Pursat;

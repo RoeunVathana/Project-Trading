@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const SvayRieng = () => <main className="province-page" />;
+// Render the Svay Rieng province page.
+const SvayRieng = () => <ProvincePage provinceName="Svay Rieng" />;
 
 export default SvayRieng;

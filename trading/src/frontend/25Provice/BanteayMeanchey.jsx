@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const BanteayMeanchey = () => <main className="province-page" />;
+// Render the Banteay Meanchey province page.
+const BanteayMeanchey = () => <ProvincePage provinceName="Banteay Meanchey" />;
 
 export default BanteayMeanchey;

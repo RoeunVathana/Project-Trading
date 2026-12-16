@@ -103,12 +103,14 @@ const updates = [
   },
 ];
 
+// Arrow renders or coordinates this feature's reusable process.
 const Arrow = ({ direction = "right" }) => (
   <span aria-hidden="true" className={`new-home-arrow new-home-arrow--${direction}`}>
     {direction === "left" ? "←" : "→"}
   </span>
 );
 
+// SectionHeading renders or coordinates this feature's reusable process.
 const SectionHeading = ({ eyebrow, title, light = false }) => (
   <div className={`new-home-heading${light ? " new-home-heading--light" : ""}`}>
     {eyebrow && <span className="new-home-heading__eyebrow">{eyebrow}</span>}
@@ -117,6 +119,7 @@ const SectionHeading = ({ eyebrow, title, light = false }) => (
   </div>
 );
 
+// ProductCard renders or coordinates this feature's reusable process.
 const ProductCard = ({ title, description, image, className = "", to }) => (
   <Link className={`new-home-product-card ${className}`} to={to}>
     <img src={image} alt="" loading="lazy" decoding="async" />
@@ -129,6 +132,7 @@ const ProductCard = ({ title, description, image, className = "", to }) => (
   </Link>
 );
 
+// IndustryCard renders or coordinates this feature's reusable process.
 const IndustryCard = ({ title, description, image, className = "", tags = [] }) => (
   <article className={`new-home-industry-card ${className}`}>
     <img src={image} alt="" loading="lazy" decoding="async" />
@@ -146,6 +150,7 @@ const IndustryCard = ({ title, description, image, className = "", tags = [] }) 
   </article>
 );
 
+// QuickIcon renders or coordinates this feature's reusable process.
 const QuickIcon = ({ type }) => {
   if (type === "download") {
     return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" /></svg>;
@@ -158,6 +163,7 @@ const QuickIcon = ({ type }) => {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l3 3v15H7z" /><path d="M15 3v4h4M10 12h5m-5 4h5" /></svg>;
 };
 
+// NewHome renders or coordinates this feature's reusable process.
 const NewHome = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [playHeroVideo, setPlayHeroVideo] = useState(false);

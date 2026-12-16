@@ -4,6 +4,7 @@
 const MACHINE_TABLE = "machines";
 const CATEGORY_TABLE = "categories";
 
+// readRows loads or reads the data required by the next process step.
 const readRows = async (queryInterface, Sequelize, tableName, transaction) => {
   const quotedTable = queryInterface.queryGenerator.quoteTable(tableName);
   return queryInterface.sequelize.query(`SELECT * FROM ${quotedTable}`, {
@@ -12,6 +13,7 @@ const readRows = async (queryInterface, Sequelize, tableName, transaction) => {
   });
 };
 
+// isFactoryRecord checks a condition used by the surrounding backend process.
 const isFactoryRecord = (value) =>
   /cnc|mill|turn|lathe|factory|production/i.test(String(value || ""));
 

@@ -8,8 +8,10 @@ import { loadProjectReferences, parseReferenceSpecs, referenceImageUrl } from ".
 import "./ReferenceHuawei.css";
 
 const imageUrl = referenceImageUrl;
+// logoUrl renders or coordinates this feature's reusable process.
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCustomerHauwei/${encodeURIComponent(name)}`;
 const emptyFilters = { search: "", capacity: "", sector: "", region: "" };
+// safeExternalUrl renders or coordinates this feature's reusable process.
 const safeExternalUrl = (value) => {
   if (typeof value !== "string" || !value.trim()) return "";
   try {
@@ -19,6 +21,7 @@ const safeExternalUrl = (value) => {
     return "";
   }
 };
+// mapHuaweiReference converts or prepares input for the next process step.
 const mapHuaweiReference = (record) => ({
   id: record.referenceCode || `reference-${record.id}`,
   title: record.title,
@@ -42,6 +45,7 @@ const customerLogos = [
   "Logo - SOMA Energy.png",
 ];
 
+// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const shapes = {
     search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></>,
@@ -56,14 +60,17 @@ const Icon = ({ name }) => {
   return <svg className="hr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]}</svg>;
 };
 
+// Specifications renders or coordinates this feature's reusable process.
 const Specifications = ({ project }) => (
   <dl className="hr-specs">
     {project.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>
 );
 
+// Status renders or coordinates this feature's reusable process.
 const Status = ({ value }) => <span className={`hr-status hr-status--${value.toLowerCase()}`}>{value}</span>;
 
+// FilterSelect renders or coordinates this feature's reusable process.
 const FilterSelect = ({ label, value, options, onChange }) => (
   <label className="hr-select">
     <span className="hr-sr-only">{label}</span>
@@ -75,6 +82,7 @@ const FilterSelect = ({ label, value, options, onChange }) => (
   </label>
 );
 
+// CustomerLogoSlider renders or coordinates this feature's reusable process.
 const CustomerLogoSlider = () => {
   return (
     <section className="hr-customers" aria-labelledby="hr-customers-title">
@@ -96,6 +104,7 @@ const CustomerLogoSlider = () => {
   );
 };
 
+// ReferenceHuawei renders or coordinates this feature's reusable process.
 const ReferenceHuawei = () => {
   const [projects, setProjects] = useState(fallbackHuaweiReferences);
   const [filters, setFilters] = useState(emptyFilters);

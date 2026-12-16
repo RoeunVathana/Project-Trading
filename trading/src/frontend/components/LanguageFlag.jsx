@@ -9,6 +9,7 @@ const BritishFlag = () => (
   </svg>
 );
 
+// CambodiaFlag renders or coordinates this feature's reusable process.
 const CambodiaFlag = () => (
   <svg viewBox="0 0 60 40" focusable="false" aria-hidden="true">
     <rect width="60" height="40" fill="#032ea1" />
@@ -18,6 +19,7 @@ const CambodiaFlag = () => (
   </svg>
 );
 
+// LanguageFlag renders or coordinates this feature's reusable process.
 const LanguageFlag = ({ country, active = false }) => (
   <span className={`language-flag language-flag--${country} ${active ? "is-active" : ""}`}>
     {country === "kh" ? <CambodiaFlag /> : <BritishFlag />}

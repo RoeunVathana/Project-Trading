@@ -1,6 +1,7 @@
 // Replace legacy Telegram URLs with normalized usernames.
 "use strict";
 
+// usernameFromUrl contains a reusable backend process for this feature.
 const usernameFromUrl = (value) => {
   if (typeof value !== "string") return null;
   const match = value.trim().match(/^https:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{5,32})/i);

@@ -40,6 +40,7 @@ const productLines = [
   { category: "Measurement", icon: "gauge", title: "Instruments & Meters", description: "Measurement instruments and electricity meters for accurate monitoring.", href: "/instruments-and-meters" },
 ];
 
+// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const shapes = {
     plug: <><path d="M9 3v5M15 3v5M7 8h10v2a5 5 0 0 1-10 0V8Z" /><path d="M12 15v6" /></>,
@@ -54,6 +55,7 @@ const Icon = ({ name }) => {
   return <svg className="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]}</svg>;
 };
 
+// ProfileCompanyTrading renders or coordinates this feature's reusable process.
 const ProfileCompanyTrading = () => {
   const [category, setCategory] = useState("All Products");
   const visibleProducts = category === "All Products" ? productLines : productLines.filter((product) => product.category === category);

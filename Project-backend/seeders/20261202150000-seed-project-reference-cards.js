@@ -10,8 +10,10 @@ const projectRoot = path.resolve(__dirname, '../..');
 const chintSourcePath = path.join(projectRoot, 'trading/src/frontend/PrjectReferenceChint/ReferenceChint.jsx');
 const huaweiSourcePath = path.join(projectRoot, 'trading/src/frontend/ProjectReferenceHuawei/huaweiReferences.js');
 
+// evaluate converts or prepares input for the next backend process step.
 const evaluate = (expression, args = []) => Function(...args.map(({ name }) => name), `return (${expression});`)(...args.map(({ value }) => value));
 
+// loadChintReferences loads or reads the data required by the next process step.
 const loadChintReferences = () => {
   const source = fs.readFileSync(chintSourcePath, 'utf8');
   const imageMatch = source.match(/const REFERENCE_IMAGES = Object\.freeze\(({[\s\S]*?})\);/);
@@ -27,6 +29,7 @@ const loadChintReferences = () => {
   ]);
 };
 
+// loadHuaweiReferences loads or reads the data required by the next process step.
 const loadHuaweiReferences = () => {
   const source = fs.readFileSync(huaweiSourcePath, 'utf8');
   const projectsMatch = source.match(/export const huaweiReferences = (\[[\s\S]*?\]);/);
@@ -34,8 +37,10 @@ const loadHuaweiReferences = () => {
   return evaluate(projectsMatch[1]);
 };
 
+// serializeSpecs converts or prepares input for the next backend process step.
 const serializeSpecs = (specs) => JSON.stringify(Array.isArray(specs) ? specs : []);
 
+// toRows converts or prepares input for the next backend process step.
 const toRows = (division, projects) => projects.map((project, index) => ({
   division,
   referenceCode: project.id,

@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Takeo = () => <main className="province-page" />;
+// Render the Takeo province page.
+const Takeo = () => <ProvincePage provinceName="Takeo" />;
 
 export default Takeo;

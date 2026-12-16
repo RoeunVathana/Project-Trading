@@ -1,5 +1,7 @@
-import "./Province.css";
+// Import the reusable base province page.
+import ProvincePage from "./ProvincePage";
 
-const Kampot = () => <main className="province-page" />;
+// Render the Kampot province page.
+const Kampot = () => <ProvincePage provinceName="Kampot" />;
 
 export default Kampot;

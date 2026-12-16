@@ -10,12 +10,14 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
+// toMediaUrl converts or prepares input for the next process step.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// formatFileSize converts or prepares input for the next process step.
 const formatFileSize = (value) => {
   const size = Number(value);
   if (!Number.isFinite(size) || size < 0) return "—";
@@ -23,12 +25,14 @@ const formatFileSize = (value) => {
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 };
 
+// formatDate converts or prepares input for the next process step.
 const formatDate = (value) => {
   if (!value) return "—";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : date.toISOString().slice(0, 10);
 };
 
+// getCategoryIds loads or reads the data required by the next process step.
 const getCategoryIds = (product) => {
   if (Array.isArray(product?.categoryIds) && product.categoryIds.length) return product.categoryIds;
   if (typeof product?.categoryIds === "string" && product.categoryIds.trim()) {
@@ -37,10 +41,12 @@ const getCategoryIds = (product) => {
   return product?.categoryId ? [product.categoryId] : [];
 };
 
+// sortHuaweiCategories converts or prepares input for the next process step.
 const sortHuaweiCategories = (left, right) =>
   Number(left.displayOrder || 0) - Number(right.displayOrder || 0)
   || Number(left.id) - Number(right.id);
 
+// getCategoryParentKey loads or reads the data required by the next process step.
 const getCategoryParentKey = (category) => {
   const parentId = category.parentId;
   return parentId === null || parentId === undefined || parentId === ""
@@ -48,6 +54,7 @@ const getCategoryParentKey = (category) => {
     : String(parentId);
 };
 
+// getPaginationItems loads or reads the data required by the next process step.
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   if (currentPage <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", pageCount];
@@ -55,6 +62,7 @@ const getPaginationItems = (pageCount, currentPage) => {
   return [1, "ellipsis-start", currentPage - 1, currentPage, currentPage + 1, "ellipsis-end", pageCount];
 };
 
+// buildHuaweiCategoryTree converts or prepares input for the next process step.
 const buildHuaweiCategoryTree = (categories, products) => {
   const activeCategories = categories.filter((category) => category.isActive !== false);
   const categoryById = new Map(activeCategories.map((category) => [String(category.id), category]));
@@ -129,6 +137,7 @@ const buildHuaweiCategoryTree = (categories, products) => {
     .map(buildNode);
 };
 
+// indexCategoriesById converts or prepares input for the next process step.
 const indexCategoriesById = (categories = []) => new Map(
   categories.map((category) => [String(category.id), category]),
 );
@@ -148,35 +157,44 @@ const getCategoryNames = (product, categoriesById, categoryIds = getCategoryIds(
   return [...new Set(names)].filter(Boolean);
 };
 
+// normalizeCategoryName converts or prepares input for the next process step.
 const normalizeCategoryName = (category) => {
   const categoryName = typeof category === "object" ? category?.name || category?.slug : category;
   return String(categoryName || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
 };
 
+// isSmartModuleCategory checks a condition used by the surrounding process.
 const isSmartModuleCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "smartmodulecontroller";
 
+// isSmartEnergyCategory checks a condition used by the surrounding process.
 const isSmartEnergyCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "smartenergycontroller";
 
+// isSmartStringESSCategory checks a condition used by the surrounding process.
 const isSmartStringESSCategory = (categoryName) => ["smartstringess", "smartstringenergystorage"]
   .includes(normalizeCategoryName(categoryName));
 
+// isSmartGuardCategory checks a condition used by the surrounding process.
 const isSmartGuardCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "smartguard";
 
+// isSmartPVControllerCategory checks a condition used by the surrounding process.
 const isSmartPVControllerCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "smartpvcontroller";
 
+// isHybridCoolingESSCategory checks a condition used by the surrounding process.
 const isHybridCoolingESSCategory = (categoryName) => [
   "cihybridcoolinggridformingess",
   "cihybridgridformingess",
   "hybridcoolinggridformingess",
 ].includes(normalizeCategoryName(categoryName));
 
+// isAccessoriesCategory checks a condition used by the surrounding process.
 const isAccessoriesCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "accessories";
 
+// getLearnMorePath loads or reads the data required by the next process step.
 const getLearnMorePath = (product) => {
   if (!product?.id) return "";
 
@@ -223,6 +241,7 @@ const getLearnMorePath = (product) => {
   return `/product-huawei/${product.id}/learn-more`;
 };
 
+// indexRowsByProductId converts or prepares input for the next process step.
 const indexRowsByProductId = (rows = []) => {
   const index = new Map();
   rows.forEach((row) => {
@@ -300,11 +319,13 @@ const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows =
   };
 };
 
+// fetchJson loads or reads the data required by the next process step.
 const fetchJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
+// HuaweiCatalog renders or coordinates this feature's reusable process.
 const HuaweiCatalog = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -592,6 +613,7 @@ const HuaweiCatalog = () => {
   );
 };
 
+// HuaweiProductDetail renders or coordinates this feature's reusable process.
 const HuaweiProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -736,6 +758,7 @@ const HuaweiProductDetail = () => {
   );
 };
 
+// ProductHuawei renders or coordinates this feature's reusable process.
 const ProductHuawei = () => {
   const { id } = useParams();
   return id ? <HuaweiProductDetail /> : <HuaweiCatalog />;

@@ -23,6 +23,7 @@ const fallbackImages = [
 
 const staticProductImages = HUAWEI_NAVBAR_PRODUCT_IMAGES;
 
+// publicAsset renders or coordinates this feature's reusable process.
 const publicAsset = (folder, fileName) => (
   `${import.meta.env.BASE_URL}${folder}/${encodeURIComponent(fileName)}`
 );
@@ -76,6 +77,7 @@ const categoryProductMeta = {
   },
 };
 
+// getCategoryProductImage loads or reads the data required by the next process step.
 const getCategoryProductImage = (categorySlug) => {
   const productId = categoryProductMeta[categorySlug]?.productId || categorySlug;
   const solutionId = categorySlug.startsWith("commercial-industrial-")
@@ -194,21 +196,25 @@ const categoryConfigs = {
 
 const genericCategoryConfigCache = new Map();
 
+// normalizeCategory converts or prepares input for the next process step.
 const normalizeCategory = (value) => String(value || "")
   .replace(/[^a-z0-9]/gi, "")
   .toLowerCase();
 
+// toMediaUrl converts or prepares input for the next process step.
 const toMediaUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//i.test(path)) return path;
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
+// getJson loads or reads the data required by the next process step.
 const getJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
+// getCategoryName loads or reads the data required by the next process step.
 const getCategoryName = (product, categories, fallback) => {
   const productCategory = typeof product.category === "string"
     ? product.category
@@ -220,6 +226,7 @@ const getCategoryName = (product, categories, fallback) => {
     || fallback;
 };
 
+// isProductInCategory checks a condition used by the surrounding process.
 const isProductInCategory = (product, categories, categorySlug) => {
   const category = typeof product.category === "object" ? product.category : null;
   const categoryRecord = categories.find((item) => Number(item.id) === Number(product.categoryId));
@@ -236,12 +243,14 @@ const isProductInCategory = (product, categories, categorySlug) => {
   return values.some((value) => normalizeCategory(value) === normalizeCategory(categorySlug));
 };
 
+// toCategoryLabel converts or prepares input for the next process step.
 const toCategoryLabel = (categorySlug) => String(categorySlug || "Huawei product")
   .split("-")
   .filter(Boolean)
   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
   .join(" ");
 
+// getConfig loads or reads the data required by the next process step.
 const getConfig = (categorySlug) => {
   if (categoryConfigs[categorySlug]) return categoryConfigs[categorySlug];
   if (genericCategoryConfigCache.has(categorySlug)) return genericCategoryConfigCache.get(categorySlug);
@@ -264,6 +273,7 @@ const getConfig = (categorySlug) => {
   return config;
 };
 
+// HuaweiShowcase renders or coordinates this feature's reusable process.
 const HuaweiShowcase = ({ categorySlug = "smart-string-ess", productOverride = null }) => {
   const { id } = useParams();
   const navigate = useNavigate();
