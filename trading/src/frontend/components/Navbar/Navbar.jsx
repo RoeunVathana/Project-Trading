@@ -443,6 +443,19 @@ const Navbar = () => {
         || pathname === "/profile-company-manufacturing";
     }
 
+    // Keep Distribution Partner active for the directory, every province page,
+    // and each partner detail sub-page.
+    if (name === "distribution") {
+      return pathname === "/distribution" || pathname.startsWith("/province/");
+    }
+
+    // Keep Project References active for both the parent route and its variants.
+    if (name === "reference") {
+      return pathname === "/reference"
+        || pathname === "/reference-chint"
+        || pathname === "/reference-huawei";
+    }
+
     return pathname === "/" + name;
   };
 

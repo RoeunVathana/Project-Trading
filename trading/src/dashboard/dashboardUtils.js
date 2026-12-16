@@ -20,6 +20,8 @@ export const defaultForm = (config, record) => {
     else if (field.type === "permissions") values[field.name] = Array.isArray(record?.[field.name]) ? record[field.name] : [];
     else if (field.type === "boolean") values[field.name] = record?.[field.name] ?? field.defaultValue ?? false;
     else if (field.type === "date") values[field.name] = record?.[field.name] ? String(record[field.name]).slice(0, 10) : "";
+    else if (field.format === "json-array") values[field.name] = Array.isArray(record?.[field.name]) ? JSON.stringify(record[field.name], null, 2) : String(record?.[field.name] ?? field.defaultValue ?? "");
+    else if (field.format === "url-list") values[field.name] = Array.isArray(record?.[field.name]) ? record[field.name].join("\n") : String(record?.[field.name] ?? field.defaultValue ?? "");
     else values[field.name] = String(record?.[field.name] ?? field.defaultValue ?? ((field.name === "sortOrder" || field.name === "displayOrder") ? 0 : ""));
     if (field.clearField) values[field.clearField] = false;
   });
@@ -38,6 +40,7 @@ export const recordTitle = (resource, record) => {
   if (resource === "huaweiImages") return record.altText || `Huawei image #${record.id}`;
   if (resource === "huaweiPdfs") return record.title || record.originalFileName || `Huawei PDF #${record.id}`;
   if (resource === "chintReferences" || resource === "huaweiReferences") return record.title || record.referenceCode || `Project #${record.id}`;
+  if (resource === "distributionPartners") return record.name || record.partnerCode || `Province project #${record.id}`;
   if (resource === "telegram") return record.label || `Telegram support #${record.id}`;
   if (resource === "inquiries") return record.name || record.email || `Technical inquiry #${record.id}`;
   if (resource === "users") return displayAccountName(record, `User #${record.id}`);

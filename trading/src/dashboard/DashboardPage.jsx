@@ -122,6 +122,7 @@ const DashboardPage = () => {
       ["huaweiPdfs", () => loadRequest("/api/huawei-product-pdfs")],
       ["chintReferences", () => loadRequest(RESOURCE_CONFIG.chintReferences.listEndpoint || RESOURCE_CONFIG.chintReferences.endpoint)],
       ["huaweiReferences", () => loadRequest(RESOURCE_CONFIG.huaweiReferences.listEndpoint || RESOURCE_CONFIG.huaweiReferences.endpoint)],
+      ["distributionPartners", () => loadRequest(RESOURCE_CONFIG.distributionPartners.listEndpoint || RESOURCE_CONFIG.distributionPartners.endpoint)],
       ["telegram", () => loadRequest("/api/telegram-support/manage")],
       ["inquiries", () => loadRequest("/api/inquiries/manage")],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));
@@ -295,6 +296,7 @@ const DashboardPage = () => {
     huaweiPdfs: records.huaweiPdfs,
     chintReferences: records.chintReferences,
     huaweiReferences: records.huaweiReferences,
+    distributionPartners: records.distributionPartners,
     telegram: records.telegram,
     inquiries: records.inquiries,
     users: records.users,
@@ -310,6 +312,7 @@ const DashboardPage = () => {
     records.huaweiPdfs,
     records.chintReferences,
     records.huaweiReferences,
+    records.distributionPartners,
     records.telegram,
     records.inquiries,
     records.users,
@@ -531,6 +534,7 @@ const DashboardPage = () => {
         resource,
         token,
         isCreate: !record,
+        batchUploads: config.batchUploads !== false,
       });
       const savedResults = await Promise.all(requests);
       const savedResult = savedResults[savedResults.length - 1];
@@ -760,6 +764,8 @@ const DashboardPage = () => {
           ? record.baseImageUrl || huaweiImagesByProductId.get(Number(record.id))?.[0]?.imageUrl
         : resource === "chintReferences" || resource === "huaweiReferences"
           ? record.image
+        : resource === "distributionPartners"
+          ? record.mainImage
         : resource === "users"
           ? record.profileImage
           : record.imageUrl;
@@ -769,7 +775,7 @@ const DashboardPage = () => {
           src={publicFileUrl(path)}
           loading="lazy"
           decoding="async"
-          alt={resource === "huawei" ? `${record.productName || "Huawei product"} image` : resource === "chintReferences" || resource === "huaweiReferences" ? `${record.title || "Project"} image` : resource === "users" ? `${record.name || record.email || "User"} profile` : ""}
+          alt={resource === "huawei" ? `${record.productName || "Huawei product"} image` : resource === "chintReferences" || resource === "huaweiReferences" ? `${record.title || "Project"} image` : resource === "distributionPartners" ? `${record.name || "Province project"} image` : resource === "users" ? `${record.name || record.email || "User"} profile` : ""}
         />
       ) : (
         resource === "users" ? (
@@ -816,6 +822,9 @@ const DashboardPage = () => {
         in_progress: "In progress",
         resolved: "Resolved",
         closed: "Closed",
+        active: "Still have",
+        moved: "Moved, stopped selling",
+        unchecked: "Not checked",
       };
       return (
         <span className={`status-pill status-${record.status}`}>

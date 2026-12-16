@@ -261,6 +261,39 @@ const uploadImage = (req, res, next) => {
   });
 };
 
+// Middleware for province projects that accept one main image and many gallery images.
+const uploadDistributionPartnerMedia = (req, res, next) => {
+  multerUpload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "galleryImages", maxCount: 20 },
+  ])(req, res, (error) => {
+    const uploadedFiles = getUploadedFiles(req);
+    const discardFiles = () => uploadedFiles.forEach((file) => removeImage(getImageUrl(file)));
+
+    if (error) {
+      discardFiles();
+      const isTooLarge = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
+      return res.status(isTooLarge ? 413 : 400).json({
+        success: false,
+        message: isTooLarge
+          ? `Image too large. Maximum size is ${MAX_IMAGE_SIZE_MB}MB.`
+          : error.message,
+      });
+    }
+
+    const invalidFile = uploadedFiles.find((file) => !hasImageSignature(file.path, path.extname(file.originalname).toLowerCase()));
+    if (invalidFile) {
+      discardFiles();
+      return res.status(400).json({ success: false, message: "The uploaded image content is invalid." });
+    }
+
+    // Preserve the generic controller's main-image convention and expose gallery files separately.
+    req.file = req.files?.image?.[0];
+    req.galleryImageFiles = req.files?.galleryImages || [];
+    return next();
+  });
+};
+
 // Convert a stored image file into the public URL saved in the database.
 const getImageUrl = (file) =>
   file ? `${imageUrlPrefix}${file.filename}` : null;
@@ -316,6 +349,7 @@ const removeVideo = (videoUrl) => {
 
 module.exports = {
   uploadImage,
+  uploadDistributionPartnerMedia,
   uploadMachineMedia,
   MAX_IMAGE_FILE_SIZE,
   MAX_VIDEO_FILE_SIZE,

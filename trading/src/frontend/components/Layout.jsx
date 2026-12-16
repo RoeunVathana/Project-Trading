@@ -1,5 +1,7 @@
 // Import the nested-route outlet and current URL location.
 import { Outlet, useLocation } from 'react-router-dom'
+// Import the effect used to reset the page viewport after route changes.
+import { useEffect } from 'react'
 // Import shared public-site navigation.
 import Navbar from './Navbar/Navbar'
 // Import shared public-site footer.
@@ -13,6 +15,11 @@ import SupportButton from './SupportButton/SupportButton'
 const Layout = () => {
   // Read the current path so page transitions restart after navigation.
   const location = useLocation()
+
+  // Start every public page at the top so detail headers are never clipped by the previous page scroll.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname, location.search])
 
   return (
     <>

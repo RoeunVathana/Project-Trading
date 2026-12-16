@@ -237,9 +237,9 @@ const RecordDialogs = ({
                     <h3 className="dashboard-form-section-heading" id={`record-section-${sectionIndex}`}>{localizedText(section.name)}</h3>
                     <div className="dashboard-form-grid">
                       {section.fields.map((field) => (
-                        <label className={`dashboard-field ${field.type === "textarea" ? "field-wide" : ""} ${field.type === "boolean" ? "field-boolean" : ""}`} key={field.name}>
+                        <label className={`dashboard-field ${field.type === "textarea" || field.type === "url-list" ? "field-wide" : ""} ${field.type === "boolean" ? "field-boolean" : ""}`} key={field.name}>
                           <span>{localizedText(field.label)}{(field.required || field.requiredOnCreate) && !dialog.record ? <b> *</b> : null}</span>
-                          {field.type === "textarea" ? (
+                          {field.type === "textarea" || field.type === "url-list" ? (
                             <>
                               <textarea value={form[field.name] || ""} onChange={(event) => setForm((current) => ({ ...current, [field.name]: field.normalize === "lowercase" ? event.target.value.toLowerCase() : event.target.value }))} placeholder={localizedText(field.placeholder || "")} rows={field.rows || 3} />
                               {field.helpText && <small className="dashboard-field-hint">{localizedText(field.helpText)}</small>}
@@ -255,7 +255,7 @@ const RecordDialogs = ({
                             <SearchableRelationField field={field} value={form[field.name] || ""} records={records} onChange={(nextValue) => setForm((current) => ({ ...current, [field.name]: nextValue }))} />
                           ) : field.type === "file" ? (
                             <span className="file-input-wrap">
-                              <input type="file" accept={field.accept} multiple={field.multiple && !dialog.record} required={!dialog.record && field.requiredOnCreate} onChange={(event) => handleFileChange(event, field, setForm)} />
+                              <input type="file" accept={field.accept} multiple={field.multiple && (!dialog.record || field.allowMultipleOnEdit)} required={!dialog.record && field.requiredOnCreate} onChange={(event) => handleFileChange(event, field, setForm)} />
                               <small>
                                 {(() => {
                                   const selectedFiles = Array.isArray(form[field.name]) ? form[field.name] : form[field.name] ? [form[field.name]] : [];

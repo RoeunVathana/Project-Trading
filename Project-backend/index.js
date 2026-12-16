@@ -130,6 +130,7 @@ const HuaweiRoute = require("./routes/Huawei.route");
 const HuaweiCategoryRoute = require("./routes/HuaweiCategory.route");
 const HuaweiCatalogRoute = require("./routes/HuaweiCatalog.route");
 const ProjectReferenceRoute = require("./routes/ProjectReference.route");
+const DistributionPartnerRoute = require("./routes/DistributionPartner.route");
 const TelegramSupportRoute = require("./routes/TelegramSupport.route");
 const InquiryRoute = require("./routes/Inquiry.route");
 // Register all application routes on the Express app.
@@ -144,6 +145,7 @@ HuaweiRoute(app);
 HuaweiCategoryRoute(app);
 HuaweiCatalogRoute(app);
 ProjectReferenceRoute(app);
+DistributionPartnerRoute(app);
 TelegramSupportRoute(app);
 InquiryRoute(app);
 

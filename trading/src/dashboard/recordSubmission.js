@@ -29,7 +29,9 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
       return;
     }
 
-    if (value === "" || value === undefined || value === null) return;
+    // Send an empty URL list as [] so an editor can intentionally clear old gallery URLs.
+    if (value === undefined || value === null) return;
+    if (value === "" && field.format !== "url-list") return;
 
     const normalizedValue = field.normalize === "lowercase" && typeof value === "string"
       ? value.toLowerCase()
@@ -40,6 +42,12 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
       payload[field.name] = Number(normalizedValue);
     } else if (field.type === "permissions") {
       payload[field.name] = JSON.stringify(normalizedValue);
+    } else if (field.format === "json-array") {
+      // Let the backend validate and parse the JSON array entered by the dashboard user.
+      payload[field.name] = normalizedValue;
+    } else if (field.format === "url-list") {
+      // Convert the friendly one-URL-per-line editor into the backend JSON array.
+      payload[field.name] = JSON.stringify(String(normalizedValue).split(/\r?\n|,/).map((item) => item.trim()).filter(Boolean));
     } else {
       payload[field.name] = normalizedValue;
     }
@@ -54,6 +62,11 @@ export const buildRecordSubmission = ({ config, form, resource, record, canManag
   if (resource === "huawei") {
     payload.slug = record?.slug || toCategorySlug(form.modelCode || form.productName);
     payload.status = record?.status || "PUBLISHED";
+  }
+
+  // Derive the route-safe province slug from the selected province name.
+  if (resource === "distributionPartners" && form.provinceName) {
+    payload.provinceSlug = toCategorySlug(form.provinceName);
   }
 
   // Return the normalized fields and files to the dashboard request builder.
@@ -122,9 +135,11 @@ export const createRecordRequests = ({
   resource,
   token,
   isCreate,
+  batchUploads = true,
 }) => {
   // Batch only when every selected field explicitly supports multiple files.
   const isBatchUpload = isCreate
+    && batchUploads
     && fileUploads.length > 1
     && fileUploads.every(({ field }) => field.multiple);
 

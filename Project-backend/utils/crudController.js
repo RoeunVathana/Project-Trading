@@ -62,6 +62,7 @@ const createCrudController = ({
   parentField,
   uploadedImageField,
   uploadedFileFields,
+  uploadedFilesField,
   removeUploadedFile,
   cleanupFileFields = [],
   removeStoredFile = removeImage,
@@ -85,12 +86,16 @@ const createCrudController = ({
 
   // Delete a file when validation or database persistence fails.
   const discardUploadedFile = (req) => {
-    // Do nothing when the request did not upload a file.
-    if (!req.file) return;
+    // Include optional multi-file uploads configured by the resource controller.
+    const uploadedFiles = [
+      req.file,
+      ...(uploadedFilesField && Array.isArray(req[uploadedFilesField]) ? req[uploadedFilesField] : []),
+    ].filter(Boolean);
+    if (!uploadedFiles.length) return;
     // Use the resource-specific cleanup function when configured.
-    if (removeUploadedFile) return removeUploadedFile(req.file);
-    // Otherwise remove the uploaded image URL.
-    removeImage(getImageUrl(req.file));
+    if (removeUploadedFile) return uploadedFiles.forEach((file) => removeUploadedFile(file));
+    // Otherwise remove every uploaded image URL.
+    uploadedFiles.forEach((file) => removeImage(getImageUrl(file)));
   };
 
   // Validate and normalize one CRUD request body.
@@ -181,6 +186,23 @@ const createCrudController = ({
                 : null;
         if (booleanValue === null) return { error: `${field} must be a boolean.` };
         values[field] = booleanValue;
+        continue;
+      }
+
+      // Parse JSON fields sent as native values or multipart text.
+      if (definition.type === "json") {
+        let parsedValue = value;
+        if (typeof value === "string") {
+          try {
+            parsedValue = JSON.parse(value);
+          } catch {
+            return { error: `${field} must contain valid JSON.` };
+          }
+        }
+        if (definition.array && !Array.isArray(parsedValue)) {
+          return { error: `${field} must be an array.` };
+        }
+        values[field] = parsedValue;
         continue;
       }
 

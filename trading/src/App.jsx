@@ -37,6 +37,7 @@ const LowVoltage = lazy(() => import("./frontend/Low-voltage/Low-voltage"));
 const InstrumentsandMeters = lazy(() => import("./frontend/InstrumentsandMeters/InstrumentsandMeters"));
 const CommercialIndustrialSolutions = lazy(() => import("./frontend/Commercial&IndustrialSolutions/CommercialIndustrialSolutions"));
 // Load each province page only when its province route is opened.
+const DetailProvince = lazy(() => import("./frontend/25Provice/DetailProvince"));
 const BanteayMeanchey = lazy(() => import("./frontend/25Provice/BanteayMeanchey"));
 const Battambang = lazy(() => import("./frontend/25Provice/Battambang"));
 const KampongCham = lazy(() => import("./frontend/25Provice/KampongCham"));
@@ -170,6 +171,15 @@ const ProvinceRoute = () => {
     : <Navigate to="/distribution" replace />;
 };
 
+// Render one partner detail page while keeping the province route as its parent context.
+const ProvinceDetailRoute = () => {
+  const { provinceSlug, partnerId } = useParams();
+
+  return provincePages[provinceSlug]
+    ? <DetailProvince provinceSlug={provinceSlug} partnerId={partnerId} />
+    : <Navigate to="/distribution" replace />;
+};
+
 // Define the complete application route tree.
 const App = () => {
   return (
@@ -203,6 +213,7 @@ const App = () => {
           <Route path="/product-huawei/:id" element={<HuaweiProductRoute />} />
 
           <Route path="/distribution" element={<DistributionPage />} />
+          <Route path="/province/:provinceSlug/partner/:partnerId" element={<ProvinceDetailRoute />} />
           <Route path="/province/:provinceSlug" element={<ProvinceRoute />} />
 
           <Route path="/low-voltage" element={<LowVoltage />} />

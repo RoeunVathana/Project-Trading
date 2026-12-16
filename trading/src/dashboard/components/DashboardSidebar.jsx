@@ -28,6 +28,7 @@ const NAV_ICON_PATHS = {
   huawei: <><path d="M12 3v18M3 12h18" /><circle cx="12" cy="12" r="7" /><path d="m7 7 10 10M17 7 7 17" /></>,
   chintReferences: <><path d="M4 20V8l8-5 8 5v12" /><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01" /></>,
   huaweiReferences: <><circle cx="12" cy="12" r="8" /><path d="M4 12h16M12 4c2 2.2 3 4.8 3 8s-1 5.8-3 8c-2-2.2-3-4.8-3-8s1-5.8 3-8Z" /></>,
+  distributionPartners: <><path d="M4 20V8l8-5 8 5v12" /><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01" /></>,
   telegram: <><path d="m21 4-3 16-6-5-3 3v-5L21 4Z" /><path d="m3 11 18-7-9 11" /></>,
   inquiries: <><path d="M5 5h14v10H9l-4 4V5Z" /><path d="M8 9h8M8 12h5" /></>,
   users: <><circle cx="9" cy="8" r="3" /><path d="M3.5 20c.4-3.4 2.2-5 5.5-5s5.1 1.6 5.5 5M16 5.5a3 3 0 0 1 0 5.8M16 15c2.4.2 3.8 1.8 4.2 5" /></>,

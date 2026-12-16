@@ -39,6 +39,7 @@ const DashboardTopbar = ({
     huaweiPdfs: ["Huawei PDF library", "dashboard.search.huaweiPdfs"],
     telegram: ["Telegram support", "dashboard.search.telegram"],
     inquiries: ["technical inquiries", "dashboard.search.inquiries"],
+    distributionPartners: ["province projects", "dashboard.search.distributionPartners"],
     users: ["users", "dashboard.search.users"],
     permissions: ["staff permissions", "dashboard.search.permissions"],
   }[activeSection] || ["records", "dashboard.search.records"];

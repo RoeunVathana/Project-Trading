@@ -2,7 +2,7 @@
 export const RESOURCE_KEYS = [
   "machines", "categories", "gallery", "specs", "pdfs",
   "huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs",
-  "chintReferences", "huaweiReferences",
+  "chintReferences", "huaweiReferences", "distributionPartners",
   "telegram", "inquiries", "users",
 ];
 // Actions that an administrator can grant to staff users.
@@ -25,6 +25,7 @@ export const PERMISSION_OPTIONS = [
   ["huaweiPdfs", "Huawei PDFs"],
   ["chintReferences", "CHINT projects"],
   ["huaweiReferences", "Huawei projects"],
+  ["distributionPartners", "Province projects"],
   ["telegram", "Telegram Support"],
   ["inquiries", "Technical inquiries"],
 ].map(([resource, label]) => ({ resource, label }));
@@ -48,6 +49,35 @@ export const MACHINE_TYPE_OPTIONS = [
   { value: "Power Quality & Automation", label: "Power Quality & Automation" },
   { value: "Electricity Meter", label: "Electricity Meter" },
 ];
+
+// Keep the province selector limited to Cambodia's 25 provinces and capital.
+export const PROVINCE_OPTIONS = [
+  "Phnom Penh",
+  "Banteay Meanchey",
+  "Battambang",
+  "Kampong Cham",
+  "Kampong Chhnang",
+  "Kampong Speu",
+  "Kampong Thom",
+  "Kampot",
+  "Kandal",
+  "Kep",
+  "Koh Kong",
+  "Kratie",
+  "Mondulkiri",
+  "Oddar Meanchey",
+  "Pailin",
+  "Preah Vihear",
+  "Prey Veng",
+  "Pursat",
+  "Ratanakiri",
+  "Siem Reap",
+  "Preah Sihanouk",
+  "Stung Treng",
+  "Svay Rieng",
+  "Takeo",
+  "Tbong Khmum",
+].map((name) => ({ value: name, label: name }));
 
 // Shared field definitions for project-reference forms.
 const PROJECT_REFERENCE_FIELDS = [
@@ -164,6 +194,42 @@ const CHINT_REFERENCE_FIELDS = [
   { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
   { name: "isPublished", label: "Published", section: "Publishing", type: "boolean", defaultValue: true },
   { name: "imageFile", label: "Project image", section: "Publishing", type: "file", apiField: "image", accept: "image/*", requiredOnCreate: true, maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "image", currentLabel: "Open image" },
+];
+
+// Define the province project fields used by the project list and detail pages.
+const DISTRIBUTION_PARTNER_FIELDS = [
+  { name: "partnerCode", label: "Partner ID", section: "Project details", required: true, placeholder: "01" },
+  { name: "provinceName", label: "Province name", section: "Project details", type: "select", required: true, options: PROVINCE_OPTIONS },
+  { name: "name", label: "Partner name", section: "Project details", required: true, placeholder: "Partner One" },
+  { name: "projectType", label: "Project type", section: "Project details", required: true, placeholder: "Urban power distribution" },
+  { name: "projectFocus", label: "Project focus", section: "Project details", type: "textarea", rows: 3, placeholder: "Commercial and service-area projects." },
+  {
+    name: "status",
+    label: "Status",
+    section: "Project details",
+    type: "select",
+    required: true,
+    defaultValue: "active",
+    options: [
+      { value: "active", label: "Still have" },
+      { value: "closed", label: "Closed shop" },
+      { value: "moved", label: "Moved, stopped selling" },
+      { value: "unchecked", label: "Not checked" },
+    ],
+  },
+  { name: "representative", label: "Sales representative", section: "Partner details", required: true, placeholder: "L-Sara" },
+  { name: "representativeCode", label: "Representative code", section: "Partner details", placeholder: "L-Sara" },
+  { name: "address", label: "Address", section: "Location", required: true, placeholder: "Central market, service area" },
+  { name: "dateInstalled", label: "Date installed", section: "Location", type: "date" },
+  { name: "latitude", label: "Latitude", section: "Location", type: "number", min: -90, max: 90, placeholder: "11.5564" },
+  { name: "longitude", label: "Longitude", section: "Location", type: "number", min: -180, max: 180, placeholder: "104.9282" },
+  { name: "mapUrl", label: "Map URL", section: "Location", type: "url", placeholder: "https://maps.google.com/..." },
+  { name: "mainImageFile", label: "Main project image", section: "Media", type: "file", apiField: "image", accept: "image/*", maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, currentKey: "mainImage", currentLabel: "Open main image" },
+  { name: "galleryImageFiles", label: "Gallery image files", section: "Media", type: "file", apiField: "galleryImages", accept: "image/*", multiple: true, allowMultipleOnEdit: true, maxSize: UPLOAD_LIMITS.image.bytes, maxSizeLabel: UPLOAD_LIMITS.image.label, helpText: "Choose one or more image files. You can also paste image URLs below." },
+  { name: "galleryImages", label: "Gallery image URLs", section: "Media", type: "url-list", format: "url-list", rows: 4, placeholder: "https://example.com/photo-1.jpg\nhttps://example.com/photo-2.jpg", helpText: "Paste one image URL per line, or choose image files above." },
+  { name: "description", label: "Description", section: "Content", type: "textarea", rows: 4, placeholder: "Describe this province project." },
+  { name: "displayOrder", label: "Display order", section: "Publishing", type: "number", min: 0, defaultValue: 0 },
+  { name: "isPublished", label: "Published", section: "Publishing", type: "boolean", defaultValue: true },
 ];
 
 // Configure labels, endpoints, form fields, and table behavior per resource.
@@ -380,6 +446,16 @@ export const RESOURCE_CONFIG = {
     icon: "R",
     fields: HUAWEI_REFERENCE_FIELDS,
   },
+  distributionPartners: {
+    title: "Province Projects",
+    singular: "province project",
+    description: "Manage province partner records, project details, gallery images, and map locations.",
+    endpoint: "/api/distribution-partners",
+    listEndpoint: "/api/distribution-partners/manage",
+    batchUploads: false,
+    icon: "D",
+    fields: DISTRIBUTION_PARTNER_FIELDS,
+  },
   telegram: {
     title: "Telegram Support",
     singular: "Telegram support",
@@ -480,6 +556,7 @@ export const NAV_ITEMS = [
   },
   { key: "chintReferences", label: RESOURCE_CONFIG.chintReferences.title, icon: RESOURCE_CONFIG.chintReferences.icon },
   { key: "huaweiReferences", label: RESOURCE_CONFIG.huaweiReferences.title, icon: RESOURCE_CONFIG.huaweiReferences.icon },
+  { key: "distributionPartners", label: RESOURCE_CONFIG.distributionPartners.title, icon: RESOURCE_CONFIG.distributionPartners.icon },
   { key: "telegram", label: RESOURCE_CONFIG.telegram.title, icon: RESOURCE_CONFIG.telegram.icon },
   { key: "inquiries", label: RESOURCE_CONFIG.inquiries.title, icon: RESOURCE_CONFIG.inquiries.icon },
   { key: "users", label: RESOURCE_CONFIG.users.title, icon: RESOURCE_CONFIG.users.icon },
@@ -538,6 +615,9 @@ export const TABLE_COLUMNS = {
   huaweiReferences: [
     { key: "image", label: "Image" }, { key: "referenceCode", label: "Project ID" }, { key: "title", label: "Project" }, { key: "sector", label: "Sector" }, { key: "location", label: "Location" }, { key: "status", label: "Status" }, { key: "isPublished", label: "Published" }, { key: "displayOrder", label: "Order" },
   ],
+  distributionPartners: [
+    { key: "image", label: "Image" }, { key: "partnerCode", label: "Partner ID" }, { key: "name", label: "Partner" }, { key: "provinceName", label: "Province" }, { key: "projectType", label: "Project type" }, { key: "status", label: "Status" }, { key: "representative", label: "Sales rep" }, { key: "isPublished", label: "Published" },
+  ],
   telegram: [
     { key: "label", label: "Label" }, { key: "username", label: "Telegram username" }, { key: "isActive", label: "Active" }, { key: "displayOrder", label: "Order" },
   ],
@@ -566,6 +646,7 @@ export const emptyRecords = () => ({
   huaweiPdfs: [],
   chintReferences: [],
   huaweiReferences: [],
+  distributionPartners: [],
   telegram: [],
   inquiries: [],
 });

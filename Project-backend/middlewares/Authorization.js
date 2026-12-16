@@ -22,6 +22,7 @@ const PERMISSION_RESOURCES = Object.freeze([
   "huaweipdfs",
   "chintreferences",
   "huaweireferences",
+  "distributionpartners",
   "telegram",
   "inquiries",
 ]);
