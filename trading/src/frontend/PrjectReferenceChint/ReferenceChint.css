@@ -332,6 +332,11 @@
 .chint-standards span { color: #adb7c6; font-size: 20px; font-weight: 800; font-style: italic; line-height: 1.2; }
 .chint-standards span:first-child { color: #5095bf; font-size: 17px; font-style: normal; letter-spacing: -.04em; }
 
+:root[data-theme="light"] .chint-hubs { color: var(--chint-ink); }
+:root[data-theme="light"] .chint-hubs :is(h2, h3) { color: var(--chint-ink); }
+:root[data-theme="light"] .chint-hubs :is(.chint-hubs-intro, .chint-hub-service p) { color: var(--chint-muted); }
+:root[data-theme="light"] .chint-standards span:not(:first-child) { color: var(--chint-muted); }
+
 .chint-dialog { position: fixed; inset: 0; width: min(640px, calc(100% - 32px)); max-height: 88dvh; margin: auto; padding: 0; overflow: auto; border: 1px solid var(--chint-line); border-radius: 12px; background: var(--chint-panel); color: var(--chint-ink); box-shadow: 0 24px 90px rgb(0 0 0 / 35%); }
 .chint-dialog::backdrop { background: rgb(4 11 23 / 72%); backdrop-filter: blur(5px); }
 .chint-dialog-close { position: absolute; top: 12px; right: 12px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid rgb(255 255 255 / 35%); border-radius: 50%; background: #152339; color: #fff; }
