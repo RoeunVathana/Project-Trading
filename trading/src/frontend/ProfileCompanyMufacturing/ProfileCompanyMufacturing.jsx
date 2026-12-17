@@ -64,15 +64,17 @@ const factoryProductImages = [
 // Use one ordered list so intro, gallery, and product images share the same viewer.
 const factoryLightboxImages = [...factoryImages, ...factoryProductImages];
 
-// Factory videos are rendered with native browser playback controls.
+// Serve the actual Git LFS media objects directly so deployments that copy LFS
+// pointer files into the public folder still load the video binaries.
+const factoryVideoBaseUrl = "https://media.githubusercontent.com/media/RoeunVathana/Project-Trading/main/trading/public/factory";
 const factoryVideos = [
   {
-    src: "/factory/electrical-panel-v4.mp4",
+    src: `${factoryVideoBaseUrl}/electrical-panel-v4.mp4`,
     title: "Electrical panel production",
     titleKey: "factory.video.electricalPanel",
   },
   {
-    src: "/factory/factory-7.mp4",
+    src: `${factoryVideoBaseUrl}/factory-7.mp4`,
     title: "Factory production and facilities",
     titleKey: "factory.video.facilities",
   },
