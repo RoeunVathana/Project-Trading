@@ -188,8 +188,8 @@
 .factory-video-fallback a:hover { background: var(--factory-blue); color: #fff; }
 .factory-video-card figcaption { padding: 17px 21px 19px; background: var(--theme-surface-1); color: var(--factory-heading); font-size: 16px; font-weight: 650; }
 
-.factory-lightbox { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; background: rgb(3 8 15 / 84%); backdrop-filter: blur(8px); animation: factory-lightbox-in 220ms ease both; }
-.factory-lightbox__image { width: min(76vw, 1050px); height: min(82vh, 700px); border-radius: 18px; object-fit: contain; box-shadow: 0 26px 80px rgb(0 0 0 / 42%); }
+.factory-lightbox { position: fixed; z-index: 1300; inset: 0; display: grid; place-items: center; background: rgb(3 8 15 / 90%); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: factory-lightbox-in 220ms ease both; }
+.factory-lightbox__image { display: block; width: auto; height: auto; max-width: min(76vw, 1050px); max-height: min(82vh, 700px); border-radius: 18px; object-fit: contain; box-shadow: 0 26px 80px rgb(0 0 0 / 42%); }
 .factory-lightbox__image--next { animation: factory-image-next 420ms cubic-bezier(.16, 1, .3, 1) both; }
 .factory-lightbox__image--previous { animation: factory-image-previous 420ms cubic-bezier(.16, 1, .3, 1) both; }
 
@@ -260,8 +260,9 @@
   .factory-product-card,
   .factory-video-card { border-radius: 15px; }
   .factory-product-card { height: 245px; }
-  .factory-lightbox__image { width: 92vw; height: 70vh; }
-  .factory-lightbox__close { top: 18px; right: 18px; width: 49px; height: 49px; font-size: 34px; }
+  .factory-lightbox { padding: max(68px, calc(env(safe-area-inset-top) + 54px)) 12px max(38px, env(safe-area-inset-bottom)); }
+  .factory-lightbox__image { max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)); max-height: calc(100vh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); max-height: calc(100dvh - 122px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 12px; }
+  .factory-lightbox__close { top: max(14px, calc(env(safe-area-inset-top) + 10px)); right: max(14px, calc(env(safe-area-inset-right) + 10px)); width: 46px; height: 46px; font-size: 32px; }
   .factory-lightbox__arrow { width: 48px; height: 48px; font-size: 33px; }
   .factory-lightbox__arrow--left { left: 10px; }
   .factory-lightbox__arrow--right { right: 10px; }
