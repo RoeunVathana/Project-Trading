@@ -202,15 +202,20 @@
 .factory-lightbox__arrow { position: absolute; top: 50%; display: grid; width: 62px; height: 62px; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; font-size: 36px; font-weight: 300; line-height: 1; transform: translateY(-50%); }
 .factory-lightbox__arrow--left { left: clamp(16px, 4vw, 58px); }
 .factory-lightbox__arrow--right { right: clamp(16px, 4vw, 58px); }
-.factory-lightbox__close:hover,
-.factory-lightbox__arrow:hover { border-color: rgb(69 201 160 / 76%); background: linear-gradient(145deg, #0874e8, #1a5ed7); color: #fff; box-shadow: 0 14px 34px rgb(0 102 225 / 35%); }
-.factory-lightbox__close:hover { transform: scale(1.08) rotate(90deg); }
-.factory-lightbox__arrow:hover { transform: translateY(-50%) scale(1.1); }
+.factory-lightbox__close:active,
+.factory-lightbox__arrow:active { background: rgb(26 49 73 / 92%); }
 .factory-lightbox__close:active,
 .factory-lightbox__arrow:active { transform: scale(.96); }
 .factory-lightbox__arrow:active { transform: translateY(-50%) scale(.96); }
 .factory-lightbox__close:focus-visible,
 .factory-lightbox__arrow:focus-visible { outline: 3px solid rgb(69 201 160 / 76%); outline-offset: 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .factory-lightbox__close:hover,
+  .factory-lightbox__arrow:hover { border-color: rgb(69 201 160 / 76%); background: linear-gradient(145deg, #0874e8, #1a5ed7); color: #fff; box-shadow: 0 14px 34px rgb(0 102 225 / 35%); }
+  .factory-lightbox__close:hover { transform: scale(1.08) rotate(90deg); }
+  .factory-lightbox__arrow:hover { transform: translateY(-50%) scale(1.1); }
+}
 
 @media (max-width: 1080px) {
   .factory-intro__copy p { font-size: 17px; }
