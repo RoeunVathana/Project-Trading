@@ -491,6 +491,30 @@
   text-decoration: underline;
 }
 
+/* Give Khmer labels and partner details enough size and breathing room. */
+.province-page__eyebrow { font-size: .8rem; line-height: 1.45; }
+.province-page__hero-description { font-size: 1.08rem; line-height: 1.75; }
+.province-page__province-tag { font-size: .86rem; line-height: 1.55; }
+.province-page__representative-card h3 { font-size: 1.08rem; }
+.province-page__representative-card p { font-size: .82rem; line-height: 1.45; }
+.province-page__representative-card > span:not(.province-page__avatar) { font-size: .84rem; line-height: 1.5; }
+.province-page__representative-card small { font-size: .78rem; line-height: 1.5; }
+.province-page__partners-heading p { font-size: .96rem; line-height: 1.6; }
+.province-page__back-link { font-size: .88rem; }
+.province-page__filter { min-height: 2.35rem; font-size: .82rem; }
+.province-page__filter span { font-size: .76rem; }
+.province-page__pagination-button { min-width: 2.6rem; min-height: 2.6rem; font-size: .82rem; }
+.province-page__pagination-status { font-size: .82rem; }
+.province-page__partner-card { padding: 1.3rem; }
+.province-page__partner-card-topline > small { font-size: .76rem; line-height: 1.35; }
+.province-page__status { min-height: 1.65rem; padding: .32rem .65rem; font-size: .72rem; line-height: 1.25; }
+.province-page__photo-placeholder { font-size: .7rem; }
+.province-page__partner-card h3 { font-size: 1.25rem; line-height: 1.35; }
+.province-page__project-type { font-size: .84rem; line-height: 1.55; }
+.province-page__partner-card > strong { font-size: .92rem; line-height: 1.45; }
+.province-page__partner-card > p { font-size: .9rem; line-height: 1.7; }
+.province-page__detail-link { font-size: .86rem; line-height: 1.45; }
+
 @media (max-width: 820px) {
   .province-page__representative-grid,
   .province-page__partner-grid {
