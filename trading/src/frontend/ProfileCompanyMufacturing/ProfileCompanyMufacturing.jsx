@@ -322,9 +322,7 @@ const ProfileCompanyMufacturing = () => {
           role="dialog"
           aria-modal="true"
           aria-label={t("factory.imageViewer", "Factory image viewer")}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setActiveImage(null);
-          }}
+          onClick={(event) => event.stopPropagation()}
         >
           <button className="factory-lightbox__close" type="button" onClick={() => setActiveImage(null)} aria-label={t("factory.closeImageViewer", "Close image viewer")}>×</button>
           <button className="factory-lightbox__arrow factory-lightbox__arrow--left" type="button" onClick={showPreviousImage} aria-label={t("factory.previousImage", "Previous image")}>←</button>
