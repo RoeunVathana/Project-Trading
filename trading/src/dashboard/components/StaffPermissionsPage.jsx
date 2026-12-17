@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { PERMISSION_ACTIONS, PERMISSION_OPTIONS } from "../dashboardConfig";
 import { requestApi } from "../dashboardApi";
 import { displayAccountName } from "../dashboardUtils";
+import { useLanguage } from "../../frontend/components/LanguageContext";
 
 // Normalize saved permission names before comparing them with checkboxes.
 const normalizePermissions = (permissions) => (
@@ -36,6 +37,8 @@ const StaffPermissionsPage = ({
   onBackToUsers,
   onSaved,
 }) => {
+  const { translateText } = useLanguage();
+  const localizedText = (value) => translateText(value, value);
   // Exclude administrators because their access is always unrestricted.
   const staffUsers = useMemo(
     () => users.filter((user) => user.role !== "admin"),
@@ -118,12 +121,12 @@ const StaffPermissionsPage = ({
     <>
       <section className="dashboard-page-heading permissions-page-heading">
         <div>
-          <span className="dashboard-eyebrow">ACCESS CONTROL</span>
-          <h1>Staff permissions</h1>
-          <p>Choose which parts of the inventory workspace each staff member can manage.</p>
+          <span className="dashboard-eyebrow">{localizedText("ACCESS CONTROL")}</span>
+          <h1>{localizedText("Staff permissions")}</h1>
+          <p>{localizedText("Choose which parts of the inventory workspace each staff member can manage.")}</p>
         </div>
         <button type="button" className="dashboard-secondary-button" onClick={onBackToUsers}>
-          Back to users
+          {localizedText("Back to users")}
         </button>
       </section>
 
@@ -131,17 +134,17 @@ const StaffPermissionsPage = ({
         {!staffUsers.length ? (
           <div className="dashboard-permissions-empty">
             <span className="empty-state-mark">P</span>
-            <strong>No staff accounts yet</strong>
-            <p>Create a staff account first, then return here to assign access.</p>
+            <strong>{localizedText("No staff accounts yet")}</strong>
+            <p>{localizedText("Create a staff account first, then return here to assign access.")}</p>
             <button type="button" className="dashboard-primary-button" onClick={onBackToUsers}>
-              Go to users
+              {localizedText("Go to users")}
             </button>
           </div>
         ) : (
           <>
             <div className="dashboard-permissions-toolbar">
               <label className="dashboard-permissions-select">
-                <span>Staff member</span>
+                <span>{localizedText("Staff member")}</span>
                 <select
                   value={selectedUser?.id || ""}
                   onChange={(event) => onSelectedUserIdChange(event.target.value)}
@@ -154,7 +157,7 @@ const StaffPermissionsPage = ({
                 </select>
               </label>
               <div className="dashboard-permissions-user-meta">
-                <span>EDITING ACCESS FOR</span>
+                <span>{localizedText("EDITING ACCESS FOR")}</span>
                 <strong>{displayAccountName(selectedUser)}</strong>
                 <small>{selectedUser?.email}</small>
               </div>
@@ -164,28 +167,31 @@ const StaffPermissionsPage = ({
               <div className="dashboard-permissions-field">
                 <div className="dashboard-permissions-intro">
                   <div>
-                    <span className="dashboard-eyebrow">PERMISSION MATRIX</span>
-                    <strong>Select the actions this staff member may perform.</strong>
+                    <span className="dashboard-eyebrow">{localizedText("PERMISSION MATRIX")}</span>
+                    <strong>{localizedText("Select the actions this staff member may perform.")}</strong>
                   </div>
-                  <span>{permissions.length} permissions selected</span>
+                  <span>{permissions.length} {localizedText("permissions selected")}</span>
                 </div>
                 <div className="dashboard-permission-grid">
                   {PERMISSION_OPTIONS.map(({ resource, label }) => (
                     <fieldset className="dashboard-permission-group" key={resource}>
-                      <legend>{label}</legend>
+                      <legend>{localizedText(label)}</legend>
                       <div className="dashboard-permission-actions">
                         {PERMISSION_ACTIONS.map((action) => {
                           const permission = `${resource}:${action.value}`.toLowerCase();
+                          const actionLabel = localizedText(action.label);
+                          const resourceLabel = localizedText(label);
+                          const accessibleLabel = `${actionLabel} ${resourceLabel}`;
                           return (
                             <label key={permission} className="dashboard-permission-option">
                               <input
                                 type="checkbox"
-                                aria-label={`${action.label} ${label}`}
+                                aria-label={accessibleLabel}
                                 checked={hasPermission(resource, action.value)}
-                                title={`${action.label} ${label}`}
+                                title={accessibleLabel}
                                 onChange={(event) => togglePermission(resource, action.value, event.target.checked)}
                               />
-                              <span className="dashboard-permission-icon" title={`${action.label} ${label}`}>
+                              <span className="dashboard-permission-icon" title={accessibleLabel}>
                                 <PermissionIcon action={action.value} />
                               </span>
                             </label>
@@ -195,24 +201,24 @@ const StaffPermissionsPage = ({
                     </fieldset>
                   ))}
                 </div>
-                <small className="dashboard-field-hint">Administrators automatically have full access.</small>
+                <small className="dashboard-field-hint">{localizedText("Administrators automatically have full access.")}</small>
               </div>
 
               {(message || error) && (
                 <p className={`dashboard-permissions-message ${error ? "is-error" : ""}`} role={error ? "alert" : "status"}>
-                  {error || message}
+                  {localizedText(error || message)}
                 </p>
               )}
 
               <div className="dashboard-permissions-actions">
                 <button type="button" className="dashboard-secondary-button" onClick={applyViewOnlyPermissions} disabled={busy}>
-                  View only all
+                  {localizedText("View only all")}
                 </button>
                 <button type="button" className="dashboard-secondary-button" onClick={resetPermissions} disabled={busy}>
-                  Reset
+                  {localizedText("Reset")}
                 </button>
                 <button type="submit" className="dashboard-primary-button" disabled={busy}>
-                  {busy ? "Saving..." : "Save permissions"}
+                  {localizedText(busy ? "Saving..." : "Save permissions")}
                 </button>
               </div>
             </form>
