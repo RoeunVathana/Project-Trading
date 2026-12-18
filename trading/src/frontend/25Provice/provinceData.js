@@ -1,5 +1,7 @@
 // Keep shared province partner records separate from React components.
 // Use stable Unsplash image URLs for the project-photo presentation layer.
+import { API_BASE_URL } from "../../dashboard/dashboardApi";
+
 export const projectImages = [
   "https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=1200&q=80",
   "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
@@ -7,6 +9,111 @@ export const projectImages = [
   "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1200&q=80",
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80",
 ];
+
+// Keep backend media paths usable when the API returns a relative upload URL.
+const publicMediaUrl = (value) => {
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${API_BASE_URL}${String(value).startsWith("/") ? "" : "/"}${value}`;
+};
+
+// Convert nullable database coordinates into values that can safely be used by a map.
+const mapCoordinate = (value) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+// Normalize one dashboard record to the shape already consumed by province pages.
+export const normalizePartnerRecord = (record) => {
+  const provinceName = record.provinceName || record.province || "Province";
+  const provinceSlug = record.provinceSlug || toProvinceSlug(provinceName);
+  const galleryImages = Array.isArray(record.galleryImages)
+    ? record.galleryImages.map(publicMediaUrl).filter(Boolean)
+    : [];
+  const image = publicMediaUrl(record.mainImage || record.image || galleryImages[0]);
+  const latitude = mapCoordinate(record.latitude);
+  const longitude = mapCoordinate(record.longitude);
+
+  return {
+    ...record,
+    id: String(record.partnerCode || record.id),
+    backendId: record.id,
+    partnerCode: String(record.partnerCode || record.id),
+    province: provinceName,
+    provinceSlug,
+    statusLabel: record.statusLabel || STATUS_LABELS[record.status] || record.status,
+    image,
+    galleryImages,
+    latitude,
+    longitude,
+    mapUrl: record.mapUrl || "",
+    hasMap: Boolean(record.mapUrl || (latitude !== null && longitude !== null) || record.address),
+    isBackendRecord: true,
+  };
+};
+
+// Load the public province records created or edited in the dashboard.
+const fetchPartnerPage = async ({ provinceSlug = "", page = 1, limit = 100 } = {}, signal) => {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (provinceSlug) query.set("provinceSlug", provinceSlug);
+  const response = await fetch(`${API_BASE_URL}/api/distribution-partners?${query}`, { signal });
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Unable to load province partner records.");
+  }
+
+  return result;
+};
+
+// Load all pages for one province so a province can grow beyond the first API page.
+export const fetchProvinceRecords = async (provinceNameOrSlug, { signal } = {}) => {
+  const provinceProfile = getProvinceProfile(provinceNameOrSlug);
+  const provinceSlug = toProvinceSlug(provinceProfile.name);
+  const firstPage = await fetchPartnerPage({ provinceSlug, page: 1 }, signal);
+  const totalPages = firstPage.pagination?.totalPages || 1;
+  const remainingPages = await Promise.all(
+    Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => (
+      fetchPartnerPage({ provinceSlug, page: index + 2 }, signal)
+    )),
+  );
+
+  return [firstPage, ...remainingPages]
+    .flatMap((result) => Array.isArray(result.data) ? result.data : [])
+    .map(normalizePartnerRecord);
+};
+
+// Load all published province projects for cross-province representative cards.
+export const fetchAllProvinceRecords = async ({ signal } = {}) => {
+  const firstPage = await fetchPartnerPage({ page: 1 }, signal);
+  const totalPages = firstPage.pagination?.totalPages || 1;
+  const remainingPages = await Promise.all(
+    Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => (
+      fetchPartnerPage({ page: index + 2 }, signal)
+    )),
+  );
+
+  return [firstPage, ...remainingPages]
+    .flatMap((result) => Array.isArray(result.data) ? result.data : [])
+    .map(normalizePartnerRecord);
+};
+
+// Render a readable location while avoiding a duplicate province name when it is already in the address.
+export const formatPartnerAddress = (record) => {
+  const address = String(record?.address || "").trim();
+  const province = String(record?.province || record?.provinceName || "").trim();
+  if (!address) return province;
+  if (!province || address.toLowerCase().includes(province.toLowerCase())) return address;
+  return `${address}, ${province}`;
+};
+
+const STATUS_LABELS = {
+  active: "Still have",
+  closed: "Closed shop",
+  moved: "Moved, stopped selling",
+  unchecked: "Not checked",
+};
 
 export const partnerRecords = [
   {

@@ -1,7 +1,7 @@
 // Import state helpers and shared route links used by the province page.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { getProvinceProfile, getProvinceRecords } from "./provinceData";
+import { fetchProvinceRecords, formatPartnerAddress, getProvinceProfile, getProvinceRecords } from "./provinceData";
 import { useLanguage } from "../components/LanguageContext";
 import "./Province.css";
 
@@ -38,11 +38,25 @@ const ProvincePage = ({ provinceName }) => {
   // Resolve the page's province-specific project type and description.
   const provinceProfile = useMemo(() => getProvinceProfile(provinceName), [provinceName]);
 
-  // Load partner records with the selected province's project type and service areas.
-  const provinceRecords = useMemo(
+  // Keep the bundled records visible while the dashboard records are loading.
+  const fallbackRecords = useMemo(
     () => getProvinceRecords(provinceName),
     [provinceName],
   );
+  const [provinceRecords, setProvinceRecords] = useState(fallbackRecords);
+
+  // Replace the fallback records with the published records maintained in the dashboard.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProvinceRecords(provinceName, { signal: controller.signal })
+      .then(setProvinceRecords)
+      .catch((error) => {
+        if (error.name !== "AbortError") console.warn("Unable to load province partner records.", error);
+      });
+
+    return () => controller.abort();
+  }, [fallbackRecords, provinceName]);
 
   // Show all records or only records matching the selected status chip.
   const visibleRecords = useMemo(
@@ -184,7 +198,7 @@ const ProvincePage = ({ provinceName }) => {
                 <h3>{record.name}</h3>
                 <small className="province-page__project-type">{t(record.projectType)}</small>
                 <strong>{record.representative}</strong>
-                <p>{record.address}, {t(record.province)}</p>
+                <p>{t(formatPartnerAddress(record))}</p>
                 <Link className="province-page__detail-link" to={`/province/${record.provinceSlug}/partner/${record.id}`}>
                   {t("View on detail")} <span aria-hidden="true">→</span>
                 </Link>

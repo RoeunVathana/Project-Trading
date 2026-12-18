@@ -141,7 +141,7 @@
 
 .province-detail-page__photo-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(360px, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
   align-items: start;
   gap: 1.6rem;
 }
@@ -170,7 +170,7 @@
   width: 100%;
   min-width: 0;
   min-height: 0;
-  aspect-ratio: 2.35 / 1;
+  aspect-ratio: 16 / 9;
   border-radius: .6rem;
 }
 

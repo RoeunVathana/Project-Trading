@@ -1,7 +1,15 @@
 // Import the state helper and shared route links used by the detail page.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getProvinceProfile, getProvinceRecords, projectImages, toProvinceSlug } from "./provinceData";
+import {
+  fetchAllProvinceRecords,
+  fetchProvinceRecords,
+  formatPartnerAddress,
+  getProvinceProfile,
+  getProvinceRecords,
+  projectImages,
+  toProvinceSlug,
+} from "./provinceData";
 import { useLanguage } from "../components/LanguageContext";
 import "./DetailProvince.css";
 
@@ -23,16 +31,54 @@ const DetailProvince = ({ provinceName, provinceSlug, partnerId }) => {
   // Resolve the route first so every province detail page gets its own project data.
   const resolvedProvinceSlug = provinceSlug || toProvinceSlug(provinceName || "province");
   const provinceProfile = getProvinceProfile(resolvedProvinceSlug);
-  const provinceRecords = getProvinceRecords(resolvedProvinceSlug);
+  const fallbackProvinceRecords = getProvinceRecords(resolvedProvinceSlug);
+  const [provinceRecords, setProvinceRecords] = useState(fallbackProvinceRecords);
+  const [allPartnerRecords, setAllPartnerRecords] = useState([]);
+
+  // Read the published partner record created in the dashboard so map fields stay current.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchProvinceRecords(resolvedProvinceSlug, { signal: controller.signal })
+      .then(setProvinceRecords)
+      .catch((error) => {
+        if (error.name !== "AbortError") console.warn("Unable to load province partner detail.", error);
+      });
+
+    return () => controller.abort();
+  }, [fallbackProvinceRecords, resolvedProvinceSlug]);
+
+  // Load representative projects across provinces for the related-project section.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchAllProvinceRecords({ signal: controller.signal })
+      .then(setAllPartnerRecords)
+      .catch((error) => {
+        if (error.name !== "AbortError") console.warn("Unable to load related province projects.", error);
+      });
+
+    return () => controller.abort();
+  }, []);
+
   // Find the selected partner; the first record keeps the page usable for an old URL.
-  const selectedPartner = provinceRecords.find((record) => record.id === partnerId) || provinceRecords[0];
+  const selectedPartner = provinceRecords.find((record) => (
+    [record.id, record.backendId, record.partnerCode]
+      .some((value) => String(value) === String(partnerId))
+  )) || provinceRecords[0] || fallbackProvinceRecords[0];
   const resolvedProvinceName = provinceProfile.name || provinceName || formatProvinceName(provinceSlug);
   const selectedProvinceSlug = toProvinceSlug(resolvedProvinceName);
   const partnerStatus = t(selectedPartner.statusLabel);
-  const mapQuery = `${selectedPartner.address}, ${resolvedProvinceName}, Cambodia`;
-  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=11&output=embed`;
-  const mapExternalUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
-  const detailImages = [selectedPartner.image, ...projectImages]
+  const partnerAddress = formatPartnerAddress(selectedPartner);
+  const hasCoordinates = Number.isFinite(selectedPartner.latitude) && Number.isFinite(selectedPartner.longitude);
+  const mapQuery = hasCoordinates
+    ? `${selectedPartner.latitude},${selectedPartner.longitude}`
+    : `${partnerAddress}, Cambodia`;
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=${hasCoordinates ? 17 : 11}&output=embed`;
+  const mapExternalUrl = selectedPartner.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const detailImages = (selectedPartner.isBackendRecord
+    ? [selectedPartner.image, ...(selectedPartner.galleryImages || [])]
+    : [selectedPartner.image, ...projectImages])
     .filter((image, index, images) => image && images.indexOf(image) === index)
     .slice(0, 4);
   const [gallerySelection, setGallerySelection] = useState({ partnerId, imageIndex: 0 });
@@ -54,9 +100,13 @@ const DetailProvince = ({ provinceName, provinceSlug, partnerId }) => {
   };
 
   // Show other records assigned to the same sales representative below the map.
-  const otherPartners = provinceRecords
-    .filter((record) => record.representative === selectedPartner.representative && record.id !== selectedPartner.id)
-    .slice(0, 3);
+  const relatedRecords = allPartnerRecords.length ? allPartnerRecords : provinceRecords;
+  const otherPartners = relatedRecords
+    .filter((record) => record.representative === selectedPartner.representative)
+    .filter((record) => selectedPartner.backendId
+      ? record.backendId !== selectedPartner.backendId
+      : !(record.provinceSlug === selectedPartner.provinceSlug && record.id === selectedPartner.id))
+    .slice(0, 6);
 
   return (
     <main className="province-detail-page">
@@ -158,7 +208,7 @@ const DetailProvince = ({ provinceName, provinceSlug, partnerId }) => {
           <div className="province-detail-page__location-card">
             <p className="province-detail-page__field-label">{t("Address")}</p>
             <p className="province-detail-page__address">
-              {selectedPartner.address}, {t(resolvedProvinceName)}
+              {t(partnerAddress)}
             </p>
             <div className="province-detail-page__map-placeholder">
               <iframe
@@ -202,7 +252,7 @@ const DetailProvince = ({ provinceName, provinceSlug, partnerId }) => {
                 </div>
                 <h3>{record.name}</h3>
                 <strong>{record.representative}</strong>
-                <p>{record.address}, {t(resolvedProvinceName)}</p>
+                <p>{t(formatPartnerAddress(record))}</p>
                 <Link to={`/province/${selectedProvinceSlug}/partner/${record.id}`}>
                   {t("View on map")} <span aria-hidden="true">→</span>
                 </Link>
