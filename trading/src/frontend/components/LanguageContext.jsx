@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import { attributeDescriptor, rememberAppliedAttribute, rememberAttributeSource, rememberTextSource, siteValue, textDescriptor } from "../siteContent";
+import { SITE_EDITOR_KHMER } from "./siteEditorTranslations";
 
 // Share the active language and translation functions across the site.
 const LanguageContext = createContext(null);
@@ -440,8 +441,11 @@ const translateTextValue = (value, language) => {
   const leading = match?.[1] || "";
   const content = match?.[2] || value;
   const trailing = match?.[3] || "";
+  const itemCount = /^(\d+) items$/.exec(content.trim());
   const translated = PROVINCE_PROJECT_KHMER_OVERRIDES[content.trim()]
     || KHMER_TEXT_OVERRIDES[content.trim()]
+    || SITE_EDITOR_KHMER[content.trim()]
+    || (itemCount ? `${itemCount[1]} ធាតុ` : null)
     || generatedKhmerTranslations?.[content.trim()];
 
   return translated ? `${leading}${translated}${trailing}` : value;
@@ -642,6 +646,7 @@ const KHMER_TRANSLATIONS = {
   "dashboard.mainMenu": "ម៉ឺនុយចម្បង",
   "dashboard.search": "ស្វែងរក",
   "dashboard.profile": "ប្រវត្តិរូប",
+  "dashboard.accountMenu": "ម៉ឺនុយគណនី",
   "dashboard.signOut": "ចាកចេញ",
   "dashboard.inventoryManagement": "ការគ្រប់គ្រងសារពើភ័ណ្ឌ",
   "dashboard.apiAttention": "API ត្រូវការការយកចិត្តទុកដាក់",

@@ -2,8 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { requestApi } from '../dashboardApi';
 import { SITE_API_BASE_URL, replaceSiteRecords, siteRecords } from '../../frontend/siteContent';
 import PageDetailsEditor from './PageDetailsEditor';
+import SiteSectionsEditor from './SiteSectionsEditor';
+import HeroMediaEditor from './HeroMediaEditor';
+import FontLibrary from './FontLibrary';
 import { PROVINCE_OPTIONS } from '../dashboardConfig';
 import { HUAWEI_NAVBAR_PRODUCT_IMAGES } from '../../frontend/ProductHuawei/productAssets';
+import { useLanguage } from '../../frontend/components/LanguageContext';
 import './siteContentEditor.css';
 
 const pages = [
@@ -27,16 +31,33 @@ const pages = [
 const selectedRecord = (records, selected, language) => records.find((item) =>
   item.scope === selected?.scope && item.contentKey === selected?.contentKey
   && item.language === language);
+const fieldSummary = (item) => {
+  const value = String(item.value || '').trim().replace(/\s+/g, ' ');
+  if (!value) return '(Empty content)';
+  if (item.kind === 'image' || item.kind === 'media') {
+    try { return decodeURIComponent(new URL(value, window.location.origin).pathname.split('/').pop()) || item.label; }
+    catch { return value; }
+  }
+  return value;
+};
 
-export default function SiteContentEditor({ token, canUpdate, canDelete }) {
+export default function SiteContentEditor(props) {
+  const { language, setLanguage } = useLanguage();
   const [page, setPage] = useState('/');
-  const [routeInput, setRouteInput] = useState('/');
+  return <SiteContentEditorBody key={language} {...props} language={language} setLanguage={setLanguage} page={page} setPage={setPage} />;
+}
+
+function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machines = [], huaweiProducts = [], language, setLanguage, page, setPage }) {
+  const { translateText } = useLanguage();
+  const [routeInput, setRouteInput] = useState(page);
   const [previewVersion, setPreviewVersion] = useState(0);
-  const [language, setLanguage] = useState('en');
   const [records, setRecords] = useState([]);
   const [fields, setFields] = useState([]);
-  const [fieldType, setFieldType] = useState('image');
+  const [inventoryLoaded, setInventoryLoaded] = useState(false);
+  const [fieldType, setFieldType] = useState('text');
   const [fieldSearch, setFieldSearch] = useState('');
+  const [activeTab, setActiveTab] = useState('content');
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const [selected, setSelected] = useState(null);
   const [value, setValue] = useState('');
   const [fontFamily, setFontFamily] = useState('system');
@@ -46,6 +67,11 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const frameRef = useRef(null);
+  const selectedPanelRef = useRef(null);
+
+  useEffect(() => {
+    if (selected) selectedPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [selected]);
 
   const refresh = useCallback(async () => {
     const result = await requestApi('/api/site-content', { token });
@@ -61,11 +87,11 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
       if (!active) return;
       setRecords(result.data || []);
       replaceSiteRecords(result.data || []);
-      setFontFamily(result.data?.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === 'en')?.value || 'system');
+      setFontFamily(result.data?.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === language)?.value || (language === 'km' ? 'khmer' : 'system'));
       setBaseSize(result.data?.find((item) => item.scope === 'global' && item.contentKey === 'baseSize')?.value || '16');
     }).catch((error) => { if (active) setNotice(error.message); });
     return () => { active = false; };
-  }, [token]);
+  }, [token, language]);
 
   useEffect(() => {
     const receive = (event) => {
@@ -73,14 +99,18 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
       if (event.data?.type === 'site-content-route') {
         setPage(event.data.path);
         setRouteInput(event.data.path);
+        setFields([]);
+        setInventoryLoaded(false);
         return;
       }
       if (event.data?.type === 'site-content-inventory') {
         setFields(event.data.fields || []);
+        setInventoryLoaded(true);
         return;
       }
       if (event.data?.type !== 'site-content-select') return;
       const item = event.data;
+      setActiveTab('content');
       setSelected(item);
       setValue(selectedRecord(siteRecords(), item, item.kind === 'text' || item.kind === 'attribute' ? language : 'all')?.value ?? item.value);
       setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
@@ -89,18 +119,45 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [language]);
+  }, [language, setPage]);
 
   const currentLanguage = selected && ['text', 'attribute'].includes(selected.kind) ? language : 'all';
   const existing = selectedRecord(records, selected, currentLanguage);
+  const hasUnsavedChanges = Boolean(selected && value !== (existing?.value ?? selected.value ?? ''));
+  const canPreviewDraft = selected && ['text', 'attribute'].includes(selected.kind);
+  useEffect(() => {
+    const target = frameRef.current?.contentWindow;
+    if (!target) return undefined;
+    const draft = hasUnsavedChanges && canPreviewDraft
+      ? { scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, value }
+      : null;
+    target.postMessage({ type: 'site-content-draft', draft }, window.location.origin);
+    return () => target.postMessage({ type: 'site-content-draft', draft: null }, window.location.origin);
+  }, [selected, value, currentLanguage, hasUnsavedChanges, canPreviewDraft]);
   const existingFontSize = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontSize` }, 'all');
   const existingFontWeight = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontWeight` }, 'all');
+  const existingVisibility = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@hidden` }, 'all');
   const existingFamily = records.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === language);
   const existingBaseSize = records.find((item) => item.scope === 'global' && item.contentKey === 'baseSize');
   const pageEdits = records.filter((item) =>
     [page, 'navbar', 'footer'].includes(item.scope)
     && ['all', language].includes(item.language)
-    && !['setting', 'style'].includes(item.kind));
+    && !['setting', 'style', 'section', 'visibility'].includes(item.kind));
+  const hiddenEdits = records.filter((item) => [page, 'navbar', 'footer'].includes(item.scope)
+    && item.kind === 'visibility' && item.value === 'true');
+  const chintProductPages = useMemo(() => machines.filter((item) => item?.id != null)
+    .map((item) => [`/product/${encodeURIComponent(item.id)}`, `${item.name || 'CHINT product'}${item.model ? ` · ${item.model}` : ''}`])
+    .sort((left, right) => left[1].localeCompare(right[1])), [machines]);
+  const huaweiProductPages = useMemo(() => huaweiProducts.filter((item) => item?.id != null)
+    .map((item) => [`/product-huawei/${encodeURIComponent(item.id)}`, `${item.productName || 'Huawei product'}${item.modelCode ? ` · ${item.modelCode}` : ''}`])
+    .sort((left, right) => left[1].localeCompare(right[1])), [huaweiProducts]);
+  const pagePath = page.split('?')[0];
+  const pageChoice = pages.some(([path]) => path === page) ? page
+    : /^\/product\/[^/]+$/.test(pagePath) ? 'chint-detail'
+      : /^\/product-huawei\/[^/]+\/downloads$/.test(pagePath) ? 'huawei-downloads'
+        : /^\/product-huawei\/[^/]+$/.test(pagePath) ? 'huawei-detail' : 'custom';
+  const currentProductPages = pageChoice === 'chint-detail' ? chintProductPages : huaweiProductPages;
+  const productPageFor = (path) => pageChoice === 'huawei-downloads' ? `${path}/downloads` : path;
   const fieldsByType = (kind) => fields.filter((item) => kind === 'image'
     ? item.kind === 'image' : kind === 'text'
       ? ['text', 'attribute'].includes(item.kind) : ['link', 'media'].includes(item.kind));
@@ -113,6 +170,11 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
     return url.pathname + url.search;
   }, [page, language]);
 
+  useEffect(() => {
+    if (page === '/') frameRef.current?.contentWindow?.postMessage(
+      { type: 'site-hero-slide', index: heroSlideIndex }, window.location.origin);
+  }, [page, heroSlideIndex]);
+
   const run = async (work, message) => {
     setBusy(true);
     setNotice('');
@@ -121,7 +183,8 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
       await refresh();
       setPreviewVersion((version) => version + 1);
       setNotice(message);
-    } catch (error) { setNotice(error.message); }
+      return true;
+    } catch (error) { setNotice(error.message); return false; }
     finally { setBusy(false); }
   };
   const save = (payload) => requestApi('/api/site-content', { method: 'PUT', token, body: payload });
@@ -133,66 +196,106 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
       url.searchParams.delete('cmsPreview');
       setPage(url.pathname + url.search);
       setFields([]);
+      setInventoryLoaded(false);
       setSelected(null);
       setPreviewVersion((version) => version + 1);
       setNotice('');
     } catch { setNotice('Enter a valid public site path beginning with /.'); }
   };
+  const selectPage = (nextPage) => {
+    if (nextPage === 'custom') return;
+    const productOptions = nextPage === 'chint-detail' ? chintProductPages : huaweiProductPages;
+    const route = nextPage === 'chint-detail' ? productOptions[0]?.[0]
+      : nextPage === 'huawei-detail' ? productOptions[0]?.[0]
+        : nextPage === 'huawei-downloads' && productOptions[0]?.[0] ? `${productOptions[0][0]}/downloads` : nextPage;
+    if (!route || ['chint-detail', 'huawei-detail', 'huawei-downloads'].includes(route)) {
+      setNotice('No products are available in this catalog yet.');
+      return;
+    }
+    setPage(route); setRouteInput(route); setSelected(null); setFields([]); setInventoryLoaded(false); setNotice('');
+  };
 
   return <section className="site-editor">
     <header className="site-editor-header">
-      <div><span className="site-editor-kicker">WEBSITE CONTENT</span><h1>Page editor</h1>
-        <p>Choose any text, image, or cover from the page content list, or click it in the preview. Shift-click to use menus and reveal carousel slides.</p></div>
+      <div><span className="site-editor-kicker">WEBSITE CONTENT</span><h1>Edit your website</h1>
+        <p>Choose a page, select an item in the preview or list, and save your change.</p></div>
     </header>
     <div className="site-editor-toolbar">
-      <label>Page<select value={pages.some(([path]) => path === page) ? page : 'custom'} onChange={(event) => {
-        if (event.target.value === 'custom') return;
-        setPage(event.target.value); setRouteInput(event.target.value); setSelected(null); setFields([]);
-      }}>
+      <label>Page<select value={pageChoice} onChange={(event) => selectPage(event.target.value)}>
         {pages.map(([path, label]) => <option key={path} value={path}>{label}</option>)}
+        <optgroup label="Product detail pages">
+          <option value="chint-detail">CHINT product detail</option>
+          <option value="huawei-detail">Huawei product detail</option>
+          <option value="huawei-downloads">Huawei product downloads</option>
+        </optgroup>
         <option value="custom">Custom route</option>
       </select></label>
-      <label>Public route<input value={routeInput} onChange={(event) => setRouteInput(event.target.value)} placeholder="/product/123" /></label>
-      <button type="button" onClick={openRoute}>Open route</button>
-      <label>Text language<select value={language} onChange={(event) => {
-        const next = event.target.value;
-        setLanguage(next);
-        setFields([]);
-        setFontFamily(records.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === next)?.value || (next === 'km' ? 'khmer' : 'system'));
-        if (selected) setValue(selectedRecord(records, selected, ['text', 'attribute'].includes(selected.kind) ? next : 'all')?.value ?? selected.value);
-      }}>
+      <label>Language<select value={language} onChange={(event) => setLanguage(event.target.value)}>
         <option value="en">English</option><option value="km">Khmer</option>
       </select></label>
+      {['chint-detail', 'huawei-detail', 'huawei-downloads'].includes(pageChoice) && <label className="site-editor-product-picker">{pageChoice === 'chint-detail' ? 'CHINT product' : 'Huawei product'}
+        <select value={pagePath} onChange={(event) => {
+          const route = event.target.value;
+          setPage(route); setRouteInput(route); setSelected(null); setFields([]); setInventoryLoaded(false); setNotice('');
+        }}>
+          {!currentProductPages.some(([path]) => productPageFor(path) === pagePath) && <option value={pagePath}>Current product</option>}
+          {currentProductPages.map(([path, label]) => <option key={path} value={productPageFor(path)}>{label}</option>)}
+        </select>
+      </label>}
+      <details className="site-editor-route-details"><summary>Open a specific page URL</summary>
+        <div className="site-editor-route-input"><label>Public route<input value={routeInput} onChange={(event) => setRouteInput(event.target.value)} placeholder="/product/123" /></label>
+          <button type="button" onClick={openRoute}>Open page</button></div>
+      </details>
     </div>
     {notice && <p className="site-editor-notice" role="status">{notice}</p>}
     <div className="site-editor-grid">
-      <div className="site-editor-preview"><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" /></div>
+      <div className="site-editor-preview"><div className="site-editor-preview-label"><span className="site-editor-preview-dot" />Live preview · Dark by default {hasUnsavedChanges && canPreviewDraft && <span className="site-editor-preview-badge">Unsaved preview</span>}<span>{page}</span></div><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" onLoad={() => {
+        if (page === '/') frameRef.current?.contentWindow?.postMessage(
+          { type: 'site-hero-slide', index: heroSlideIndex }, window.location.origin);
+      }} /></div>
       <div className="site-editor-controls">
-        <PageDetailsEditor key={`${page}:${language}`} page={page} language={language} records={records} token={token}
-          run={run} save={save} deleteRecord={deleteRecord} canUpdate={canUpdate} canDelete={canDelete} busy={busy} />
-        <section className="site-editor-card">
-          <h2>Page content</h2>
-          <p>Every rendered text item, image, cover, and link on the selected page appears here. Use the preview controls to show other carousel slides and hidden menus.</p>
+        <div className="site-editor-main-tabs" role="tablist" aria-label="Website editor tools" onKeyDown={(event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          const tabs = ['content', 'sections', 'settings'];
+          const index = tabs.indexOf(activeTab);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+            : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          event.preventDefault();
+          setActiveTab(tabs[next]);
+          event.currentTarget.querySelectorAll('[role="tab"]')[next]?.focus();
+        }}>
+          <button type="button" role="tab" id="site-editor-tab-content" aria-selected={activeTab === 'content'} aria-controls="site-editor-panel-content" tabIndex={activeTab === 'content' ? 0 : -1} className={activeTab === 'content' ? 'is-active' : ''} onClick={() => setActiveTab('content')}>Edit content</button>
+          <button type="button" role="tab" id="site-editor-tab-sections" aria-selected={activeTab === 'sections'} aria-controls="site-editor-panel-sections" tabIndex={activeTab === 'sections' ? 0 : -1} className={activeTab === 'sections' ? 'is-active' : ''} onClick={() => setActiveTab('sections')}>Add sections</button>
+          <button type="button" role="tab" id="site-editor-tab-settings" aria-selected={activeTab === 'settings'} aria-controls="site-editor-panel-settings" tabIndex={activeTab === 'settings' ? 0 : -1} className={activeTab === 'settings' ? 'is-active' : ''} onClick={() => setActiveTab('settings')}>Page settings</button>
+        </div>
+        <div className="site-editor-tab-panel" id="site-editor-panel-content" role="tabpanel" aria-labelledby="site-editor-tab-content" hidden={activeTab !== 'content'}>
+        {page === '/' && <HeroMediaEditor slideIndex={heroSlideIndex} setSlideIndex={setHeroSlideIndex}
+          records={records} token={token} run={run} save={save} deleteRecord={deleteRecord}
+          canUpdate={canUpdate} canDelete={canDelete} busy={busy} />}
+        <section className="site-editor-card site-editor-content-list">
+          <div className="site-editor-card-heading"><div><span className="site-editor-kicker">STEP 1</span><h2>Choose content</h2></div><span className="site-editor-count">{fields.length} items</span></div>
+          <p>Pick an item below or click it in the preview.</p>
           <div className="site-editor-field-tabs">
-            <button type="button" className={fieldType === 'image' ? 'is-active' : ''} onClick={() => setFieldType('image')}>Images & covers ({fieldsByType('image').length})</button>
-            <button type="button" className={fieldType === 'text' ? 'is-active' : ''} onClick={() => setFieldType('text')}>Text ({fieldsByType('text').length})</button>
-            <button type="button" className={fieldType === 'other' ? 'is-active' : ''} onClick={() => setFieldType('other')}>Links & media ({fieldsByType('other').length})</button>
+            <button type="button" className={fieldType === 'image' ? 'is-active' : ''} onClick={() => setFieldType('image')}><span>Images & covers</span> ({fieldsByType('image').length})</button>
+            <button type="button" className={fieldType === 'text' ? 'is-active' : ''} onClick={() => setFieldType('text')}><span>Text</span> ({fieldsByType('text').length})</button>
+            <button type="button" className={fieldType === 'other' ? 'is-active' : ''} onClick={() => setFieldType('other')}><span>Links & media</span> ({fieldsByType('other').length})</button>
           </div>
-          <label>Find content<input value={fieldSearch} onChange={(event) => setFieldSearch(event.target.value)} placeholder="Search this page" /></label>
+          <label>Find content<div className="site-editor-search"><input value={fieldSearch} onChange={(event) => setFieldSearch(event.target.value)} placeholder="Search this page" />{fieldSearch && <button type="button" className="site-editor-secondary" onClick={() => setFieldSearch('')} aria-label="Clear search">Clear</button>}</div></label>
           <div className="site-editor-field-list">
-            {filteredFields.length ? filteredFields.map((item) => <button type="button" className="site-editor-field-item" key={`${item.scope}:${item.contentKey}`} onClick={() => {
+            {filteredFields.length ? filteredFields.map((item) => <button type="button" className={`site-editor-field-item ${selected?.scope === item.scope && selected?.contentKey === item.contentKey ? 'is-selected' : ''}`} key={`${item.scope}:${item.contentKey}`} onClick={() => {
               setSelected({ ...item, tag: item.label });
               setValue(selectedRecord(siteRecords(), item, ['text', 'attribute'].includes(item.kind) ? language : 'all')?.value ?? item.value);
               setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
               setElementFontWeight(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontWeight` }, 'all')?.value || '');
             }}>
               {item.kind === 'image' && <img src={item.value?.startsWith('/image/') ? `${SITE_API_BASE_URL}${item.value}` : item.value} alt="" loading="lazy" />}
-              <span><strong>{item.label}</strong><small>{item.value || '(empty)'}</small></span>
-            </button>) : <p>{fields.length ? 'No matching items.' : 'Loading page content...'}</p>}
+              <span><strong title={String(item.value || '')}>{fieldSummary(item)}{selectedRecord(records, { ...item, contentKey: `${item.path}@hidden` }, 'all') && <em className="site-editor-hidden-badge">Removed</em>}</strong><small>{item.kind} · {item.label}</small></span><span className="site-editor-field-chevron" aria-hidden="true">›</span>
+            </button>) : <p>{!inventoryLoaded ? 'Loading page content...'
+              : fieldSearch ? 'No matching items.' : 'No items in this category.'}</p>}
           </div>
         </section>
-        <section className="site-editor-card">
-          <h2>Selected content</h2>
+        <section className="site-editor-card site-editor-selected-content" ref={selectedPanelRef}>
+          <div className="site-editor-card-heading"><div><span className="site-editor-kicker">STEP 2</span><h2>Edit selected item</h2></div>{selected && <button type="button" className="site-editor-secondary" onClick={() => setSelected(null)}>Close</button>}</div>
           {selected ? <>
             <p className="site-editor-context">{selected.scope} · {selected.tag?.toLowerCase()} · {selected.kind}</p>
             <label>Value<textarea rows={selected.kind === 'text' ? 6 : 3} value={value} onChange={(event) => setValue(event.target.value)} /></label>
@@ -208,11 +311,18 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
               }, 'Image uploaded and saved.');
             }} /></label>}
             <div className="site-editor-actions">
-              <button type="button" disabled={!canUpdate || busy} onClick={() => run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), 'Content saved.')}>Save content</button>
-              {existing && <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existing.id), 'Original content restored.')}>Restore original</button>}
+              <button type="button" disabled={!canUpdate || busy || !hasUnsavedChanges} onClick={() => run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), existing ? 'Content updated.' : 'Content override created.')}>Save changes</button>
+              <span className={`site-editor-save-status${hasUnsavedChanges ? ' is-dirty' : ''}`}>{hasUnsavedChanges ? canPreviewDraft ? 'Preview only — save to publish' : 'Unsaved changes' : existing ? 'Saved' : 'No changes yet'}</span>
+              {existing && <button type="button" className="site-editor-danger" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existing.id), 'Original content restored.')}>Remove edit</button>}
+              {existingVisibility
+                ? <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existingVisibility.id), 'Element restored to the page.')}>Restore to page</button>
+                : <button type="button" className="site-editor-danger" disabled={!canUpdate || busy} onClick={async () => {
+                  if (!window.confirm(translateText('Remove this element from the public page? You can restore it later.'))) return;
+                  const success = await run(() => save({ scope: selected.scope, contentKey: `${selected.path}@hidden`, language: 'all', kind: 'visibility', value: 'true' }), 'Element removed from the page.');
+                  if (success) setSelected(null);
+                }}>Remove from page</button>}
             </div>
-            {selected.kind !== 'image' && <><hr />
-            <h3>Font style for this element</h3>
+            {selected.kind !== 'image' && <details className="site-editor-advanced"><summary>Text appearance</summary><div className="site-editor-advanced-body">
             <div className="site-editor-inline">
               <label>Size in pixels<input type="number" min="8" max="120" value={elementFontSize} onChange={(event) => setElementFontSize(event.target.value)} placeholder="Inherited" /></label>
               <label>Weight<select value={elementFontWeight} onChange={(event) => setElementFontWeight(event.target.value)}><option value="">Inherited</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label>
@@ -220,18 +330,34 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
             <button type="button" disabled={!canUpdate || busy || !elementFontSize && !elementFontWeight} onClick={() => run(async () => {
               if (elementFontSize) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontSize`, language: 'all', kind: 'style', value: `${elementFontSize}px` });
               if (elementFontWeight) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontWeight`, language: 'all', kind: 'style', value: elementFontWeight });
-            }, 'Font style saved.')}>Save font style</button></>}
+            }, 'Font style saved.')}>Save font style</button>
             {(existingFontSize || existingFontWeight) && <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(async () => {
               if (existingFontSize) await deleteRecord(existingFontSize.id);
               if (existingFontWeight) await deleteRecord(existingFontWeight.id);
               setElementFontSize(''); setElementFontWeight('');
             }, 'Original font style restored.')}>Restore font style</button>}
-          </> : <p>Click a text item or image in the preview to select it.</p>}
+            </div></details>}
+          </> : <p className="site-editor-empty">Select an item above or click one in the preview.</p>}
         </section>
-        <section className="site-editor-card">
+        </div>
+        <div className="site-editor-tab-panel" id="site-editor-panel-sections" role="tabpanel" aria-labelledby="site-editor-tab-sections" hidden={activeTab !== 'sections'}>
+        <SiteSectionsEditor key={`${page}:${language}`} page={page} language={language} records={records} token={token}
+          run={run} save={save} deleteRecord={deleteRecord} canCreate={canCreate} canUpdate={canUpdate}
+          canDelete={canDelete} busy={busy} />
+        </div>
+        <div className="site-editor-tab-panel" id="site-editor-panel-settings" role="tabpanel" aria-labelledby="site-editor-tab-settings" hidden={activeTab !== 'settings'}>
+        <PageDetailsEditor key={`${page}:${language}`} page={page} language={language} records={records} token={token}
+          run={run} save={save} deleteRecord={deleteRecord} canUpdate={canUpdate} canDelete={canDelete} busy={busy} />
+        <section className="site-editor-card site-editor-typography">
           <h2>Site typography</h2>
-          <label>Font family for {language === 'km' ? 'Khmer' : 'English'}<select value={fontFamily} onChange={(event) => setFontFamily(event.target.value)}>
+          <label><span>Font family for</span> {language === 'km' ? 'Khmer' : 'English'}<select value={fontFamily} onChange={(event) => setFontFamily(event.target.value)}>
             <option value="system">System sans</option><option value="inter">Inter / Noto Sans</option><option value="serif">Georgia serif</option><option value="khmer">Kantumruy Pro</option>
+            {records.filter((item) => item.kind === 'font' && item.scope === 'global' && item.language === 'all').map((item) => {
+              try {
+                const font = JSON.parse(item.value);
+                return <option key={item.id} value={`custom:${item.contentKey.slice('font:'.length)}`}>{font.name}</option>;
+              } catch { return null; }
+            })}
           </select></label>
           <label>Base font size<input type="number" min="12" max="24" value={baseSize} onChange={(event) => setBaseSize(event.target.value)} /></label>
           <button type="button" disabled={!canUpdate || busy} onClick={() => run(async () => {
@@ -247,7 +373,10 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
             setBaseSize('16');
           }, 'Default base size restored.')}>Restore base size</button>}
         </section>
-        <section className="site-editor-card">
+        <FontLibrary records={records} token={token} run={run} save={save} deleteRecord={deleteRecord}
+          canCreate={canCreate} canUpdate={canUpdate} canDelete={canDelete} busy={busy}
+          selectedFont={fontFamily} setSelectedFont={setFontFamily} language={language} />
+        <section className="site-editor-card site-editor-saved">
           <h2>Saved edits on this page</h2>
           {pageEdits.length ? <div className="site-editor-saved-list">{pageEdits.map((item) => <button type="button" className="site-editor-saved-item" key={item.id} onClick={() => {
             const path = item.contentKey.split(/#text|@/)[0];
@@ -255,7 +384,16 @@ export default function SiteContentEditor({ token, canUpdate, canDelete }) {
             setValue(item.value);
           }}><strong>{item.scope} · {item.kind} · {item.language}</strong><span>{item.value || '(empty)'}</span></button>)}</div> : <p>No saved edits for this page yet.</p>}
         </section>
+        {hiddenEdits.length > 0 && <section className="site-editor-card site-editor-hidden-list">
+          <h2>Removed from page</h2>
+          <p>These built-in elements are hidden on the public site. Restore any element here.</p>
+          <div className="site-editor-section-list">{hiddenEdits.map((item) => <div className="site-editor-section-row" key={item.id}>
+            <div><span>{item.scope}</span><strong>{item.contentKey.replace('@hidden', '')}</strong></div>
+            <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(item.id), 'Element restored to the page.')}>Restore</button>
+          </div>)}</div>
+        </section>}
         <p className="site-editor-hint">Product, project, partner, and support records remain editable in their dedicated dashboard sections. Open detail routes here to edit surrounding page text and styling.</p>
+        </div>
       </div>
     </div>
   </section>;

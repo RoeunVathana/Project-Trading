@@ -13,9 +13,12 @@ import {
 const ThemeContext = createContext(null);
 // Use one stable browser-storage key for the user's theme choice.
 const THEME_STORAGE_KEY = "efs-machine-theme";
+const isEditorPreview = () => new URLSearchParams(window.location.search).has("cmsPreview");
 
 // Read the saved theme or return the default dark theme.
 const readSavedTheme = () => {
+  // Website editor previews always start in dark mode, independently of the dashboard theme.
+  if (isEditorPreview()) return "dark";
   try {
     // Read the previously selected theme from localStorage.
     const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -46,11 +49,13 @@ export const ThemeProvider = ({ children }) => {
     // Tell the browser which native color scheme to use.
     document.documentElement.style.colorScheme = theme;
 
-    try {
-      // Persist the user's theme choice for the next visit.
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // The selected theme still applies for this session if storage is unavailable.
+    if (!isEditorPreview()) {
+      try {
+        // Persist the user's theme choice for the next visit.
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // The selected theme still applies for this session if storage is unavailable.
+      }
     }
   }, [theme]);
 

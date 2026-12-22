@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from './LanguageContext';
 import { useTheme } from './ThemeContext';
-import { SITE_API_BASE_URL, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, rememberAppliedAttribute, siteRecords, siteValue, textDescriptor } from '../siteContent';
+import { SITE_API_BASE_URL, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, rememberAppliedAttribute, setSitePreviewDraft, siteRecords, siteValue, textDescriptor } from '../siteContent';
 
 const fontFamilies = {
   system: 'system-ui, sans-serif',
@@ -63,6 +63,9 @@ const applyStyles = (root) => {
   root.querySelectorAll('*').forEach((element) => {
     const location = elementPath(element);
     if (!location) return;
+    if (siteValue({ ...location, contentKey: `${location.path}@hidden` }, 'all') === 'true') {
+      element.style.display = 'none';
+    }
     const fontSize = siteValue({ ...location, contentKey: `${location.path}@style:fontSize` }, 'all');
     const fontWeight = siteValue({ ...location, contentKey: `${location.path}@style:fontWeight` }, 'all');
     if (fontSize) element.style.fontSize = fontSize;
@@ -120,10 +123,38 @@ const applyTypography = (language) => {
   const root = document.documentElement;
   const family = siteValue({ scope: 'global', contentKey: 'fontFamily' }, language);
   const size = siteValue({ scope: 'global', contentKey: 'baseSize' }, 'all');
-  if (fontFamilies[family]) {
-    root.style.setProperty('--font-family', fontFamilies[family]);
-    root.style.setProperty('--font-display', fontFamilies[family]);
-    if (language === 'km') root.style.setProperty('--font-family-khmer', fontFamilies[family]);
+  const managedFonts = siteRecords().filter((record) => record.kind === 'font' && record.scope === 'global');
+  const faces = managedFonts.flatMap((record) => {
+    try {
+      const metadata = JSON.parse(record.value);
+      const id = record.contentKey.slice('font:'.length);
+      const format = metadata.url.match(/\.(woff2?|ttf|otf)$/i)?.[1]?.toLowerCase();
+      const formatName = format === 'woff2' ? 'woff2' : format === 'woff' ? 'woff' : format === 'otf' ? 'opentype' : 'truetype';
+      if (!/^font:[0-9a-f-]{36}$/i.test(record.contentKey) || !metadata.name || !/^\/site-font\/[a-f0-9-]+\.(woff2?|ttf|otf)$/i.test(metadata.url)) return [];
+      return [`@font-face{font-family:${JSON.stringify(`SiteFont-${id}`)};src:url(${JSON.stringify(`${SITE_API_BASE_URL}${metadata.url}`)}) format(${JSON.stringify(formatName)});font-style:normal;font-weight:400;font-display:swap}`];
+    } catch { return []; }
+  });
+  let fontFaceStyle = document.getElementById('site-managed-font-faces');
+  if (faces.length) {
+    if (!fontFaceStyle) {
+      fontFaceStyle = document.createElement('style');
+      fontFaceStyle.id = 'site-managed-font-faces';
+      document.head.appendChild(fontFaceStyle);
+    }
+    const rules = faces.join('\n');
+    if (fontFaceStyle.textContent !== rules) fontFaceStyle.textContent = rules;
+  } else fontFaceStyle?.remove();
+
+  let selectedFamily = fontFamilies[family];
+  if (typeof family === 'string' && family.startsWith('custom:')) {
+    const customId = family.slice('custom:'.length);
+    const registered = managedFonts.some((record) => record.contentKey === `font:${customId}`);
+    if (registered) selectedFamily = `${JSON.stringify(`SiteFont-${customId}`)}, sans-serif`;
+  }
+  if (selectedFamily) {
+    root.style.setProperty('--font-family', selectedFamily);
+    root.style.setProperty('--font-display', selectedFamily);
+    if (language === 'km') root.style.setProperty('--font-family-khmer', selectedFamily);
     else root.style.removeProperty('--font-family-khmer');
   } else {
     root.style.removeProperty('--font-family');
@@ -324,6 +355,12 @@ export default function SiteContentLayer() {
   useEffect(() => {
     if (!isSitePreview() || window.parent === window) return undefined;
     window.parent.postMessage({ type: 'site-content-route', path: pageScope() }, window.location.origin);
+    const onDraft = (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent
+        || event.data?.type !== 'site-content-draft') return;
+      setSitePreviewDraft(event.data.draft);
+    };
+    window.addEventListener('message', onDraft);
     const onClick = (event) => {
       if (event.shiftKey) {
         const link = event.target?.closest?.('a');
@@ -347,7 +384,12 @@ export default function SiteContentLayer() {
     };
     document.addEventListener('click', onClick, true);
     document.documentElement.dataset.sitePreview = 'true';
-    return () => { document.removeEventListener('click', onClick, true); delete document.documentElement.dataset.sitePreview; };
+    return () => {
+      window.removeEventListener('message', onDraft);
+      document.removeEventListener('click', onClick, true);
+      setSitePreviewDraft(null);
+      delete document.documentElement.dataset.sitePreview;
+    };
   }, [location.search, language]);
 
   return null;

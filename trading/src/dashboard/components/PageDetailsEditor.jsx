@@ -16,7 +16,7 @@ export default function PageDetailsEditor({ page, language, records, token, run,
   }, 'Original page details restored.');
   const socialImage = valueFor('ogImage');
 
-  return <section className="site-editor-card">
+  return <section className="site-editor-card site-editor-page-details">
     <h2>Page details</h2>
     <p>Set the browser title, search description, and social sharing cover for this route.</p>
     <label>Browser title<input value={valueFor('title')} onChange={(event) => setValue('title', event.target.value)} placeholder="Trading" /></label>

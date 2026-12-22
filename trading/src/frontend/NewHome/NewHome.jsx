@@ -1,35 +1,12 @@
 // Use effects for the rotating hero and state for the selected slide.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../components/ThemeContext";
 import { useLanguage } from "../components/LanguageContext";
 import AnimatedNumber from "../components/AnimatedNumber/AnimatedNumber";
+import { heroSlides, heroMediaValue, resolveHeroMediaUrl } from './heroMedia';
+import { siteRecords } from '../siteContent';
 import "./NewHome.css";
-
-// Configure the homepage hero slides and their calls to action.
-const heroSlides = [
-  {
-    label: "LATEST NEWS",
-    title: "CHINT 1000kV/1000MVA Transformer Passes All Tests on First Attempt",
-    description: "Powering reliable infrastructure with smarter, safer and more efficient electrical solutions.",
-    image: "/Chint/499478832_1208686280604421_1108528605282731678_n.jpg",
-    video: "/video/Comfirm.mp4",
-  },
-  {
-    label: "SMART ENERGY",
-    title: "Building a More Connected and Sustainable Energy Future",
-    description: "Discover integrated solutions for homes, businesses, utilities and the industries that keep communities moving.",
-    image: "/SmartEnergy/home.jpg",
-    video: "/video/optimized_video_showroom.mp4",
-  },
-  {
-    label: "PRODUCT SPOTLIGHT",
-    title: "Reliable Power Distribution for Every Critical Application",
-    description: "From low-voltage protection to intelligent monitoring, our solutions help keep power working when it matters most.",
-    image: "/Chint/499703606_1208686037271112_6262228968733182399_n.jpg",
-    video: "/video/Comfirm.mp4",
-  },
-];
 
 const productCards = [
   {
@@ -167,8 +144,27 @@ const QuickIcon = ({ type }) => {
 const NewHome = () => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [playHeroVideo, setPlayHeroVideo] = useState(false);
+  const [mediaRecords, setMediaRecords] = useState(siteRecords);
   const { theme } = useTheme();
   const { translate: t } = useLanguage();
+
+  useEffect(() => {
+    const refreshMedia = () => setMediaRecords(siteRecords());
+    window.addEventListener('site-content-changed', refreshMedia);
+    return () => window.removeEventListener('site-content-changed', refreshMedia);
+  }, []);
+
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('cmsPreview')) return undefined;
+    const showSlide = (event) => {
+      if (event.source !== window.parent || event.origin !== window.location.origin
+        || event.data?.type !== 'site-hero-slide') return;
+      const index = Number(event.data.index);
+      if (Number.isInteger(index) && index >= 0 && index < heroSlides.length) setActiveSlide(index);
+    };
+    window.addEventListener('message', showSlide);
+    return () => window.removeEventListener('message', showSlide);
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -249,24 +245,30 @@ const NewHome = () => {
   };
 
   const slide = heroSlides[activeSlide];
+  const { cover, video } = useMemo(() => ({
+    cover: heroMediaValue(activeSlide, 'cover', mediaRecords),
+    video: heroMediaValue(activeSlide, 'video', mediaRecords),
+  }), [activeSlide, mediaRecords]);
+  const coverUrl = resolveHeroMediaUrl(cover);
+  const videoUrl = resolveHeroMediaUrl(video);
 
   return (
     <main className="new-home" data-theme={theme}>
       <section className="new-home-hero" aria-labelledby="new-home-hero-title">
-        <div className="new-home-hero__background" key={slide.image} style={{ backgroundImage: `url("${slide.image}")` }} />
-        {playHeroVideo && (
+        <div className="new-home-hero__background" key={`${activeSlide}:${cover}`} style={{ backgroundImage: coverUrl ? `url(${JSON.stringify(coverUrl)})` : 'none' }} />
+        {playHeroVideo && videoUrl && (
           <video
             className="new-home-hero__video"
-            key={slide.video}
+            key={`${activeSlide}:${video}`}
             autoPlay
             muted
             playsInline
             preload="metadata"
-            poster={slide.image}
+            poster={coverUrl || undefined}
             aria-hidden="true"
-            onEnded={() => setActiveSlide((current) => (current + 1) % heroSlides.length)}
+            onEnded={() => { if (!new URLSearchParams(window.location.search).has('cmsPreview')) setActiveSlide((current) => (current + 1) % heroSlides.length); }}
           >
-            <source src={slide.video} type="video/mp4" />
+            <source src={videoUrl} />
           </video>
         )}
         <div className="new-home-hero__overlay" aria-hidden="true" />

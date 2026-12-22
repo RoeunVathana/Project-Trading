@@ -2,6 +2,7 @@ export const SITE_API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localh
 let records = [];
 let recordIndex = new Map();
 let loadPromise;
+let previewDraft = null;
 const recordIdentity = (scope, contentKey, language) => `${scope}\u0000${contentKey}\u0000${language}`;
 const textSources = new WeakMap();
 const attributeSources = new WeakMap();
@@ -31,6 +32,10 @@ export const siteRecords = () => records;
 export const replaceSiteRecords = (next) => {
   records = Array.isArray(next) ? next : [];
   recordIndex = new Map(records.map((item) => [recordIdentity(item.scope, item.contentKey, item.language), item]));
+  window.dispatchEvent(new Event('site-content-changed'));
+};
+export const setSitePreviewDraft = (draft) => {
+  previewDraft = draft?.scope && draft?.contentKey && typeof draft.value === 'string' ? draft : null;
   window.dispatchEvent(new Event('site-content-changed'));
 };
 export const loadSiteRecords = () => {
@@ -109,5 +114,8 @@ export const styleDescriptor = (element, property) => {
 export const findSiteRecord = (descriptor, language) => descriptor?.scope && descriptor?.contentKey
   ? recordIndex.get(recordIdentity(descriptor.scope, descriptor.contentKey, language)) : undefined;
 
-export const siteValue = (descriptor, language) =>
-  findSiteRecord(descriptor, language)?.value ?? findSiteRecord(descriptor, 'all')?.value;
+export const siteValue = (descriptor, language) => {
+  if (previewDraft && descriptor && previewDraft.scope === descriptor.scope && previewDraft.contentKey === descriptor.contentKey
+    && (previewDraft.language === language || previewDraft.language === 'all')) return previewDraft.value;
+  return findSiteRecord(descriptor, language)?.value ?? findSiteRecord(descriptor, 'all')?.value;
+};

@@ -11,6 +11,7 @@ import ScrollReveal from './ScrollReveal/ScrollReveal'
 // Import the floating support contact button.
 import SupportButton from './SupportButton/SupportButton'
 import SiteContentLayer from './SiteContentLayer'
+import SiteSections from './SiteSections'
 
 // Render the shared layout used by public pages.
 const Layout = () => {
@@ -34,6 +35,7 @@ const Layout = () => {
           {/* Render the page selected by App.jsx. */}
           <Outlet />
         </ScrollReveal>
+        <SiteSections />
       </div>
       {/* Display the public footer. */}
       <Footer />

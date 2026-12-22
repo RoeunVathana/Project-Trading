@@ -116,6 +116,8 @@ const mediaStaticOptions = {
 app.use("/image", express.static(path.join(__dirname, "Public/image"), mediaStaticOptions));
 // Serve stored videos under /video.
 app.use("/video", express.static(path.join(__dirname, "Public/video"), mediaStaticOptions));
+app.use("/site-video", express.static(path.join(__dirname, "Public/video"), mediaStaticOptions));
+app.use("/site-font", express.static(path.join(__dirname, "Public/font"), mediaStaticOptions));
 // Serve stored PDFs under /pdf.
 app.use("/pdf", express.static(path.join(__dirname, "Public/pdf"), mediaStaticOptions));
 

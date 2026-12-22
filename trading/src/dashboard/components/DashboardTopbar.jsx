@@ -1,5 +1,5 @@
 // Format the account label and profile image URL shown in the top bar.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { displayAccountName, publicFileUrl } from "../dashboardUtils";
 import LanguageFlag from "../../frontend/components/LanguageFlag";
 import { useLanguage } from "../../frontend/components/LanguageContext";
@@ -19,6 +19,9 @@ const DashboardTopbar = ({
 }) => {
   // Resolve account display data and translated labels.
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
+  const accountTriggerRef = useRef(null);
   const accountName = displayAccountName(account, "back");
   const { language, toggleLanguage, translate: t } = useLanguage();
   const accountRole = account?.role === "admin"
@@ -44,6 +47,24 @@ const DashboardTopbar = ({
     permissions: ["staff permissions", "dashboard.search.permissions"],
   }[activeSection] || ["records", "dashboard.search.records"];
   const searchScopeLabel = t(searchScope[1], searchScope[0]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+    const closeOutside = (event) => {
+      if (!accountMenuRef.current?.contains(event.target)) setAccountMenuOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setAccountMenuOpen(false);
+      accountTriggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [accountMenuOpen]);
 
   return (
     <header className="dashboard-topbar">
@@ -146,16 +167,33 @@ const DashboardTopbar = ({
           )}
         </span>
       </button>
-      <div className="dashboard-account">
-        {account?.profileImage ? (
-          <img className="account-avatar" src={publicFileUrl(account.profileImage)} alt={`${accountName} profile`} />
-        ) : (
-          <span className="account-avatar">{accountName.slice(0, 1).toUpperCase()}</span>
-        )}
-        <span className="account-name">{accountName}</span>
-        <span className="account-role">{accountRole}</span>
-        <button type="button" className="account-action account-profile-action" onClick={openProfile}>{t("dashboard.profile", "Profile")}</button>
-        <button type="button" className="account-action" onClick={signOut}>{t("dashboard.signOut", "Sign out")}</button>
+      <div className="dashboard-account" ref={accountMenuRef}>
+        <button
+          type="button"
+          className="dashboard-account-trigger"
+          ref={accountTriggerRef}
+          aria-expanded={accountMenuOpen}
+          aria-controls="dashboard-account-menu"
+          aria-label={t("dashboard.accountMenu", "Account menu")}
+          onClick={() => setAccountMenuOpen((open) => !open)}
+        >
+          {account?.profileImage ? (
+            <img className="account-avatar" src={publicFileUrl(account.profileImage)} alt="" />
+          ) : (
+            <span className="account-avatar" aria-hidden="true">{accountName.slice(0, 1).toUpperCase()}</span>
+          )}
+          <span className="account-name">{accountName}</span>
+          <svg className="dashboard-account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+        </button>
+        {accountMenuOpen && <div className="dashboard-account-menu" id="dashboard-account-menu">
+          <div className="dashboard-account-menu-heading">
+            <strong>{accountName}</strong>
+            {account?.email && <small>{account.email}</small>}
+            <span className="account-role">{accountRole}</span>
+          </div>
+          <button type="button" onClick={() => { setAccountMenuOpen(false); openProfile(); }}>{t("dashboard.profile", "Profile")}</button>
+          <button type="button" onClick={() => { setAccountMenuOpen(false); signOut(); }}>{t("dashboard.signOut", "Sign out")}</button>
+        </div>}
       </div>
     </div>
   </header>

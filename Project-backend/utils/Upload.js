@@ -17,6 +17,9 @@ const imageUrlPrefix = "/image/";
 const videoDirectory = path.resolve(__dirname, "../Public/video");
 // This URL prefix is returned to the frontend for stored videos.
 const videoUrlPrefix = "/video/";
+const siteVideoUrlPrefix = "/site-video/";
+const fontDirectory = path.resolve(__dirname, "../Public/font");
+const fontUrlPrefix = "/site-font/";
 // Limit regular image uploads to 100 MB.
 const MAX_IMAGE_SIZE_MB = 100;
 // Convert the image limit from megabytes to bytes for Multer.
@@ -25,6 +28,7 @@ const MAX_IMAGE_FILE_SIZE = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 const MAX_VIDEO_SIZE_MB = 250;
 // Convert the video limit from megabytes to bytes for Multer.
 const MAX_VIDEO_FILE_SIZE = MAX_VIDEO_SIZE_MB * 1024 * 1024;
+const MAX_FONT_SIZE_MB = 30;
 // Allow only image extensions that the application knows how to validate.
 const allowedExtensions = new Set([
   ".jpg",
@@ -106,6 +110,52 @@ const hasImageSignature = (filePath, extension) => {
 // Create upload directories when the server starts if they do not exist.
 fs.mkdirSync(imageDirectory, { recursive: true });
 fs.mkdirSync(videoDirectory, { recursive: true });
+fs.mkdirSync(fontDirectory, { recursive: true });
+
+const allowedFontExtensions = new Set([".woff2", ".woff", ".ttf", ".otf"]);
+const validFontSignature = (filePath, extension) => {
+  let descriptor;
+  try {
+    descriptor = fs.openSync(filePath, "r");
+    const header = Buffer.alloc(4);
+    if (fs.readSync(descriptor, header, 0, 4, 0) !== 4) return false;
+    const signature = header.toString("latin1");
+    return extension === ".woff2" ? signature === "wOF2"
+      : extension === ".woff" ? signature === "wOFF"
+        : extension === ".otf" ? signature === "OTTO"
+          : extension === ".ttf" && (header.equals(Buffer.from([0, 1, 0, 0])) || signature === "true" || signature === "ttcf");
+  } catch (error) {
+    void logError("FontFileValidation", error);
+    return false;
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+  }
+};
+const fontStorage = multer.diskStorage({
+  destination: (_req, _file, callback) => callback(null, fontDirectory),
+  filename: (_req, file, callback) => callback(null, `${randomUUID()}${path.extname(file.originalname).toLowerCase()}`),
+});
+const fontUpload = multer({
+  storage: fontStorage,
+  fileFilter: (_req, file, callback) => allowedFontExtensions.has(path.extname(file.originalname).toLowerCase())
+    ? callback(null, true) : callback(new Error("Use a WOFF2, WOFF, TTF, or OTF font file.")),
+  limits: { fileSize: MAX_FONT_SIZE_MB * 1024 * 1024, files: 1 },
+});
+const uploadFont = (req, res, next) => {
+  fontUpload.single("font")(req, res, (error) => {
+    if (error) {
+      if (req.file) removeFont(getFontUrl(req.file));
+      const tooLarge = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
+      return res.status(tooLarge ? 413 : 400).json({ success: false,
+        message: tooLarge ? `Font file too large. Maximum size is ${MAX_FONT_SIZE_MB}MB.` : error.message });
+    }
+    if (req.file && !validFontSignature(req.file.path, path.extname(req.file.originalname).toLowerCase())) {
+      removeFont(getFontUrl(req.file));
+      return res.status(400).json({ success: false, message: "The uploaded file is not a valid supported font." });
+    }
+    return next();
+  });
+};
 
 // Validate an image's extension and MIME type before saving it.
 const isAllowedImageFile = (file) => {
@@ -232,6 +282,24 @@ const uploadMachineMedia = (req, res, next) => {
   });
 };
 
+// Receive one website video using the same format and size limits as machine videos.
+const uploadSiteVideo = (req, res, next) => {
+  machineMediaUpload.single("video")(req, res, (error) => {
+    if (error) {
+      if (req.file) removeVideo(getVideoUrl(req.file));
+      const isTooLarge = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
+      return res.status(isTooLarge ? 413 : 400).json({ success: false,
+        message: isTooLarge ? `Video too large. Maximum size is ${MAX_VIDEO_SIZE_MB}MB.` : error.message });
+    }
+    if (req.file && ![".mp4", ".webm"].includes(path.extname(req.file.originalname).toLowerCase())) {
+      removeVideo(getVideoUrl(req.file));
+      return res.status(400).json({ success: false, message: "Use an MP4 or WebM video." });
+    }
+    req.videoFile = req.file;
+    return next();
+  });
+};
+
 // Middleware for endpoints that accept one image field named "image".
 const uploadImage = (req, res, next) => {
   multerUpload.single("image")(req, res, (error) => {
@@ -324,6 +392,18 @@ const removeImage = (imageUrl) => {
 // Convert a stored video file into the public URL saved in the database.
 const getVideoUrl = (file) =>
   file ? `${videoUrlPrefix}${file.filename}` : null;
+const getSiteVideoUrl = (file) =>
+  file ? `${siteVideoUrlPrefix}${file.filename}` : null;
+const getFontUrl = (file) => file ? `${fontUrlPrefix}${file.filename}` : null;
+const removeFont = (fontUrl) => {
+  if (typeof fontUrl !== "string" || !fontUrl.startsWith(fontUrlPrefix)) return;
+  const filename = fontUrl.slice(fontUrlPrefix.length);
+  if (!filename || path.basename(filename) !== filename) return;
+  const fontPath = path.resolve(fontDirectory, filename);
+  if (!fontPath.startsWith(`${fontDirectory}${path.sep}`)) return;
+  try { fs.unlinkSync(fontPath); }
+  catch (error) { if (error.code !== "ENOENT") void logError("FontFileCleanup", error); }
+};
 
 // Safely delete a machine video by its stored public URL.
 const removeVideo = (videoUrl) => {
@@ -351,10 +431,15 @@ module.exports = {
   uploadImage,
   uploadDistributionPartnerMedia,
   uploadMachineMedia,
+  uploadSiteVideo,
   MAX_IMAGE_FILE_SIZE,
   MAX_VIDEO_FILE_SIZE,
   getImageUrl,
   getVideoUrl,
+  getSiteVideoUrl,
+  uploadFont,
+  getFontUrl,
+  removeFont,
   removeImage,
   removeVideo,
 };

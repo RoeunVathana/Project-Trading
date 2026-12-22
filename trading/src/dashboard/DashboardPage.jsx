@@ -613,6 +613,7 @@ const DashboardPage = () => {
         'auth/popup-blocked': 'Allow the Google sign-in popup and try again.',
         'auth/unauthorized-domain': 'This website domain is not allowed in Firebase Authentication.',
         'auth/operation-not-allowed': 'Enable Google as a sign-in provider in Firebase Authentication.',
+        'auth/configuration-not-found': 'Firebase Authentication configuration was not found. Enable Google sign-in and check the Web app settings in Firebase Console.',
       };
       setNotice({
         type: 'error',
@@ -943,6 +944,9 @@ const DashboardPage = () => {
           ) : activeSection === "siteContent" ? (
             <SiteContentEditor
               token={token}
+              machines={records.machines}
+              huaweiProducts={records.huawei}
+              canCreate={hasPermission("siteContent", "create")}
               canUpdate={hasPermission("siteContent", "update")}
               canDelete={hasPermission("siteContent", "delete")}
             />
