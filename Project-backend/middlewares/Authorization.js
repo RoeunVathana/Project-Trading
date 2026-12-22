@@ -25,6 +25,7 @@ const PERMISSION_RESOURCES = Object.freeze([
   "distributionpartners",
   "telegram",
   "inquiries",
+  "sitecontent",
 ]);
 
 // Convert permissions from JSON, comma-separated text, or arrays into safe values.

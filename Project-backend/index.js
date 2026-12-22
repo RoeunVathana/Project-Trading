@@ -133,6 +133,7 @@ const ProjectReferenceRoute = require("./routes/ProjectReference.route");
 const DistributionPartnerRoute = require("./routes/DistributionPartner.route");
 const TelegramSupportRoute = require("./routes/TelegramSupport.route");
 const InquiryRoute = require("./routes/Inquiry.route");
+const SiteContentRoute = require("./routes/SiteContent.route");
 // Register all application routes on the Express app.
 ProductRoute(app);
 CategoryRoute(app);
@@ -148,6 +149,7 @@ ProjectReferenceRoute(app);
 DistributionPartnerRoute(app);
 TelegramSupportRoute(app);
 InquiryRoute(app);
+SiteContentRoute(app);
 
 // Return a consistent JSON response when no API route matched.
 app.use("/api", (_req, res) => {

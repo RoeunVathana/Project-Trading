@@ -10,6 +10,7 @@ import Footer from './Footer/Footer'
 import ScrollReveal from './ScrollReveal/ScrollReveal'
 // Import the floating support contact button.
 import SupportButton from './SupportButton/SupportButton'
+import SiteContentLayer from './SiteContentLayer'
 
 // Render the shared layout used by public pages.
 const Layout = () => {
@@ -23,6 +24,7 @@ const Layout = () => {
 
   return (
     <>
+      <SiteContentLayer />
       {/* Display the public navigation bar. */}
       <Navbar />
       {/* Recreate this wrapper when path or query parameters change. */}

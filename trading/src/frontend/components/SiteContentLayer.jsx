@@ -1,0 +1,354 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useLanguage } from './LanguageContext';
+import { useTheme } from './ThemeContext';
+import { SITE_API_BASE_URL, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, rememberAppliedAttribute, siteRecords, siteValue, textDescriptor } from '../siteContent';
+
+const fontFamilies = {
+  system: 'system-ui, sans-serif',
+  serif: 'Georgia, serif',
+  inter: 'Inter, Noto Sans, system-ui, sans-serif',
+  khmer: 'Kantumruy Pro, Noto Sans Khmer Local, sans-serif',
+};
+const isSitePreview = () => new URLSearchParams(window.location.search).has('cmsPreview')
+  || window.frameElement?.dataset.siteContentPreview === 'true';
+const cssUrlPattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/i;
+const cssImageUrl = (value) => {
+  const match = value?.match(cssUrlPattern);
+  return match ? match[1] ?? match[2] ?? match[3]?.trim() : null;
+};
+const resolveImageUrl = (value) => value?.startsWith('/image/') ? `${SITE_API_BASE_URL}${value}` : value;
+const replaceCssImage = (source, url) => source.replace(cssUrlPattern, `url(${JSON.stringify(resolveImageUrl(url))})`);
+const imageStyleSources = new WeakMap();
+let pseudoId = 0;
+const readImageStyleSource = (element, slot, current) => {
+  const entries = imageStyleSources.get(element) || {};
+  const previous = entries[slot];
+  const source = previous && (current === previous.applied || cssImageUrl(current) === previous.overrideUrl)
+    ? previous.source : current;
+  entries[slot] = { source, applied: previous?.applied, overrideUrl: previous?.overrideUrl };
+  imageStyleSources.set(element, entries);
+  return source;
+};
+const markImageStyleApplied = (element, slot, applied, overrideUrl) => {
+  const entries = imageStyleSources.get(element);
+  entries[slot] = { ...entries[slot], applied, overrideUrl: resolveImageUrl(overrideUrl) };
+};
+const editableRoots = (root) => root.querySelectorAll('.navbar, .footer, .page-transition');
+
+const applyAttributes = (root, language) => {
+  root.querySelectorAll('img, video, source, a, [title], [placeholder], [alt], [aria-label]').forEach((element) => {
+    const attributes = element.tagName === 'IMG' ? ['src', 'alt', 'title', 'aria-label']
+      : element.tagName === 'VIDEO' ? ['src', 'poster', 'title', 'aria-label']
+        : element.tagName === 'SOURCE' ? ['src']
+          : element.tagName === 'A' ? ['href', 'title', 'aria-label'] : ['title', 'placeholder', 'alt', 'aria-label'];
+    attributes.forEach((attribute) => {
+      if (!element.hasAttribute(attribute)) return;
+      const descriptor = attributeDescriptor(element, attribute);
+      const override = siteValue(descriptor, ['src', 'href', 'poster'].includes(attribute) ? 'all' : language);
+      if (override === undefined) return;
+      const targetValue = ['src', 'poster'].includes(attribute) ? resolveImageUrl(override) : override;
+      const current = element.getAttribute(attribute);
+      if (current !== targetValue) {
+        element.setAttribute(attribute, targetValue);
+        if (element.tagName === 'SOURCE' && attribute === 'src') element.parentElement?.load?.();
+      }
+      rememberAppliedAttribute(element, attribute, targetValue);
+    });
+  });
+};
+
+const applyStyles = (root) => {
+  const pseudoRules = [];
+  root.querySelectorAll('*').forEach((element) => {
+    const location = elementPath(element);
+    if (!location) return;
+    const fontSize = siteValue({ ...location, contentKey: `${location.path}@style:fontSize` }, 'all');
+    const fontWeight = siteValue({ ...location, contentKey: `${location.path}@style:fontWeight` }, 'all');
+    if (fontSize) element.style.fontSize = fontSize;
+    if (fontWeight) element.style.fontWeight = fontWeight;
+    for (let index = 0; index < element.style.length; index += 1) {
+      const property = element.style.item(index);
+      if (!property.startsWith('--')) continue;
+      const current = element.style.getPropertyValue(property);
+      if (!cssImageUrl(current)) continue;
+      const slot = `var:${property}`;
+      const source = readImageStyleSource(element, slot, current);
+      const override = siteValue(imageStyleDescriptor(element, slot, source), 'all');
+      if (override === undefined) continue;
+      const next = replaceCssImage(source, override);
+      if (current !== next) element.style.setProperty(property, next);
+      markImageStyleApplied(element, slot, next, override);
+    }
+    for (const pseudo of ['', 'before', 'after']) {
+      const current = getComputedStyle(element, pseudo ? `::${pseudo}` : undefined).backgroundImage;
+      if (!cssImageUrl(current)) continue;
+      const slot = pseudo ? `pseudo:${pseudo}:backgroundImage` : 'style:backgroundImage';
+      const source = readImageStyleSource(element, slot, current);
+      const override = siteValue(imageStyleDescriptor(element, slot, source), 'all');
+      if (override === undefined) continue;
+      const next = replaceCssImage(source, override);
+      if (pseudo) {
+        if (!element.dataset.siteContentNode) element.dataset.siteContentNode = String(++pseudoId);
+        pseudoRules.push(`[data-site-content-node="${element.dataset.siteContentNode}"]::${pseudo} { background-image: ${next} !important; }`);
+        markImageStyleApplied(element, slot, next, override);
+      } else {
+        if (current !== next) element.style.backgroundImage = next;
+        markImageStyleApplied(element, slot, getComputedStyle(element).backgroundImage, override);
+        if (element.classList.contains('new-home-hero__background')) {
+          const poster = element.parentElement?.querySelector('video.new-home-hero__video[poster]');
+          if (poster && siteValue(attributeDescriptor(poster, 'poster'), 'all') === undefined) {
+            const posterUrl = resolveImageUrl(override);
+            if (poster.getAttribute('poster') !== posterUrl) poster.setAttribute('poster', posterUrl);
+            rememberAppliedAttribute(poster, 'poster', posterUrl);
+          }
+        }
+      }
+    }
+  });
+  let sheet = document.getElementById('site-content-pseudo-styles');
+  if (!sheet) {
+    sheet = document.createElement('style');
+    sheet.id = 'site-content-pseudo-styles';
+    document.head.appendChild(sheet);
+  }
+  const rules = pseudoRules.join('\n');
+  if (sheet.textContent !== rules) sheet.textContent = rules;
+};
+
+const applyTypography = (language) => {
+  const root = document.documentElement;
+  const family = siteValue({ scope: 'global', contentKey: 'fontFamily' }, language);
+  const size = siteValue({ scope: 'global', contentKey: 'baseSize' }, 'all');
+  if (fontFamilies[family]) {
+    root.style.setProperty('--font-family', fontFamilies[family]);
+    root.style.setProperty('--font-display', fontFamilies[family]);
+    if (language === 'km') root.style.setProperty('--font-family-khmer', fontFamilies[family]);
+    else root.style.removeProperty('--font-family-khmer');
+  } else {
+    root.style.removeProperty('--font-family');
+    root.style.removeProperty('--font-display');
+    root.style.removeProperty('--font-family-khmer');
+  }
+  if (size) root.style.setProperty('--site-font-base-size', `${size}px`);
+  else root.style.removeProperty('--site-font-base-size');
+};
+const applyPageDetails = (language) => {
+  const scope = pageScope();
+  const title = siteValue({ scope, contentKey: 'title' }, language)
+    ?? siteValue({ scope, contentKey: 'title' }, 'en');
+  const description = siteValue({ scope, contentKey: 'description' }, language)
+    ?? siteValue({ scope, contentKey: 'description' }, 'en');
+  document.title = title || 'Trading';
+  const updateMeta = (selector, attribute, name, value) => {
+    let element = document.head.querySelector(selector);
+    if (!value) {
+      if (element?.dataset.siteContentMeta === 'true') element.remove();
+      return;
+    }
+    if (!element) {
+      element = document.createElement('meta');
+      element.setAttribute(attribute, name);
+      element.dataset.siteContentMeta = 'true';
+      document.head.appendChild(element);
+    }
+    element.content = value;
+  };
+  updateMeta('meta[name="description"]', 'name', 'description', description);
+  updateMeta('meta[property="og:title"]', 'property', 'og:title', title);
+  updateMeta('meta[property="og:description"]', 'property', 'og:description', description);
+  const socialImage = siteValue({ scope, contentKey: 'ogImage' }, 'all');
+  updateMeta('meta[property="og:image"]', 'property', 'og:image',
+    socialImage ? new URL(resolveImageUrl(socialImage), window.location.origin).href : '');
+};
+
+const listContentFields = (root, language) => {
+  const fields = [];
+  const add = (descriptor, value, label) => {
+    if (descriptor) fields.push({ ...descriptor, value, label });
+  };
+  for (const section of editableRoots(root)) {
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      if (node.nodeValue?.trim()) {
+        const descriptor = textDescriptor(node);
+        add(descriptor, siteValue(descriptor, language) ?? node.nodeValue,
+          node.parentElement?.tagName.toLowerCase() || 'text');
+      }
+      node = walker.nextNode();
+    }
+    for (const element of [section, ...section.querySelectorAll('*')]) {
+      const label = `${element.tagName.toLowerCase()}${element.classList?.length ? `.${element.classList[0]}` : ''}`;
+      const attributes = element.tagName === 'IMG' ? ['src', 'alt']
+        : element.tagName === 'VIDEO' ? ['poster', 'src']
+          : element.tagName === 'SOURCE' ? ['src']
+            : element.tagName === 'A' ? ['href'] : [];
+      if (element.hasAttribute('placeholder')) attributes.push('placeholder');
+      if (element.hasAttribute('title')) attributes.push('title');
+      if (element.hasAttribute('aria-label')) attributes.push('aria-label');
+      attributes.forEach((attribute) => {
+        if (!element.hasAttribute(attribute)) return;
+        const descriptor = attributeDescriptor(element, attribute);
+        add(descriptor, siteValue(descriptor, ['src', 'href', 'poster'].includes(attribute) ? 'all' : language)
+          ?? element.getAttribute(attribute), `${label} ${attribute}`);
+      });
+      for (let index = 0; index < element.style.length; index += 1) {
+        const property = element.style.item(index);
+        const current = element.style.getPropertyValue(property);
+        if (!property.startsWith('--') || !cssImageUrl(current)) continue;
+        const slot = `var:${property}`;
+        const source = readImageStyleSource(element, slot, current);
+        const descriptor = imageStyleDescriptor(element, slot, source);
+        add(descriptor, siteValue(descriptor, 'all') ?? cssImageUrl(source), `${label} ${property}`);
+      }
+      for (const pseudo of ['', 'before', 'after']) {
+        const current = getComputedStyle(element, pseudo ? `::${pseudo}` : undefined).backgroundImage;
+        if (!cssImageUrl(current)) continue;
+        const slot = pseudo ? `pseudo:${pseudo}:backgroundImage` : 'style:backgroundImage';
+        const source = readImageStyleSource(element, slot, current);
+        const descriptor = imageStyleDescriptor(element, slot, source);
+        add(descriptor, siteValue(descriptor, 'all') ?? cssImageUrl(source),
+          `${label} ${pseudo ? `::${pseudo} ` : ''}cover`);
+      }
+    }
+  }
+  return fields;
+};
+
+const previewTarget = (element, event) => {
+  if (event.ctrlKey) {
+    for (let item = element; item && elementPath(item); item = item.parentElement) {
+      const current = getComputedStyle(item).backgroundImage;
+      if (cssImageUrl(current)) {
+        const source = readImageStyleSource(item, 'style:backgroundImage', current);
+        return { descriptor: imageStyleDescriptor(item, 'style:backgroundImage', source), element: item, value: cssImageUrl(current) };
+      }
+    }
+  }
+  if (event.altKey) {
+    const target = element.closest('a, img, [placeholder], [title], [aria-label]');
+    const attribute = target?.tagName === 'A' ? 'href' : target?.tagName === 'IMG' ? 'alt'
+      : target?.hasAttribute('placeholder') ? 'placeholder' : target?.hasAttribute('title') ? 'title' : 'aria-label';
+    if (target) return { descriptor: attributeDescriptor(target, attribute), element: target, value: target.getAttribute(attribute) || '' };
+  }
+  if (element.tagName === 'IMG') return { descriptor: attributeDescriptor(element, 'src'), element, value: element.getAttribute('src') || '' };
+  if (element.tagName === 'VIDEO' && element.hasAttribute('poster')) {
+    return { descriptor: attributeDescriptor(element, 'poster'), element, value: element.getAttribute('poster') || '' };
+  }
+  const caretNode = document.caretPositionFromPoint?.(event.clientX, event.clientY)?.offsetNode
+    || document.caretRangeFromPoint?.(event.clientX, event.clientY)?.startContainer;
+  const caretDescriptor = caretNode?.nodeType === Node.TEXT_NODE && textDescriptor(caretNode);
+  if (caretDescriptor && element.contains(caretNode)) {
+    return { descriptor: caretDescriptor, element: caretNode.parentElement, value: caretNode.nodeValue };
+  }
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    const descriptor = node.nodeValue?.trim() && textDescriptor(node);
+    if (descriptor) return { descriptor, element: node.parentElement, value: node.nodeValue };
+    node = walker.nextNode();
+  }
+  if (element.closest('a')) {
+    const link = element.closest('a');
+    return { descriptor: attributeDescriptor(link, 'href'), element: link, value: link.getAttribute('href') || '' };
+  }
+  return null;
+};
+
+export default function SiteContentLayer() {
+  const location = useLocation();
+  const { language } = useLanguage();
+  const { theme } = useTheme();
+  useEffect(() => {
+    let scheduleTimer = 0;
+    let inventoryTimer = 0;
+    const apply = () => {
+      const root = document.getElementById('root');
+      if (!root) return;
+      if (siteRecords().length || isSitePreview()) applyAttributes(root, language);
+      if (isSitePreview() || siteRecords().some((record) => ['image', 'style'].includes(record.kind))) applyStyles(root);
+      applyTypography(language);
+      applyPageDetails(language);
+      if (isSitePreview() && window.parent !== window) {
+        if (!inventoryTimer) inventoryTimer = window.setTimeout(() => {
+          inventoryTimer = 0;
+          window.parent.postMessage({ type: 'site-content-inventory', fields: listContentFields(root, language) }, window.location.origin);
+        }, 160);
+      }
+    };
+    const schedule = () => {
+      if (!scheduleTimer) scheduleTimer = window.setTimeout(() => { scheduleTimer = 0; apply(); }, 80);
+    };
+    loadSiteRecords().then(() => {
+      schedule();
+      window.dispatchEvent(new Event('site-content-changed'));
+    }).catch(() => {});
+    schedule();
+    window.addEventListener('site-content-changed', schedule);
+    const observer = new MutationObserver((changes) => {
+      if (changes.some((change) => change.type === 'childList' && change.addedNodes.length
+        || change.type === 'characterData'
+        || change.type === 'attributes' && ['src', 'href', 'poster', 'style'].includes(change.attributeName))) schedule();
+    });
+    const root = document.getElementById('root');
+    if (root) observer.observe(root, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['src', 'href', 'poster', 'style'] });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('site-content-changed', schedule);
+      window.clearTimeout(scheduleTimer);
+      window.clearTimeout(inventoryTimer);
+      document.title = 'Trading';
+    };
+  }, [location.pathname, location.search, language, theme]);
+
+  useEffect(() => {
+    if (isSitePreview()) return undefined;
+    const openEditedLink = (event) => {
+      const link = event.target?.closest?.('a');
+      if (!link) return;
+      const destination = siteValue(attributeDescriptor(link, 'href'), 'all');
+      if (!destination) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.metaKey || event.ctrlKey || link.target === '_blank') {
+        window.open(destination, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.assign(destination);
+      }
+    };
+    document.addEventListener('click', openEditedLink, true);
+    return () => document.removeEventListener('click', openEditedLink, true);
+  }, [location.search]);
+
+  useEffect(() => {
+    if (!isSitePreview() || window.parent === window) return undefined;
+    window.parent.postMessage({ type: 'site-content-route', path: pageScope() }, window.location.origin);
+    const onClick = (event) => {
+      if (event.shiftKey) {
+        const link = event.target?.closest?.('a');
+        if (!link) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const destination = new URL(link.getAttribute('href') || '', window.location.href);
+        if (destination.origin !== window.location.origin) return;
+        destination.searchParams.set('cmsPreview', '1');
+        destination.searchParams.set('cmsLanguage', language);
+        window.location.assign(destination.href);
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      const target = previewTarget(event.target, event);
+      if (!target) return;
+      document.querySelector('.site-content-selected')?.classList.remove('site-content-selected');
+      target.element.classList.add('site-content-selected');
+      window.parent.postMessage({ type: 'site-content-select', ...target.descriptor, value: target.value, tag: target.element.tagName }, window.location.origin);
+    };
+    document.addEventListener('click', onClick, true);
+    document.documentElement.dataset.sitePreview = 'true';
+    return () => { document.removeEventListener('click', onClick, true); delete document.documentElement.dataset.sitePreview; };
+  }, [location.search, language]);
+
+  return null;
+}

@@ -3963,6 +3963,76 @@ img.profile-avatar {
   line-height: 1.5;
 }
 
+.dashboard-google-signin {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.dashboard-google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: var(--theme-surface-1);
+  color: var(--theme-text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-google-button:hover:not(:disabled),
+.dashboard-google-button:focus-visible {
+  border-color: var(--dash-accent);
+  box-shadow: 0 0 0 3px var(--dash-accent-soft);
+  outline: none;
+}
+
+.dashboard-google-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.dashboard-google-mark {
+  background: conic-gradient(#4285f4 0 90deg, #34a853 90deg 180deg, #fbbc05 180deg 270deg, #ea4335 270deg);
+  background-clip: text;
+  color: transparent;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dashboard-google-signin small {
+  color: var(--theme-text-muted);
+  text-align: center;
+}
+
+.dashboard-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--theme-text-muted);
+  font-size: var(--text-caption-size);
+  text-align: center;
+}
+
+.dashboard-auth-divider::before,
+.dashboard-auth-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--theme-border);
+  content: '';
+}
+
+.dashboard-google-signin + .dashboard-auth-form {
+  margin-top: 10px;
+}
+
 .dashboard-auth-form {
   display: grid;
   gap: 17px;

@@ -4,6 +4,7 @@ export const RESOURCE_KEYS = [
   "huawei", "huaweiCategories", "huaweiImages", "huaweiPdfs",
   "chintReferences", "huaweiReferences", "distributionPartners",
   "telegram", "inquiries", "users",
+  "siteContent",
 ];
 // Actions that an administrator can grant to staff users.
 export const PERMISSION_ACTIONS = [
@@ -27,6 +28,7 @@ export const PERMISSION_OPTIONS = [
   ["huaweiReferences", "Huawei projects"],
   ["distributionPartners", "Province projects"],
   ["telegram", "Telegram Support"],
+  ["siteContent", "Website content"],
   ["inquiries", "Technical inquiries"],
 ].map(([resource, label]) => ({ resource, label }));
 // Colors reused by category charts and dashboard statistics.
@@ -559,6 +561,7 @@ export const NAV_ITEMS = [
   { key: "distributionPartners", label: RESOURCE_CONFIG.distributionPartners.title, icon: RESOURCE_CONFIG.distributionPartners.icon },
   { key: "telegram", label: RESOURCE_CONFIG.telegram.title, icon: RESOURCE_CONFIG.telegram.icon },
   { key: "inquiries", label: RESOURCE_CONFIG.inquiries.title, icon: RESOURCE_CONFIG.inquiries.icon },
+  { key: "siteContent", label: "Website content", icon: "T" },
   { key: "users", label: RESOURCE_CONFIG.users.title, icon: RESOURCE_CONFIG.users.icon },
   { key: "permissions", label: "Staff permissions", icon: "P" },
 ];
@@ -649,4 +652,5 @@ export const emptyRecords = () => ({
   distributionPartners: [],
   telegram: [],
   inquiries: [],
+  siteContent: [],
 });

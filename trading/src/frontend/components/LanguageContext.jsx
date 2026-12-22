@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { attributeDescriptor, rememberAppliedAttribute, rememberAttributeSource, rememberTextSource, siteValue, textDescriptor } from "../siteContent";
 
 // Share the active language and translation functions across the site.
 const LanguageContext = createContext(null);
@@ -460,12 +461,14 @@ const translateTextNode = (textNode, language) => {
   const original = previous
     && current !== previous.original
     && current !== previous.translated
+    && current !== previous.applied
     ? current
     : previous?.original ?? current;
   const translated = translateTextValue(original, "km");
-  translatedTextNodes.set(textNode, { original, translated });
-
-  const nextValue = language === "km" ? translated : original;
+  rememberTextSource(textNode, original);
+  const override = siteValue(textDescriptor(textNode), language);
+  const nextValue = override === undefined ? language === "km" ? translated : original : override;
+  translatedTextNodes.set(textNode, { original, translated, applied: nextValue });
   if (current !== nextValue) textNode.nodeValue = nextValue;
 };
 
@@ -490,12 +493,15 @@ const translateElementAttributes = (
     const original = previousOriginal !== undefined
       && current !== previousOriginal
       && current !== previousTranslated
+      && current !== previous?.applied
       ? current
       : previousOriginal ?? current;
     const translated = translateTextValue(original, "km");
-    records[attribute] = { original, translated };
-
-    const nextValue = language === "km" ? translated : original;
+    rememberAttributeSource(element, attribute, original);
+    const override = siteValue(attributeDescriptor(element, attribute), language);
+    const nextValue = override === undefined ? language === "km" ? translated : original : override;
+    records[attribute] = { original, translated, applied: nextValue };
+    rememberAppliedAttribute(element, attribute, nextValue);
     if (current !== nextValue) element.setAttribute(attribute, nextValue);
   });
 
@@ -792,6 +798,9 @@ const KHMER_TRANSLATIONS = {
 // readSavedLanguage loads or reads the data required by the next process step.
 const readSavedLanguage = () => {
   try {
+    if (new URLSearchParams(window.location.search).has("cmsPreview")) {
+      return new URLSearchParams(window.location.search).get("cmsLanguage") === "km" ? "km" : "en";
+    }
     return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === "km" ? "km" : "en";
   } catch {
     return "en";
@@ -807,10 +816,18 @@ export const LanguageProvider = ({ children }) => {
     document.documentElement.dataset.language = language;
 
     try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      if (!new URLSearchParams(window.location.search).has("cmsPreview")) {
+        window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      }
     } catch {
       // The selected language still applies for this session if storage is unavailable.
     }
+  }, [language]);
+
+  useLayoutEffect(() => {
+    const applyContent = () => translateRenderedPage(language);
+    window.addEventListener("site-content-changed", applyContent);
+    return () => window.removeEventListener("site-content-changed", applyContent);
   }, [language]);
 
   useLayoutEffect(() => {
@@ -855,7 +872,7 @@ export const LanguageProvider = ({ children }) => {
     }
 
     const root = document.getElementById("root");
-    if (!root || language !== "km" || typeof MutationObserver === "undefined") {
+    if (!root || typeof MutationObserver === "undefined") {
       return () => {
         active = false;
         if (scheduledFrame) window.cancelAnimationFrame(scheduledFrame);

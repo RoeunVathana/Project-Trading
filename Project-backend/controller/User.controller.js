@@ -14,6 +14,7 @@ const { getImageUrl, removeImage } = require("../utils/Upload");
 const { validatePassword } = require("../utils/passwordPolicy");
 // Normalize the permission list stored on a user.
 const { normalizePermissions } = require("../middlewares/Authorization");
+const firebaseAuth = require("../utils/firebaseAuth");
 
 // Roles accepted by registration and staff management.
 const USER_ROLES = ["admin", "staff"];
@@ -322,6 +323,49 @@ const login = async (req, res) => {
   }
 };
 
+// Exchange a verified Firebase Google sign-in for the existing dashboard session.
+const googleLogin = async (req, res) => {
+  const idToken = req.body?.idToken;
+  if (typeof idToken !== 'string' || !idToken || idToken.length > 8192) {
+    return res.status(400).json({ success: false, message: 'A Firebase ID token is required.' });
+  }
+  if (!process.env.FIREBASE_PROJECT_ID?.trim()) {
+    return res.status(503).json({ success: false, message: 'Google sign-in is not configured on the server.' });
+  }
+
+  let claims;
+  try {
+    claims = await firebaseAuth.verifyFirebaseIdToken(idToken);
+  } catch (error) {
+    if (['FIREBASE_NOT_CONFIGURED', 'app/invalid-credential', 'auth/invalid-credential'].includes(error.code)) {
+      return res.status(503).json({ success: false, message: 'Google sign-in is not configured on the server.' });
+    }
+    return res.status(401).json({ success: false, message: 'Google sign-in could not be verified.' });
+  }
+
+  const email = firebaseAuth.verifiedGoogleEmail(claims);
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Use a verified Google account to sign in.' });
+  }
+
+  try {
+    const user = await User.findOne({ where: where(fn('LOWER', col('email')), email) });
+    if (!user) {
+      return res.status(403).json({
+        success: false,
+        message: 'This Google account does not have dashboard access. Ask an administrator to add its email.',
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful.',
+      data: { token: createAccessToken(user), user: publicUser(user) },
+    });
+  } catch (error) {
+    return logError('UserGoogleLogin', error, res, 'Unable to sign in with Google.');
+  }
+};
+
 // getCurrentUser loads or reads the data required by the next process step.
 const getCurrentUser = async (req, res) => {
   try {
@@ -470,6 +514,7 @@ const updateCurrentUser = async (req, res) => {
 module.exports = {
   register,
   login,
+  googleLogin,
   getCurrentUser,
   getUsers,
   updateUser,

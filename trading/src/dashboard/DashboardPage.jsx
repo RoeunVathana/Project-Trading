@@ -14,6 +14,8 @@ import DashboardTopbar from "./components/DashboardTopbar";
 import RecordDialogs from "./components/RecordDialogs";
 import ResourceSection from "./components/ResourceSection";
 import StaffPermissionsPage from "./components/StaffPermissionsPage";
+import SiteContentEditor from "./components/SiteContentEditor";
+import { getGoogleIdToken, googleSignInConfigured } from "./firebaseGoogle";
 import {
   CATEGORY_COLORS,
   RESOURCE_KEYS,
@@ -300,6 +302,7 @@ const DashboardPage = () => {
     telegram: records.telegram,
     inquiries: records.inquiries,
     users: records.users,
+    siteContent: records.siteContent,
   }), [
     records.machines,
     records.categories,
@@ -316,6 +319,7 @@ const DashboardPage = () => {
     records.telegram,
     records.inquiries,
     records.users,
+    records.siteContent,
   ]);
   // Build normalized search text while including related names.
   const searchIndex = useMemo(() => {
@@ -584,6 +588,42 @@ const DashboardPage = () => {
     }
   };
 
+  const completeSignIn = ({ token: nextToken, user }) => {
+    try {
+      window.sessionStorage.setItem(TOKEN_KEY, nextToken);
+    } catch {
+      // The token remains usable for this session if session storage is blocked.
+    }
+    setToken(nextToken);
+    setAccount(user);
+    setAccountForm({ name: "", email: "", identifier: "", password: "", profileImage: null });
+    setNotice({ type: "success", message: "Signed in successfully." });
+  };
+
+  const signInWithGoogle = async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const idToken = await getGoogleIdToken();
+      const result = await requestApi('/api/users/login/google', { method: 'POST', body: { idToken } });
+      completeSignIn(result.data);
+    } catch (error) {
+      const firebaseMessages = {
+        'auth/popup-closed-by-user': 'Google sign-in was cancelled.',
+        'auth/popup-blocked': 'Allow the Google sign-in popup and try again.',
+        'auth/unauthorized-domain': 'This website domain is not allowed in Firebase Authentication.',
+        'auth/operation-not-allowed': 'Enable Google as a sign-in provider in Firebase Authentication.',
+      };
+      setNotice({
+        type: 'error',
+        message: firebaseMessages[error.code] || (error.code?.startsWith('auth/')
+          ? 'Unable to sign in with Google.' : error.message || 'Unable to sign in with Google.'),
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   // Handle registration and normal dashboard login.
   const submitAccount = async (event) => {
     event.preventDefault();
@@ -625,22 +665,7 @@ const DashboardPage = () => {
         },
         token,
       });
-      const nextToken = loginResult.data.token;
-      try {
-        window.sessionStorage.setItem(TOKEN_KEY, nextToken);
-      } catch {
-        // The token remains usable for this session if session storage is blocked.
-      }
-      setToken(nextToken);
-      setAccount(loginResult.data.user);
-      setAccountForm({
-        name: "",
-        email: "",
-        identifier: "",
-        password: "",
-        profileImage: null,
-      });
-      setNotice({ type: "success", message: "Signed in successfully." });
+      completeSignIn(loginResult.data);
     } catch (error) {
       setNotice({
         type: "error",
@@ -848,6 +873,8 @@ const DashboardPage = () => {
         accountForm={accountForm}
         setAccountForm={setAccountForm}
         submitAccount={submitAccount}
+        signInWithGoogle={signInWithGoogle}
+        googleConfigured={googleSignInConfigured}
         busy={busy}
         error={notice?.type === "error" ? notice.message : ""}
         success={notice?.type === "success" ? notice.message : ""}
@@ -912,6 +939,12 @@ const DashboardPage = () => {
               onSelectedUserIdChange={setPermissionUserId}
               onBackToUsers={() => setCurrentSection("users")}
               onSaved={handlePermissionsSaved}
+            />
+          ) : activeSection === "siteContent" ? (
+            <SiteContentEditor
+              token={token}
+              canUpdate={hasPermission("siteContent", "update")}
+              canDelete={hasPermission("siteContent", "delete")}
             />
           ) : (
             <ResourceSection

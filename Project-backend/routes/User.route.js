@@ -2,6 +2,7 @@
 const {
   register,
   login,
+  googleLogin,
   getCurrentUser,
   getUsers,
   updateUser,
@@ -41,6 +42,8 @@ const UserRoute = (app) => {
   app.post("/api/users/register", registrationRateLimit, uploadImage, register);
   // Public login endpoint with brute-force protection.
   app.post("/api/users/login", loginRateLimit, login);
+  // Google identity must be verified by Firebase and match an existing dashboard user.
+  app.post("/api/users/login/google", loginRateLimit, googleLogin);
   // Return the currently authenticated user.
   app.get("/api/users/me", Authorization, getCurrentUser);
   // Allow the current user to update their own account.

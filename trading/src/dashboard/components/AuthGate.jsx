@@ -32,6 +32,8 @@ const AuthGate = ({
   accountForm,
   setAccountForm,
   submitAccount,
+  signInWithGoogle,
+  googleConfigured,
   busy,
   error,
   success,
@@ -139,6 +141,16 @@ const AuthGate = ({
 
           {error && <div className="dashboard-auth-error" role="alert">{translateAuthMessage(error)}</div>}
           {success && <div className="dashboard-auth-success" role="status">{translateAuthMessage(success)}</div>}
+
+          {accountMode === 'login' && <div className="dashboard-google-signin">
+            <button type="button" className="dashboard-google-button" onClick={signInWithGoogle}
+              disabled={busy || !googleConfigured}>
+              <span className="dashboard-google-mark" aria-hidden="true">G</span>
+              {t('dashboard.auth.continueWithGoogle', 'Continue with Google')}
+            </button>
+            {!googleConfigured && <small>{t('dashboard.auth.googleNeedsSetup', 'Google sign-in will be available after Firebase setup.')}</small>}
+            <div className="dashboard-auth-divider"><span>{t('dashboard.auth.orUsePassword', 'or use your password')}</span></div>
+          </div>}
 
           <form className="dashboard-auth-form" onSubmit={submitAccount}>
             {accountMode === "register" ? (

@@ -66,6 +66,7 @@
 }
 
 :root {
+  font-size: var(--site-font-base-size, 16px);
   color-scheme: dark;
   --font-family: "Inter", "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-family-khmer: "Kantumruy Pro", "Noto Sans Khmer Local", "Noto Sans Khmer", "Khmer OS Siemreap", "Khmer OS", "Leelawadee UI", "Nirmala UI", "Segoe UI", sans-serif;
@@ -111,6 +112,11 @@
   --text-body-leading: 1.72;
   --text-heading-leading: 1.38;
   --text-control-leading: 1.58;
+}
+
+html[data-site-preview] .site-content-selected {
+  outline: 3px solid #2c78cc !important;
+  outline-offset: 3px;
 }
 
 .language-flag {
