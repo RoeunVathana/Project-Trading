@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from './LanguageContext';
 import { useTheme } from './ThemeContext';
-import { SITE_API_BASE_URL, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, rememberAppliedAttribute, setSitePreviewDraft, siteRecords, siteValue, textDescriptor } from '../siteContent';
+import { SITE_API_BASE_URL, SITE_CONTENT_SYNC_KEY, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, refreshSiteRecords, rememberAppliedAttribute, setSitePreviewDraft, siteRecords, siteValue, textDescriptor } from '../siteContent';
 
 const fontFamilies = {
   system: 'system-ui, sans-serif',
@@ -316,7 +316,12 @@ export default function SiteContentLayer() {
       window.dispatchEvent(new Event('site-content-changed'));
     }).catch(() => {});
     schedule();
+    const refreshAfterSave = (event) => {
+      if (event.key !== SITE_CONTENT_SYNC_KEY || !event.newValue) return;
+      refreshSiteRecords().catch(() => {});
+    };
     window.addEventListener('site-content-changed', schedule);
+    window.addEventListener('storage', refreshAfterSave);
     const observer = new MutationObserver((changes) => {
       if (changes.some((change) => change.type === 'childList' && change.addedNodes.length
         || change.type === 'characterData'
@@ -327,6 +332,7 @@ export default function SiteContentLayer() {
     return () => {
       observer.disconnect();
       window.removeEventListener('site-content-changed', schedule);
+      window.removeEventListener('storage', refreshAfterSave);
       window.clearTimeout(scheduleTimer);
       window.clearTimeout(inventoryTimer);
       document.title = 'Trading';

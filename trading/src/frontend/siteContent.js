@@ -1,4 +1,5 @@
 export const SITE_API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
+export const SITE_CONTENT_SYNC_KEY = 'efs-site-content-updated';
 let records = [];
 let recordIndex = new Map();
 let loadPromise;
@@ -34,6 +35,13 @@ export const replaceSiteRecords = (next) => {
   recordIndex = new Map(records.map((item) => [recordIdentity(item.scope, item.contentKey, item.language), item]));
   window.dispatchEvent(new Event('site-content-changed'));
 };
+export const notifySiteContentSaved = () => {
+  try {
+    window.localStorage.setItem(SITE_CONTENT_SYNC_KEY, `${Date.now()}-${Math.random()}`);
+  } catch {
+    // Saving content still works when browser storage is unavailable.
+  }
+};
 export const setSitePreviewDraft = (draft) => {
   previewDraft = draft?.scope && draft?.contentKey && typeof draft.value === 'string' ? draft : null;
   window.dispatchEvent(new Event('site-content-changed'));
@@ -50,6 +58,17 @@ export const loadSiteRecords = () => {
   }
   return loadPromise;
 };
+export const refreshSiteRecords = () => fetch(siteContentEndpoint, { cache: 'no-store' })
+  .then((response) => {
+    if (!response.ok) throw new Error('Unable to refresh site content.');
+    return response.json();
+  })
+  .then((result) => {
+    const next = Array.isArray(result.data) ? result.data : [];
+    replaceSiteRecords(next);
+    loadPromise = Promise.resolve(next);
+    return next;
+  });
 
 export const pageScope = () => {
   const params = new URLSearchParams(window.location.search);

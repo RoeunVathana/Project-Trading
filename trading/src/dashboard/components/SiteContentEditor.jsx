@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { requestApi } from '../dashboardApi';
-import { SITE_API_BASE_URL, replaceSiteRecords, siteRecords } from '../../frontend/siteContent';
+import { SITE_API_BASE_URL, notifySiteContentSaved, replaceSiteRecords, siteRecords } from '../../frontend/siteContent';
 import PageDetailsEditor from './PageDetailsEditor';
 import SiteSectionsEditor from './SiteSectionsEditor';
 import HeroMediaEditor from './HeroMediaEditor';
@@ -180,6 +180,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     setNotice('');
     try {
       await work();
+      notifySiteContentSaved();
       await refresh();
       setPreviewVersion((version) => version + 1);
       setNotice(message);
@@ -298,7 +299,19 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
           <div className="site-editor-card-heading"><div><span className="site-editor-kicker">STEP 2</span><h2>Edit selected item</h2></div>{selected && <button type="button" className="site-editor-secondary" onClick={() => setSelected(null)}>Close</button>}</div>
           {selected ? <>
             <p className="site-editor-context">{selected.scope} · {selected.tag?.toLowerCase()} · {selected.kind}</p>
-            <label>Value<textarea rows={selected.kind === 'text' ? 6 : 3} value={value} onChange={(event) => setValue(event.target.value)} /></label>
+            <div className="site-editor-value-editor">
+              <div className="site-editor-value-heading">
+                <label htmlFor="site-editor-value">Value</label>
+                <button type="button" className="site-editor-save-button" disabled={!canUpdate || busy || !hasUnsavedChanges}
+                  onClick={() => run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), existing ? 'Content updated and published.' : 'Content created and published.')}>
+                  {busy ? 'Saving…' : 'Save changes'}
+                </button>
+              </div>
+              <textarea id="site-editor-value" rows={selected.kind === 'text' ? 6 : 3} value={value} onChange={(event) => setValue(event.target.value)} />
+              <span className={`site-editor-save-status${hasUnsavedChanges ? ' is-dirty' : ''}`} role="status" aria-live="polite">
+                {hasUnsavedChanges ? canPreviewDraft ? 'Preview only · save changes to publish' : 'Unsaved changes · save to publish' : existing ? 'Published' : 'No changes yet'}
+              </span>
+            </div>
             {selected.kind === 'image' && <label>Upload replacement image<input type="file" accept="image/*" disabled={!canUpdate || busy} onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
@@ -311,8 +324,6 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
               }, 'Image uploaded and saved.');
             }} /></label>}
             <div className="site-editor-actions">
-              <button type="button" disabled={!canUpdate || busy || !hasUnsavedChanges} onClick={() => run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), existing ? 'Content updated.' : 'Content override created.')}>Save changes</button>
-              <span className={`site-editor-save-status${hasUnsavedChanges ? ' is-dirty' : ''}`}>{hasUnsavedChanges ? canPreviewDraft ? 'Preview only — save to publish' : 'Unsaved changes' : existing ? 'Saved' : 'No changes yet'}</span>
               {existing && <button type="button" className="site-editor-danger" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existing.id), 'Original content restored.')}>Remove edit</button>}
               {existingVisibility
                 ? <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existingVisibility.id), 'Element restored to the page.')}>Restore to page</button>

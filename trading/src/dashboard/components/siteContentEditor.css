@@ -59,6 +59,11 @@
 .site-editor-hidden-badge{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:5px;background:rgba(215,76,76,.18);color:#ec8f8f;font-size:.66rem;font-style:normal}
 .site-editor-field-chevron{flex:none;color:var(--theme-text-muted);font-size:1.2rem}
 .site-editor-context{overflow-wrap:anywhere;font-size:.8rem}
+.site-editor-value-editor{display:grid;gap:8px;min-width:0}
+.site-editor-value-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-editor .site-editor-value-heading label{display:block}
+.site-editor .site-editor-save-button{min-height:36px;padding:7px 13px;white-space:nowrap}
+.site-editor-value-editor textarea{min-height:88px}
 .site-editor-advanced{padding-top:13px;border-top:1px solid var(--theme-border)}
 .site-editor-advanced-body{display:grid;gap:12px;padding-top:13px}
 .site-editor-actions,.site-editor-inline{display:flex;gap:9px;flex-wrap:wrap}.site-editor-inline label{flex:1;min-width:145px}
