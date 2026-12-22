@@ -1,4 +1,4 @@
-const { applicationDefault, getApps, initializeApp } = require('firebase-admin/app');
+const { getApps, initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 
 const APP_NAME = 'dashboard-google-sign-in';
@@ -11,8 +11,9 @@ const verifyFirebaseIdToken = async (idToken) => {
     throw error;
   }
 
+  // ID-token verification only needs the Firebase project ID and public signing keys.
   const app = getApps().find((entry) => entry.name === APP_NAME)
-    || initializeApp({ credential: applicationDefault(), projectId }, APP_NAME);
+    || initializeApp({ projectId }, APP_NAME);
   return getAuth(app).verifyIdToken(idToken);
 };
 
