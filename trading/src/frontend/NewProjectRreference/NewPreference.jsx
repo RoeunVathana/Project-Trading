@@ -14,7 +14,6 @@ const DownloadIcon = () => (
   </svg>
 );
 
-// Chart renders or coordinates this feature's reusable process.
 const Chart = () => (
   <div
     className="np-chart"
@@ -120,7 +119,6 @@ const mapReferenceToProjectCard = (record, division) => {
   };
 };
 
-// loadProjectCardsForDivision loads or reads the data required by the next process step.
 const loadProjectCardsForDivision = async (division) => {
   try {
     const records = await loadProjectReferences(division.id, { force: true });
@@ -133,7 +131,6 @@ const loadProjectCardsForDivision = async (division) => {
   }
 };
 
-// loadAllProjectCards loads or reads the data required by the next process step.
 const loadAllProjectCards = async () => {
   const cardsByDivision = await Promise.all(
     DIVISIONS.map(loadProjectCardsForDivision),
@@ -142,7 +139,6 @@ const loadAllProjectCards = async () => {
   return cardsByDivision.flat();
 };
 
-// NewPreference renders or coordinates this feature's reusable process.
 const NewPreference = () => {
   const [projects, setProjects] = useState([]);
 

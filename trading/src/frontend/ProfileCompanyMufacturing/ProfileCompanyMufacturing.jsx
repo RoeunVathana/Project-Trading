@@ -119,7 +119,6 @@ const FactoryFactIcon = ({ type }) => {
   );
 };
 
-// ProfileCompanyMufacturing renders or coordinates this feature's reusable process.
 const ProfileCompanyMufacturing = () => {
   // Use the shared language state so every factory-page label updates immediately.
   const { translate: t } = useLanguage();

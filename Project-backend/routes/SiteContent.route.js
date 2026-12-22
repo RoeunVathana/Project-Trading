@@ -151,7 +151,7 @@ module.exports = (app) => {
             : kind === 'media' ? new RegExp(`^${pathKey}@src${sourceKey}$`).test(contentKey)
             : kind === 'link' ? new RegExp(`^${pathKey}@href${sourceKey}$`).test(contentKey)
               : kind === 'attribute' ? new RegExp(`^${pathKey}@(alt|title|placeholder|aria-label)${sourceKey}$`).test(contentKey)
-                : new RegExp(`^${pathKey}@style:(fontSize|fontWeight)$`).test(contentKey));
+                : new RegExp(`^${pathKey}@style:(fontSize|fontWeight|color)$`).test(contentKey));
       if (!validScope || !validKey || (scope === 'global') !== (kind === 'setting' || kind === 'font')) {
         return res.status(400).json({ success: false, message: 'Invalid content location.' });
       }
@@ -178,8 +178,9 @@ module.exports = (app) => {
         return res.status(400).json({ success: false, message: 'Enter a safe cover image URL.' });
       }
       if (kind === 'style' && !(/^fontSize$/.test(contentKey.split('@style:').at(-1)) && /^\d{1,3}(\.\d)?px$/.test(value) && parseFloat(value) >= 8 && parseFloat(value) <= 120
-        || /^fontWeight$/.test(contentKey.split('@style:').at(-1)) && /^(400|500|600|700|800)$/.test(value))) {
-        return res.status(400).json({ success: false, message: 'Invalid font style.' });
+        || /^fontWeight$/.test(contentKey.split('@style:').at(-1)) && /^(400|500|600|700|800)$/.test(value)
+        || /^color$/.test(contentKey.split('@style:').at(-1)) && /^#[0-9a-f]{6}$/i.test(value))) {
+        return res.status(400).json({ success: false, message: 'Invalid text style.' });
       }
       if (kind === 'setting' && (scope !== 'global' || !['fontFamily', 'baseSize'].includes(contentKey)
         || contentKey === 'fontFamily' && !['system', 'serif', 'inter', 'khmer'].includes(value)

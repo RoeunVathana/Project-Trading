@@ -24,13 +24,11 @@ const formatFileSize = (value) => {
   return `${(size / (1024 * 1024)).toFixed(2)} MB`;
 };
 
-// getJson loads or reads the data required by the next process step.
 const getJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
-// ProductHuaweiDetail renders or coordinates this feature's reusable process.
 const ProductHuaweiDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();

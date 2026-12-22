@@ -9,17 +9,38 @@ const LANGUAGE_STORAGE_KEY = "efs-machine-language";
 
 let generatedKhmerTranslations = null;
 let generatedKhmerTranslationsPromise = null;
+let generatedKhmerFragments = [];
+const decodeHtmlEntities = (value) => value
+  .replace(/&amp;/g, "&")
+  .replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"')
+  .replace(/&apos;|&#39;/g, "'")
+  .replace(/&nbsp;/g, " ");
 
-// loadGeneratedKhmerTranslations loads or reads the data required by the next process step.
+// Load both Khmer dictionaries once and prepare phrase-level fallback translations.
 const loadGeneratedKhmerTranslations = () => {
   if (generatedKhmerTranslations) return Promise.resolve(generatedKhmerTranslations);
   if (!generatedKhmerTranslationsPromise) {
-    generatedKhmerTranslationsPromise = import("./generatedTranslations").then(
-      ({ GENERATED_KHMER_TRANSLATIONS }) => {
-        generatedKhmerTranslations = GENERATED_KHMER_TRANSLATIONS;
-        return generatedKhmerTranslations;
-      },
-    );
+    generatedKhmerTranslationsPromise = Promise.all([
+      import("./generatedTranslations"),
+      import("./generatedKhmerSupplement"),
+    ]).then(([base, supplement]) => {
+      generatedKhmerTranslations = {
+        ...base.GENERATED_KHMER_TRANSLATIONS,
+        ...supplement.GENERATED_KHMER_SUPPLEMENT,
+      };
+      Object.entries(generatedKhmerTranslations).forEach(([source, translation]) => {
+        const decodedSource = decodeHtmlEntities(source);
+        if (decodedSource !== source && !generatedKhmerTranslations[decodedSource]) {
+          generatedKhmerTranslations[decodedSource] = translation;
+        }
+      });
+      generatedKhmerFragments = Object.entries(generatedKhmerTranslations)
+        .filter(([source]) => source.trim().split(/\s+/).length > 1 && source.trim().length >= 6)
+        .sort(([left], [right]) => right.length - left.length);
+      return generatedKhmerTranslations;
+    });
   }
   return generatedKhmerTranslationsPromise;
 };
@@ -433,7 +454,7 @@ const PROVINCE_PROJECT_KHMER_OVERRIDES = {
   "Agricultural and industrial distribution": "ការចែកចាយកសិកម្ម និងឧស្សាហកម្ម",
 };
 
-// translateTextValue renders or coordinates this feature's reusable process.
+// Translate a full phrase when possible, then try composing it from known phrases.
 const translateTextValue = (value, language) => {
   if (language !== "km" || typeof value !== "string") return value;
 
@@ -442,16 +463,31 @@ const translateTextValue = (value, language) => {
   const content = match?.[2] || value;
   const trailing = match?.[3] || "";
   const itemCount = /^(\d+) items$/.exec(content.trim());
-  const translated = PROVINCE_PROJECT_KHMER_OVERRIDES[content.trim()]
+  let translated = PROVINCE_PROJECT_KHMER_OVERRIDES[content.trim()]
     || KHMER_TEXT_OVERRIDES[content.trim()]
     || SITE_EDITOR_KHMER[content.trim()]
     || (itemCount ? `${itemCount[1]} ធាតុ` : null)
     || generatedKhmerTranslations?.[content.trim()];
 
+  if (!translated && generatedKhmerFragments.length) {
+    let composed = content;
+    for (const [source, target] of generatedKhmerFragments) {
+      if (composed.includes(source)) composed = composed.replaceAll(source, target);
+    }
+    if (composed !== content) translated = composed;
+  }
+
   return translated ? `${leading}${translated}${trailing}` : value;
 };
 
-// translateTextNode renders or coordinates this feature's reusable process.
+const localizedSiteOverride = (descriptor, language) => {
+  const override = siteValue(descriptor, language);
+  if (override !== undefined || language !== "km") return override;
+  const englishOverride = siteValue(descriptor, "en");
+  return englishOverride === undefined ? undefined : translateTextValue(englishOverride, "km");
+};
+
+// Translate one text node while keeping its original text for future language changes.
 const translateTextNode = (textNode, language) => {
   const parent = textNode.parentElement;
   const isTranslatableText = parent
@@ -470,7 +506,7 @@ const translateTextNode = (textNode, language) => {
     : previous?.original ?? current;
   const translated = translateTextValue(original, "km");
   rememberTextSource(textNode, original);
-  const override = siteValue(textDescriptor(textNode), language);
+  const override = localizedSiteOverride(textDescriptor(textNode), language);
   const nextValue = override === undefined ? language === "km" ? translated : original : override;
   translatedTextNodes.set(textNode, { original, translated, applied: nextValue });
   if (current !== nextValue) textNode.nodeValue = nextValue;
@@ -502,7 +538,7 @@ const translateElementAttributes = (
       : previousOriginal ?? current;
     const translated = translateTextValue(original, "km");
     rememberAttributeSource(element, attribute, original);
-    const override = siteValue(attributeDescriptor(element, attribute), language);
+    const override = localizedSiteOverride(attributeDescriptor(element, attribute), language);
     const nextValue = override === undefined ? language === "km" ? translated : original : override;
     records[attribute] = { original, translated, applied: nextValue };
     rememberAppliedAttribute(element, attribute, nextValue);
@@ -512,7 +548,7 @@ const translateElementAttributes = (
   if (Object.keys(records).length) translatedAttributes.set(element, records);
 };
 
-// translateSubtree renders or coordinates this feature's reusable process.
+// Translate text and supported attributes inside a newly rendered DOM subtree.
 const translateSubtree = (root, language) => {
   if (root.nodeType === Node.TEXT_NODE) {
     translateTextNode(root, language);
@@ -534,7 +570,7 @@ const translateSubtree = (root, language) => {
   });
 };
 
-// translateRenderedPage renders or coordinates this feature's reusable process.
+// Apply the selected language to all content currently rendered in the app.
 const translateRenderedPage = (language) => {
   const root = document.getElementById("root");
   if (root) translateSubtree(root, language);
@@ -800,7 +836,7 @@ const KHMER_TRANSLATIONS = {
   "dashboard.deletePermanently": "លុបជាអចិន្ត្រៃយ៍",
 };
 
-// readSavedLanguage loads or reads the data required by the next process step.
+// Use the preview language in CMS previews; otherwise restore the user's saved choice.
 const readSavedLanguage = () => {
   try {
     if (new URLSearchParams(window.location.search).has("cmsPreview")) {
@@ -812,7 +848,7 @@ const readSavedLanguage = () => {
   }
 };
 
-// LanguageProvider renders or coordinates this feature's reusable process.
+// Share language state and keep rendered text in sync with language and CMS changes.
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguage] = useState(readSavedLanguage);
 
@@ -919,7 +955,7 @@ export const LanguageProvider = ({ children }) => {
   );
 };
 
-// useLanguage renders or coordinates this feature's reusable process.
+// Expose the active language and translation helpers to child components.
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
 

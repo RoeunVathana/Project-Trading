@@ -25,6 +25,7 @@ import {
 import {
   TOKEN_KEY,
   fetchAllMachines,
+  fetchAllDistributionPartners,
   requestApi,
   savedToken,
 } from "./dashboardApi";
@@ -48,7 +49,7 @@ import {
 // Use one shared empty list when a resource has not loaded yet.
 const EMPTY_RECORDS = [];
 
-// DashboardPage renders or coordinates this feature's reusable process.
+// Manage dashboard state, API access, and the selected resource view.
 const DashboardPage = () => {
   // Read global appearance and language settings.
   const { theme, toggleTheme } = useTheme();
@@ -124,7 +125,7 @@ const DashboardPage = () => {
       ["huaweiPdfs", () => loadRequest("/api/huawei-product-pdfs")],
       ["chintReferences", () => loadRequest(RESOURCE_CONFIG.chintReferences.listEndpoint || RESOURCE_CONFIG.chintReferences.endpoint)],
       ["huaweiReferences", () => loadRequest(RESOURCE_CONFIG.huaweiReferences.listEndpoint || RESOURCE_CONFIG.huaweiReferences.endpoint)],
-      ["distributionPartners", () => loadRequest(RESOURCE_CONFIG.distributionPartners.listEndpoint || RESOURCE_CONFIG.distributionPartners.endpoint)],
+      ["distributionPartners", () => fetchAllDistributionPartners(token, { signal: loadController.signal })],
       ["telegram", () => loadRequest("/api/telegram-support/manage")],
       ["inquiries", () => loadRequest("/api/inquiries/manage")],
     ].filter(([resource]) => resource === "users" ? canManageUsers : canAccessResource(resource));
@@ -946,6 +947,7 @@ const DashboardPage = () => {
               token={token}
               machines={records.machines}
               huaweiProducts={records.huawei}
+              distributionPartners={records.distributionPartners}
               canCreate={hasPermission("siteContent", "create")}
               canUpdate={hasPermission("siteContent", "update")}
               canDelete={hasPermission("siteContent", "delete")}

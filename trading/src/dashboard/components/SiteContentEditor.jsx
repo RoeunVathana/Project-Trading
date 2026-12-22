@@ -28,6 +28,16 @@ const pages = [
   ...PROVINCE_OPTIONS.map(({ value }) => [`/province/${value.toLowerCase().replaceAll(' ', '-')}`, `${value} province`]),
 ];
 
+// Routes that share a Huawei product detail record but render different sections.
+const huaweiRouteSuffixes = {
+  'huawei-detail': '',
+  'huawei-downloads': '/downloads',
+  'huawei-smart-guard': '/learn-more-smart-guard',
+  'huawei-smart-module': '/learn-more',
+  'huawei-smart-energy': '/learn-more-energy',
+  'huawei-string-ess': '/learn-more-string-ess',
+};
+
 const selectedRecord = (records, selected, language) => records.find((item) =>
   item.scope === selected?.scope && item.contentKey === selected?.contentKey
   && item.language === language);
@@ -47,7 +57,7 @@ export default function SiteContentEditor(props) {
   return <SiteContentEditorBody key={language} {...props} language={language} setLanguage={setLanguage} page={page} setPage={setPage} />;
 }
 
-function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machines = [], huaweiProducts = [], language, setLanguage, page, setPage }) {
+function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machines = [], huaweiProducts = [], distributionPartners = [], language, setLanguage, page, setPage }) {
   const { translateText } = useLanguage();
   const [routeInput, setRouteInput] = useState(page);
   const [previewVersion, setPreviewVersion] = useState(0);
@@ -64,10 +74,12 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   const [baseSize, setBaseSize] = useState('16');
   const [elementFontSize, setElementFontSize] = useState('');
   const [elementFontWeight, setElementFontWeight] = useState('');
+  const [elementColor, setElementColor] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const frameRef = useRef(null);
   const selectedPanelRef = useRef(null);
+  const [autoSaveErrorKey, setAutoSaveErrorKey] = useState('');
 
   useEffect(() => {
     if (selected) selectedPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -111,10 +123,12 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
       if (event.data?.type !== 'site-content-select') return;
       const item = event.data;
       setActiveTab('content');
+      setAutoSaveErrorKey('');
       setSelected(item);
       setValue(selectedRecord(siteRecords(), item, item.kind === 'text' || item.kind === 'attribute' ? language : 'all')?.value ?? item.value);
       setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
       setElementFontWeight(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontWeight` }, 'all')?.value || '');
+      setElementColor(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:color` }, 'all')?.value || '');
       setNotice('');
     };
     window.addEventListener('message', receive);
@@ -125,6 +139,9 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   const existing = selectedRecord(records, selected, currentLanguage);
   const hasUnsavedChanges = Boolean(selected && value !== (existing?.value ?? selected.value ?? ''));
   const canPreviewDraft = selected && ['text', 'attribute'].includes(selected.kind);
+  const autoSaveDraftKey = selected
+    ? JSON.stringify([selected.scope, selected.contentKey, currentLanguage, value]) : '';
+  const autoSaveBlocked = Boolean(autoSaveDraftKey && autoSaveErrorKey === autoSaveDraftKey);
   useEffect(() => {
     const target = frameRef.current?.contentWindow;
     if (!target) return undefined;
@@ -136,6 +153,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   }, [selected, value, currentLanguage, hasUnsavedChanges, canPreviewDraft]);
   const existingFontSize = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontSize` }, 'all');
   const existingFontWeight = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontWeight` }, 'all');
+  const existingColor = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:color` }, 'all');
   const existingVisibility = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@hidden` }, 'all');
   const existingFamily = records.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === language);
   const existingBaseSize = records.find((item) => item.scope === 'global' && item.contentKey === 'baseSize');
@@ -151,13 +169,28 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   const huaweiProductPages = useMemo(() => huaweiProducts.filter((item) => item?.id != null)
     .map((item) => [`/product-huawei/${encodeURIComponent(item.id)}`, `${item.productName || 'Huawei product'}${item.modelCode ? ` · ${item.modelCode}` : ''}`])
     .sort((left, right) => left[1].localeCompare(right[1])), [huaweiProducts]);
+  // Add every known partner detail route to the page picker.
+  const provincePartnerPages = useMemo(() => distributionPartners.filter((item) => item?.id != null || item?.partnerCode != null)
+    .map((item) => {
+      const provinceSlug = item.provinceSlug || String(item.provinceName || item.province || '')
+        .trim().toLowerCase().replaceAll(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const partnerId = item.partnerCode ?? item.id;
+      return [`/province/${encodeURIComponent(provinceSlug)}/partner/${encodeURIComponent(partnerId)}`, `${item.name || item.partnerName || 'Province partner'} · ${item.provinceName || item.province || provinceSlug}`];
+    })
+    .filter(([route]) => !route.includes('/province//'))
+    .sort((left, right) => left[1].localeCompare(right[1])), [distributionPartners]);
+  const pageOptions = useMemo(() => [...pages, ...provincePartnerPages], [provincePartnerPages]);
   const pagePath = page.split('?')[0];
-  const pageChoice = pages.some(([path]) => path === page) ? page
+  const matchingHuaweiRoute = Object.entries(huaweiRouteSuffixes).find(([choice, suffix]) => {
+    if (!suffix) return choice === 'huawei-detail' && /^\/product-huawei\/[^/]+$/.test(pagePath);
+    return pagePath.endsWith(suffix) && /^\/product-huawei\/[^/]+\//.test(pagePath);
+  })?.[0];
+  const pageChoice = pageOptions.some(([path]) => path === pagePath) ? pagePath
     : /^\/product\/[^/]+$/.test(pagePath) ? 'chint-detail'
-      : /^\/product-huawei\/[^/]+\/downloads$/.test(pagePath) ? 'huawei-downloads'
-        : /^\/product-huawei\/[^/]+$/.test(pagePath) ? 'huawei-detail' : 'custom';
+      : matchingHuaweiRoute || 'custom';
   const currentProductPages = pageChoice === 'chint-detail' ? chintProductPages : huaweiProductPages;
-  const productPageFor = (path) => pageChoice === 'huawei-downloads' ? `${path}/downloads` : path;
+  const productPageFor = (path) => pageChoice === 'chint-detail'
+    ? path : `${path}${huaweiRouteSuffixes[pageChoice] || ''}`;
   const fieldsByType = (kind) => fields.filter((item) => kind === 'image'
     ? item.kind === 'image' : kind === 'text'
       ? ['text', 'attribute'].includes(item.kind) : ['link', 'media'].includes(item.kind));
@@ -190,6 +223,38 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   };
   const save = (payload) => requestApi('/api/site-content', { method: 'PUT', token, body: payload });
   const deleteRecord = (id) => requestApi(`/api/site-content/${id}`, { method: 'DELETE', token });
+  // Save text drafts after a short pause, then refresh the record list and preview.
+  useEffect(() => {
+    if (!selected || !canPreviewDraft || !hasUnsavedChanges || !canUpdate || busy) return undefined;
+    if (autoSaveBlocked) return undefined;
+
+    const payload = {
+      scope: selected.scope,
+      contentKey: selected.contentKey,
+      language: currentLanguage,
+      kind: selected.kind,
+      value,
+    };
+    const timer = window.setTimeout(async () => {
+      setBusy(true);
+      setNotice('');
+      try {
+        await requestApi('/api/site-content', { method: 'PUT', token, body: payload });
+        setAutoSaveErrorKey('');
+        notifySiteContentSaved();
+        await refresh();
+        setPreviewVersion((version) => version + 1);
+      } catch (error) {
+        setAutoSaveErrorKey(autoSaveDraftKey);
+        setNotice(error.message || 'Unable to save changes.');
+      } finally {
+        setBusy(false);
+      }
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [selected, canPreviewDraft, hasUnsavedChanges, canUpdate, busy, autoSaveDraftKey,
+    autoSaveBlocked, currentLanguage, value, token, refresh]);
   const openRoute = () => {
     try {
       const url = new URL(routeInput, window.location.origin);
@@ -205,11 +270,12 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
   };
   const selectPage = (nextPage) => {
     if (nextPage === 'custom') return;
+    const isProductPicker = nextPage === 'chint-detail' || Object.hasOwn(huaweiRouteSuffixes, nextPage);
     const productOptions = nextPage === 'chint-detail' ? chintProductPages : huaweiProductPages;
     const route = nextPage === 'chint-detail' ? productOptions[0]?.[0]
-      : nextPage === 'huawei-detail' ? productOptions[0]?.[0]
-        : nextPage === 'huawei-downloads' && productOptions[0]?.[0] ? `${productOptions[0][0]}/downloads` : nextPage;
-    if (!route || ['chint-detail', 'huawei-detail', 'huawei-downloads'].includes(route)) {
+      : Object.hasOwn(huaweiRouteSuffixes, nextPage) && productOptions[0]?.[0]
+        ? `${productOptions[0][0]}${huaweiRouteSuffixes[nextPage]}` : nextPage;
+    if (!route || isProductPicker && !productOptions.length) {
       setNotice('No products are available in this catalog yet.');
       return;
     }
@@ -223,18 +289,22 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     </header>
     <div className="site-editor-toolbar">
       <label>Page<select value={pageChoice} onChange={(event) => selectPage(event.target.value)}>
-        {pages.map(([path, label]) => <option key={path} value={path}>{label}</option>)}
+        {pageOptions.map(([path, label]) => <option key={path} value={path}>{label}</option>)}
         <optgroup label="Product detail pages">
           <option value="chint-detail">CHINT product detail</option>
           <option value="huawei-detail">Huawei product detail</option>
           <option value="huawei-downloads">Huawei product downloads</option>
+          <option value="huawei-smart-guard">Huawei SmartGuard details</option>
+          <option value="huawei-smart-module">Huawei Smart module controller details</option>
+          <option value="huawei-smart-energy">Huawei Smart energy controller details</option>
+          <option value="huawei-string-ess">Huawei Smart String ESS details</option>
         </optgroup>
         <option value="custom">Custom route</option>
       </select></label>
       <label>Language<select value={language} onChange={(event) => setLanguage(event.target.value)}>
         <option value="en">English</option><option value="km">Khmer</option>
       </select></label>
-      {['chint-detail', 'huawei-detail', 'huawei-downloads'].includes(pageChoice) && <label className="site-editor-product-picker">{pageChoice === 'chint-detail' ? 'CHINT product' : 'Huawei product'}
+      {(pageChoice === 'chint-detail' || Object.hasOwn(huaweiRouteSuffixes, pageChoice)) && <label className="site-editor-product-picker">{pageChoice === 'chint-detail' ? 'CHINT product' : 'Huawei product'}
         <select value={pagePath} onChange={(event) => {
           const route = event.target.value;
           setPage(route); setRouteInput(route); setSelected(null); setFields([]); setInventoryLoaded(false); setNotice('');
@@ -250,7 +320,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     </div>
     {notice && <p className="site-editor-notice" role="status">{notice}</p>}
     <div className="site-editor-grid">
-      <div className="site-editor-preview"><div className="site-editor-preview-label"><span className="site-editor-preview-dot" />Live preview · Dark by default {hasUnsavedChanges && canPreviewDraft && <span className="site-editor-preview-badge">Unsaved preview</span>}<span>{page}</span></div><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" onLoad={() => {
+      <div className="site-editor-preview"><div className="site-editor-preview-label"><span className="site-editor-preview-dot" />Dashboard preview · Dark by default {hasUnsavedChanges && canPreviewDraft && <span className="site-editor-preview-badge">Unsaved preview</span>}<span>{page}</span></div><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" onLoad={() => {
         if (page === '/') frameRef.current?.contentWindow?.postMessage(
           { type: 'site-hero-slide', index: heroSlideIndex }, window.location.origin);
       }} /></div>
@@ -284,10 +354,12 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
           <label>Find content<div className="site-editor-search"><input value={fieldSearch} onChange={(event) => setFieldSearch(event.target.value)} placeholder="Search this page" />{fieldSearch && <button type="button" className="site-editor-secondary" onClick={() => setFieldSearch('')} aria-label="Clear search">Clear</button>}</div></label>
           <div className="site-editor-field-list">
             {filteredFields.length ? filteredFields.map((item) => <button type="button" className={`site-editor-field-item ${selected?.scope === item.scope && selected?.contentKey === item.contentKey ? 'is-selected' : ''}`} key={`${item.scope}:${item.contentKey}`} onClick={() => {
+              setAutoSaveErrorKey('');
               setSelected({ ...item, tag: item.label });
               setValue(selectedRecord(siteRecords(), item, ['text', 'attribute'].includes(item.kind) ? language : 'all')?.value ?? item.value);
               setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
               setElementFontWeight(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontWeight` }, 'all')?.value || '');
+              setElementColor(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:color` }, 'all')?.value || '');
             }}>
               {item.kind === 'image' && <img src={item.value?.startsWith('/image/') ? `${SITE_API_BASE_URL}${item.value}` : item.value} alt="" loading="lazy" />}
               <span><strong title={String(item.value || '')}>{fieldSummary(item)}{selectedRecord(records, { ...item, contentKey: `${item.path}@hidden` }, 'all') && <em className="site-editor-hidden-badge">Removed</em>}</strong><small>{item.kind} · {item.label}</small></span><span className="site-editor-field-chevron" aria-hidden="true">›</span>
@@ -303,13 +375,24 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
               <div className="site-editor-value-heading">
                 <label htmlFor="site-editor-value">Value</label>
                 <button type="button" className="site-editor-save-button" disabled={!canUpdate || busy || !hasUnsavedChanges}
-                  onClick={() => run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), existing ? 'Content updated and published.' : 'Content created and published.')}>
-                  {busy ? 'Saving…' : 'Save changes'}
+                  onClick={() => {
+                    setAutoSaveErrorKey('');
+                    run(() => save({ scope: selected.scope, contentKey: selected.contentKey, language: currentLanguage, kind: selected.kind, value }), existing ? 'Content updated and published.' : 'Content created and published.');
+                  }}>
+                  {busy ? 'Saving…' : 'Save & publish'}
                 </button>
               </div>
-              <textarea id="site-editor-value" rows={selected.kind === 'text' ? 6 : 3} value={value} onChange={(event) => setValue(event.target.value)} />
+              <textarea id="site-editor-value" rows={selected.kind === 'text' ? 6 : 3} value={value} onChange={(event) => {
+                setAutoSaveErrorKey('');
+                setValue(event.target.value);
+              }} />
+              {hasUnsavedChanges && canPreviewDraft && <p className="site-editor-draft-warning" role="status">
+                {autoSaveBlocked ? 'Auto-save failed. Use Save & publish to retry.' : 'Changes save automatically after you pause typing.'}
+              </p>}
               <span className={`site-editor-save-status${hasUnsavedChanges ? ' is-dirty' : ''}`} role="status" aria-live="polite">
-                {hasUnsavedChanges ? canPreviewDraft ? 'Preview only · save changes to publish' : 'Unsaved changes · save to publish' : existing ? 'Published' : 'No changes yet'}
+                {busy ? 'Saving…' : hasUnsavedChanges ? canPreviewDraft
+                  ? autoSaveBlocked ? 'Auto-save failed' : 'Saving automatically…'
+                  : 'Unsaved changes · save to publish' : existing ? 'Published' : 'No changes yet'}
               </span>
             </div>
             {selected.kind === 'image' && <label>Upload replacement image<input type="file" accept="image/*" disabled={!canUpdate || busy} onChange={(event) => {
@@ -337,16 +420,19 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
             <div className="site-editor-inline">
               <label>Size in pixels<input type="number" min="8" max="120" value={elementFontSize} onChange={(event) => setElementFontSize(event.target.value)} placeholder="Inherited" /></label>
               <label>Weight<select value={elementFontWeight} onChange={(event) => setElementFontWeight(event.target.value)}><option value="">Inherited</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra bold</option></select></label>
+              <label>Text color<input type="color" value={elementColor || '#ffffff'} onChange={(event) => setElementColor(event.target.value)} aria-label="Text color" /></label>
             </div>
-            <button type="button" disabled={!canUpdate || busy || !elementFontSize && !elementFontWeight} onClick={() => run(async () => {
+            <button type="button" disabled={!canUpdate || busy || !elementFontSize && !elementFontWeight && !elementColor} onClick={() => run(async () => {
               if (elementFontSize) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontSize`, language: 'all', kind: 'style', value: `${elementFontSize}px` });
               if (elementFontWeight) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontWeight`, language: 'all', kind: 'style', value: elementFontWeight });
-            }, 'Font style saved.')}>Save font style</button>
-            {(existingFontSize || existingFontWeight) && <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(async () => {
+              if (elementColor) await save({ scope: selected.scope, contentKey: `${selected.path}@style:color`, language: 'all', kind: 'style', value: elementColor });
+            }, 'Text appearance saved.')}>Save text appearance</button>
+            {(existingFontSize || existingFontWeight || existingColor) && <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(async () => {
               if (existingFontSize) await deleteRecord(existingFontSize.id);
               if (existingFontWeight) await deleteRecord(existingFontWeight.id);
-              setElementFontSize(''); setElementFontWeight('');
-            }, 'Original font style restored.')}>Restore font style</button>}
+              if (existingColor) await deleteRecord(existingColor.id);
+              setElementFontSize(''); setElementFontWeight(''); setElementColor('');
+            }, 'Original text appearance restored.')}>Restore text appearance</button>}
             </div></details>}
           </> : <p className="site-editor-empty">Select an item above or click one in the preview.</p>}
         </section>
@@ -391,6 +477,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
           <h2>Saved edits on this page</h2>
           {pageEdits.length ? <div className="site-editor-saved-list">{pageEdits.map((item) => <button type="button" className="site-editor-saved-item" key={item.id} onClick={() => {
             const path = item.contentKey.split(/#text|@/)[0];
+            setAutoSaveErrorKey('');
             setSelected({ ...item, path, tag: 'saved edit' });
             setValue(item.value);
           }}><strong>{item.scope} · {item.kind} · {item.language}</strong><span>{item.value || '(empty)'}</span></button>)}</div> : <p>No saved edits for this page yet.</p>}

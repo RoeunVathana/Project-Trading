@@ -55,13 +55,11 @@ const createAccessToken = (user) => {
   );
 };
 
-// parseUserId converts or prepares input for the next backend process step.
 const parseUserId = (value) => {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-// parseUserPayload converts or prepares input for the next backend process step.
 const parseUserPayload = (body, { requirePassword = false, allowEmpty = false } = {}) => {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { error: "Request body must be a JSON object." };
@@ -366,7 +364,6 @@ const googleLogin = async (req, res) => {
   }
 };
 
-// getCurrentUser loads or reads the data required by the next process step.
 const getCurrentUser = async (req, res) => {
   try {
     const userId = Number(req.user?.sub);
@@ -385,7 +382,6 @@ const getCurrentUser = async (req, res) => {
   }
 };
 
-// getUsers loads or reads the data required by the next process step.
 const getUsers = async (_req, res) => {
   try {
     const users = await User.findAll({

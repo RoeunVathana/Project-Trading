@@ -58,6 +58,21 @@ const applyAttributes = (root, language) => {
   });
 };
 
+// Apply saved text records to public page, navigation, and footer text nodes.
+const applyTextOverrides = (root, language) => {
+  editableRoots(root).forEach((section) => {
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      if (node.nodeValue?.trim()) {
+        const override = siteValue(textDescriptor(node), language);
+        if (override !== undefined && node.nodeValue !== override) node.nodeValue = override;
+      }
+      node = walker.nextNode();
+    }
+  });
+};
+
 const applyStyles = (root) => {
   const pseudoRules = [];
   root.querySelectorAll('*').forEach((element) => {
@@ -68,8 +83,10 @@ const applyStyles = (root) => {
     }
     const fontSize = siteValue({ ...location, contentKey: `${location.path}@style:fontSize` }, 'all');
     const fontWeight = siteValue({ ...location, contentKey: `${location.path}@style:fontWeight` }, 'all');
+    const color = siteValue({ ...location, contentKey: `${location.path}@style:color` }, 'all');
     if (fontSize) element.style.fontSize = fontSize;
     if (fontWeight) element.style.fontWeight = fontWeight;
+    if (color) element.style.color = color;
     for (let index = 0; index < element.style.length; index += 1) {
       const property = element.style.item(index);
       if (!property.startsWith('--')) continue;
@@ -294,10 +311,13 @@ export default function SiteContentLayer() {
   useEffect(() => {
     let scheduleTimer = 0;
     let inventoryTimer = 0;
+    let refreshTimer = 0;
+    let pendingTextRefresh = false;
     const apply = () => {
       const root = document.getElementById('root');
       if (!root) return;
       if (siteRecords().length || isSitePreview()) applyAttributes(root, language);
+      applyTextOverrides(root, language);
       if (isSitePreview() || siteRecords().some((record) => ['image', 'style'].includes(record.kind))) applyStyles(root);
       applyTypography(language);
       applyPageDetails(language);
@@ -307,21 +327,34 @@ export default function SiteContentLayer() {
           window.parent.postMessage({ type: 'site-content-inventory', fields: listContentFields(root, language) }, window.location.origin);
         }, 160);
       }
+      if (pendingTextRefresh) {
+        pendingTextRefresh = false;
+        window.dispatchEvent(new Event('site-content-changed'));
+      }
     };
     const schedule = () => {
       if (!scheduleTimer) scheduleTimer = window.setTimeout(() => { scheduleTimer = 0; apply(); }, 80);
     };
     loadSiteRecords().then(() => {
+      pendingTextRefresh = true;
       schedule();
-      window.dispatchEvent(new Event('site-content-changed'));
     }).catch(() => {});
     schedule();
     const refreshAfterSave = (event) => {
       if (event.key !== SITE_CONTENT_SYNC_KEY || !event.newValue) return;
       refreshSiteRecords().catch(() => {});
     };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'hidden' || refreshTimer) return;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = 0;
+        refreshSiteRecords().catch(() => {});
+      }, 0);
+    };
     window.addEventListener('site-content-changed', schedule);
     window.addEventListener('storage', refreshAfterSave);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
     const observer = new MutationObserver((changes) => {
       if (changes.some((change) => change.type === 'childList' && change.addedNodes.length
         || change.type === 'characterData'
@@ -333,8 +366,11 @@ export default function SiteContentLayer() {
       observer.disconnect();
       window.removeEventListener('site-content-changed', schedule);
       window.removeEventListener('storage', refreshAfterSave);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
       window.clearTimeout(scheduleTimer);
       window.clearTimeout(inventoryTimer);
+      window.clearTimeout(refreshTimer);
       document.title = 'Trading';
     };
   }, [location.pathname, location.search, language, theme]);

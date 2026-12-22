@@ -329,6 +329,7 @@
 .showcase-allocation-copy h2 {
   max-width: 900px;
   margin: 0 auto 18px;
+  color: #fff;
   font-size: clamp(38px, 4.7vw, 72px);
   line-height: 1.04;
   letter-spacing: -0.055em;
@@ -472,6 +473,7 @@
 .showcase-feature-copy h2 {
   max-width: 720px;
   margin: 0 0 28px;
+  color: #fff;
   font-size: clamp(42px, 5vw, 78px);
   line-height: 1.04;
   letter-spacing: -0.06em;
@@ -497,6 +499,7 @@
 .showcase-final-copy h2 {
   max-width: 780px;
   margin: 0 0 26px;
+  color: #fff;
   font-size: clamp(46px, 5.6vw, 84px);
   line-height: 1.03;
   letter-spacing: -0.06em;
@@ -505,6 +508,7 @@
 .showcase-final-copy p {
   max-width: 640px;
   margin: 0;
+  color: rgba(255, 255, 255, 0.92);
   font-size: clamp(18px, 1.8vw, 27px);
   line-height: 1.4;
 }
@@ -1037,17 +1041,6 @@
     var(--showcase-feature-image) center / cover;
 }
 
-:root[data-theme="light"] .showcase-feature--light {
-  color: var(--showcase-text);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72) 55%, rgba(255, 255, 255, 0.22)),
-    var(--showcase-feature-image) center / cover;
-}
-
-:root[data-theme="light"] .showcase-feature--light .showcase-feature-copy p {
-  color: var(--showcase-copy);
-}
-
 .showcase-feature-copy {
   width: min(calc(100% - 64px), 1240px);
 }
@@ -1241,8 +1234,7 @@
   }
 
   .showcase-feature,
-  .showcase-feature--right,
-  :root[data-theme="light"] .showcase-feature--light {
+  .showcase-feature--right {
     background:
       linear-gradient(0deg, rgba(4, 8, 18, 0.94), rgba(4, 8, 18, 0.12) 82%),
       var(--showcase-feature-image) center / cover;
@@ -1886,29 +1878,4 @@
   .huawei-showcase .showcase-final-copy h2 {
     font-size: 34px;
   }
-}
-
-/* Center the light safety feature copy as one readable content block. */
-.showcase-feature--light .showcase-feature-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(calc(100% - 48px), 900px);
-  margin: 0 auto;
-  text-align: center;
-}
-
-.showcase-feature--light .showcase-feature-copy h2,
-.showcase-feature--light .showcase-feature-copy p {
-  margin-right: auto;
-  margin-left: auto;
-  text-align: center;
-}
-
-.showcase-feature--light .showcase-feature-copy h2 {
-  max-width: 720px;
-}
-
-.showcase-feature--light .showcase-feature-copy p {
-  max-width: 680px;
 }

@@ -1,7 +1,6 @@
 // Render the compliance credentials section on the home page.
 import "./CompliancePage.css";
 
-// CompliancePage renders or coordinates this feature's reusable process.
 const CompliancePage = () => {
   const complianceData = [
     {

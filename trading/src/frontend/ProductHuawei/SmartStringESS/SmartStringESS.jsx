@@ -9,12 +9,10 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
-// smartEssAsset renders or coordinates this feature's reusable process.
 const smartEssAsset = (fileName) => (
   `${import.meta.env.BASE_URL}SmartESS/${encodeURIComponent(fileName)}`
 );
 
-// huaweiAsset renders or coordinates this feature's reusable process.
 const huaweiAsset = (fileName) => (
   `${import.meta.env.BASE_URL}Huawei/${encodeURIComponent(fileName)}`
 );
@@ -99,7 +97,6 @@ const toMediaUrl = (path) => {
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-// getJson loads or reads the data required by the next process step.
 const getJson = async (path, signal) => {
   const response = await fetch(`${API_BASE_URL}${path}`, { signal });
   const result = await response.json();
@@ -107,12 +104,10 @@ const getJson = async (path, signal) => {
   return result.data;
 };
 
-// getCategoryName loads or reads the data required by the next process step.
 const getCategoryName = (product, categories) => product.category?.name
   || categories.find((category) => Number(category.id) === Number(product.categoryId))?.name
   || "Smart String ESS";
 
-// ESSIcon renders or coordinates this feature's reusable process.
 const ESSIcon = ({ type }) => {
   const paths = {
     cell: <><rect x="7" y="7" width="10" height="10" rx="1" /><path d="M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4" /></>,
@@ -129,7 +124,6 @@ const ESSIcon = ({ type }) => {
   return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[type] || paths.cell}</svg>;
 };
 
-// SmartStringESS renders or coordinates this feature's reusable process.
 const SmartStringESS = () => {
   const { id } = useParams();
   const location = useLocation();

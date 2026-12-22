@@ -49,7 +49,6 @@ const faqs = [
   ["Does IoT monitoring replace revenue metering?", "Not automatically. Revenue use requires the applicable legal metrology approvals and installation requirements. Internal monitoring is a separate application."],
 ];
 
-// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const paths = {
     sense: <><path d="M5 16a7 7 0 0 1 14 0" /><path d="M8 16v2M16 16v2M12 9v7" /></>,
@@ -64,7 +63,6 @@ const Icon = ({ name }) => {
   return <svg className="iam-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.measure}</svg>;
 };
 
-// SectionHeading renders or coordinates this feature's reusable process.
 const SectionHeading = ({ eyebrow, title, children }) => (
   <div className="iam-section-heading">
     <p className="iam-eyebrow">{eyebrow}</p>
@@ -73,7 +71,6 @@ const SectionHeading = ({ eyebrow, title, children }) => (
   </div>
 );
 
-// InstrumentsandMeters renders or coordinates this feature's reusable process.
 const InstrumentsandMeters = () => (
   <main className="iam-page">
     <section className="iam-hero">

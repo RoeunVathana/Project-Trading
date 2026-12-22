@@ -86,7 +86,6 @@ const parsePayload = (body, { requireFields = false, allowStatus = false } = {})
   return { values };
 };
 
-// getInquiries loads or reads the data required by the next process step.
 const getInquiries = async (_req, res) => {
   try {
     const inquiries = await Inquiry.findAll({ order: [["createdAt", "DESC"], ["id", "DESC"]] });

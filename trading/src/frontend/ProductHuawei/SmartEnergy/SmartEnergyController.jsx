@@ -9,7 +9,6 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
-// smartEnergyAsset renders or coordinates this feature's reusable process.
 const smartEnergyAsset = (fileName) => (
   `${import.meta.env.BASE_URL}SmartEnergy/${encodeURIComponent(fileName)}`
 );
@@ -27,7 +26,6 @@ const toMediaUrl = (path) => {
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-// getJson loads or reads the data required by the next process step.
 const getJson = async (path, signal) => {
   const response = await fetch(`${API_BASE_URL}${path}`, { signal });
   const result = await response.json();
@@ -43,7 +41,6 @@ const fallbackCards = [
   { title: "Future Ready", description: "Designed to grow with storage, solar generation, and future home energy needs.", image: smartEnergyAsset("swiper-2.jpg") },
 ];
 
-// getCategoryName loads or reads the data required by the next process step.
 const getCategoryName = (product, categories) => product.category?.name
   || categories.find((category) => Number(category.id) === Number(product.categoryId))?.name
   || "Smart Energy Controller";
@@ -57,7 +54,6 @@ const fallbackProduct = {
   images: [],
 };
 
-// SmartEnergyController renders or coordinates this feature's reusable process.
 const SmartEnergyController = () => {
   const { id } = useParams();
   const navigate = useNavigate();

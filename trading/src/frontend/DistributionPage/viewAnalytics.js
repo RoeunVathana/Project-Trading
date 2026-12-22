@@ -18,7 +18,6 @@ export const normalizeRanking = (records, kind) => records
   .sort((left, right) => right.viewCount - left.viewCount || right.machineCount - left.machineCount || right.id - left.id)
   .slice(0, 5);
 
-// getRankingSummary loads or reads the data required by the next process step.
 export const getRankingSummary = (items) => ({
   total: items.reduce((total, item) => total + item.viewCount, 0),
   maximum: Math.max(0, ...items.map((item) => item.viewCount)),

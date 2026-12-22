@@ -67,7 +67,6 @@ const MACHINE_TYPE_OPTIONS = [
   { slug: "electricity-meter", label: "Electricity Meter" },
 ];
 
-// getPaginationItems loads or reads the data required by the next process step.
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   if (currentPage <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", pageCount];

@@ -13,7 +13,6 @@ const handleImageError = (event) => {
   event.currentTarget.onerror = null;
   event.currentTarget.src = imageUrl("list (4).jpg");
 };
-// logoUrl renders or coordinates this feature's reusable process.
 const logoUrl = (name) => `${import.meta.env.BASE_URL}logoCusytomerCHINT/${encodeURIComponent(name)}`;
 const PAGE_SIZE = 6;
 
@@ -232,7 +231,6 @@ const mapChintReference = (record) => ({
   specs: parseReferenceSpecs(record.specs),
 });
 
-// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => {
   const paths = {
     arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
@@ -249,12 +247,10 @@ const Icon = ({ name }) => {
   return <svg className="chint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 };
 
-// Specs renders or coordinates this feature's reusable process.
 const Specs = ({ items, className = "chint-card-specs" }) => (
   <dl className={className}>{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 );
 
-// ProjectFacts renders or coordinates this feature's reusable process.
 const ProjectFacts = ({ project }) => {
   const stateCity = project.stateCity || project.location.split(",").slice(1).join(",").trim() || project.location;
   const monthYear = project.monthYear || project.year;
@@ -264,7 +260,6 @@ const ProjectFacts = ({ project }) => {
   return <Specs items={facts} />;
 };
 
-// FilterSelect renders or coordinates this feature's reusable process.
 const FilterSelect = ({ label, value, options, onChange }) => (
   <label className="chint-select">
     <span className="chint-sr-only">{label}</span>
@@ -276,7 +271,6 @@ const FilterSelect = ({ label, value, options, onChange }) => (
   </label>
 );
 
-// CustomerLogoSlider renders or coordinates this feature's reusable process.
 const CustomerLogoSlider = () => {
   const logoTrack = [...customerLogos, ...customerLogos];
 
@@ -300,7 +294,6 @@ const CustomerLogoSlider = () => {
   );
 };
 
-// ReferenceChint renders or coordinates this feature's reusable process.
 const ReferenceChint = () => {
   const [projects, setProjects] = useState(fallbackProjects);
   const [filters, setFilters] = useState({ sector: "all", region: "all", scale: "all", year: "all" });

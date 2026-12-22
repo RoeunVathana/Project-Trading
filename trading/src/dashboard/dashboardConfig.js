@@ -635,7 +635,6 @@ export const TABLE_COLUMNS = {
   ],
 };
 
-// emptyRecords renders or coordinates this feature's reusable process.
 export const emptyRecords = () => ({
   machines: [],
   categories: [],

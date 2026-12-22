@@ -11,7 +11,6 @@ const residentialChildren = [
   ["Frequently Asked Questions", "frequently-asked-questions", 15],
 ];
 
-// upsertCategory converts or prepares input for the next backend process step.
 const upsertCategory = async (queryInterface, values, transaction) => {
   await queryInterface.sequelize.query(`
     INSERT INTO ${table("category_huawei")} (parent_id, name, slug, display_order, is_active)

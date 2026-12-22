@@ -18,7 +18,6 @@ const COMMON_PASSWORDS = new Set([
   "@password123"
 ]);
 
-// validatePassword converts or prepares input for the next backend process step.
 const validatePassword = (password, { username, email } = {}) => {
   if (typeof password !== "string" || Array.from(password).length < MIN_PASSWORD_LENGTH) {
     return `Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`;

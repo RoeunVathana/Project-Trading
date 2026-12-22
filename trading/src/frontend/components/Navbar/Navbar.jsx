@@ -8,7 +8,6 @@ import { useLanguage } from "../LanguageContext";
 import { useTheme } from "../ThemeContext";
 import "./Navbar.css";
 
-// productPath renders or coordinates this feature's reusable process.
 const productPath = (parameters) => {
   if (parameters.collection === "huawei") {
     const huaweiSolutionPaths = {
@@ -225,7 +224,6 @@ const provinceSlugByName = {
   "Tbong Khmum": "tbong-khmum",
 };
 
-// Navbar renders or coordinates this feature's reusable process.
 const Navbar = () => {
   const navbarRef = useRef(null);
   const dropdownCloseTimer = useRef(null);

@@ -18,7 +18,6 @@ const wrap = (value, limit) => {
   return lines;
 };
 
-// downloadReferenceDossier renders or coordinates this feature's reusable process.
 export const downloadReferenceDossier = (projects) => {
   if (!projects.length) return;
 

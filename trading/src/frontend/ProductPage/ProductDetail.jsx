@@ -38,7 +38,6 @@ const formatReleaseTime = (value) => {
   return date.toISOString().slice(0, 10);
 };
 
-// deduplicateSpecificationEntries renders or coordinates this feature's reusable process.
 const deduplicateSpecificationEntries = (entries) => {
   const uniqueEntries = new Map();
   entries.forEach((entry) => {
@@ -102,7 +101,6 @@ const normalizeApiProduct = (machine) => {
   };
 };
 
-// ProductDetail renders or coordinates this feature's reusable process.
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();

@@ -38,7 +38,6 @@ const projects = [
   },
 ];
 
-// ReferencePage renders or coordinates this feature's reusable process.
 const ReferencePage = () => {
   const [search, setSearch] = useState("");
   const [industry, setIndustry] = useState("All");

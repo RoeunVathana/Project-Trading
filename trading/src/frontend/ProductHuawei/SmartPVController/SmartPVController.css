@@ -461,6 +461,7 @@
 
 .pv-benefit-card h3 {
   margin: 0;
+  color: #fff;
   font-size: clamp(23px, 2.4vw, 38px);
   line-height: 1.05;
   letter-spacing: -.045em;
@@ -974,6 +975,7 @@
 
 .pv-weather-card h3 {
   margin: 0;
+  color: #fff;
   font-size: clamp(22px, 2.5vw, 36px);
   letter-spacing: -.04em;
 }
@@ -1005,6 +1007,7 @@
 .pv-accuracy-copy h2 {
   max-width: 720px;
   margin-bottom: 22px;
+  color: #fff;
 }
 
 .pv-accuracy-copy > p:not(.pv-kicker) {
@@ -1087,6 +1090,7 @@
 
 .pv-industry-copy h3 {
   margin: 0;
+  color: #fff;
   font-size: clamp(34px, 4.5vw, 68px);
   letter-spacing: -.06em;
 }

@@ -69,6 +69,7 @@
 .site-editor-actions,.site-editor-inline{display:flex;gap:9px;flex-wrap:wrap}.site-editor-inline label{flex:1;min-width:145px}
 .site-editor-save-status{display:inline-flex;align-items:center;color:var(--theme-text-muted);font-size:.76rem;font-weight:700}
 .site-editor-save-status.is-dirty{color:#e9ad59}
+.site-editor .site-editor-draft-warning{margin:0;padding:9px 11px;border:1px solid rgba(233,173,89,.35);border-radius:9px;background:rgba(233,173,89,.1);color:#e9ad59;font-size:.78rem;font-weight:700;line-height:1.45}
 .site-editor-section-list,.site-editor-saved-list{display:grid;gap:8px;max-height:300px;overflow:auto}
 .site-editor-section-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:11px 12px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface-2)}
 .site-editor-section-row>div:first-child{display:grid;gap:4px;min-width:0}

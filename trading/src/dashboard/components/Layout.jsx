@@ -1,7 +1,6 @@
 // Render the active dashboard route inside a shared transition wrapper.
 import { Outlet, useLocation } from "react-router-dom";
 
-// DashboardLayout renders or coordinates this feature's reusable process.
 const DashboardLayout = () => {
   // Use the URL as a stable key so route changes restart the page transition.
   const location = useLocation();

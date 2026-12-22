@@ -9,7 +9,6 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
 
-// smartModuleAsset renders or coordinates this feature's reusable process.
 const smartModuleAsset = (fileName) => (
   `${import.meta.env.BASE_URL}smartModule/${encodeURIComponent(fileName)}`
 );
@@ -31,7 +30,6 @@ const toMediaUrl = (path) => {
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-// getJson loads or reads the data required by the next process step.
 const getJson = async (path, signal) => {
   const response = await fetch(`${API_BASE_URL}${path}`, { signal });
   const result = await response.json();
@@ -69,7 +67,6 @@ const featureCards = [
   ["⌁", "Support for long-string design", "Enable larger string capacity with fewer strings."],
 ];
 
-// SmartModuleController renders or coordinates this feature's reusable process.
 const SmartModuleController = () => {
   const { id } = useParams();
   const location = useLocation();

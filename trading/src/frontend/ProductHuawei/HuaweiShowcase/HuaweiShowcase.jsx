@@ -23,7 +23,6 @@ const fallbackImages = [
 
 const staticProductImages = HUAWEI_NAVBAR_PRODUCT_IMAGES;
 
-// publicAsset renders or coordinates this feature's reusable process.
 const publicAsset = (folder, fileName) => (
   `${import.meta.env.BASE_URL}${folder}/${encodeURIComponent(fileName)}`
 );
@@ -77,7 +76,6 @@ const categoryProductMeta = {
   },
 };
 
-// getCategoryProductImage loads or reads the data required by the next process step.
 const getCategoryProductImage = (categorySlug) => {
   const productId = categoryProductMeta[categorySlug]?.productId || categorySlug;
   const solutionId = categorySlug.startsWith("commercial-industrial-")
@@ -208,13 +206,11 @@ const toMediaUrl = (path) => {
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 };
 
-// getJson loads or reads the data required by the next process step.
 const getJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
-// getCategoryName loads or reads the data required by the next process step.
 const getCategoryName = (product, categories, fallback) => {
   const productCategory = typeof product.category === "string"
     ? product.category
@@ -250,7 +246,6 @@ const toCategoryLabel = (categorySlug) => String(categorySlug || "Huawei product
   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
   .join(" ");
 
-// getConfig loads or reads the data required by the next process step.
 const getConfig = (categorySlug) => {
   if (categoryConfigs[categorySlug]) return categoryConfigs[categorySlug];
   if (genericCategoryConfigCache.has(categorySlug)) return genericCategoryConfigCache.get(categorySlug);
@@ -273,7 +268,6 @@ const getConfig = (categorySlug) => {
   return config;
 };
 
-// HuaweiShowcase renders or coordinates this feature's reusable process.
 const HuaweiShowcase = ({ categorySlug = "smart-string-ess", productOverride = null }) => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -565,7 +559,7 @@ const HuaweiShowcase = ({ categorySlug = "smart-string-ess", productOverride = n
 
       {config.features.map(([featureTitle, featureDescription, featureImage], index) => (
         <section
-          className={`showcase-feature showcase-feature--${index % 2 === 0 ? "left" : "right"}${index === 0 ? " showcase-feature--light" : ""}`}
+          className={`showcase-feature showcase-feature--${index % 2 === 0 ? "left" : "right"}`}
           key={featureTitle}
           style={{ "--showcase-feature-image": `url("${useLocalCategoryAssets ? smartGuardAssets.features[index] : getProductImage(featureImage, index + 1)}")` }}
           data-showcase-reveal={index % 2 === 0 ? "left" : "right"}

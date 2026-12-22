@@ -3,7 +3,7 @@
 
 // Keep all seeded catalog records inside the Huawei schema.
 const SCHEMA = "huawei_catalog";
-// table contains a reusable backend process for this feature.
+// Quote the schema and table names used by the raw SQL below.
 const table = (name) => `"${SCHEMA}"."${name}"`;
 
 const rootCategories = [
@@ -41,7 +41,7 @@ const products = [
     shortDescription: "Smart Module Controller",
     status: "PUBLISHED",
     displayOrder: 1,
-    imageUrl: "/images/sun2000-600w-pa0.png",
+    imageUrl: "/image/sun2000-600w-pa0.png",
   },
   {
     categorySlug: "smart-module-controller",
@@ -51,7 +51,7 @@ const products = [
     shortDescription: "Smart Module Controller",
     status: "PUBLISHED",
     displayOrder: 2,
-    imageUrl: "/images/sun2000-450w-p2-600w-p.png",
+    imageUrl: "/image/sun2000-450w-p2-600w-p.png",
   },
   {
     categorySlug: "smart-energy-controller",
@@ -61,7 +61,7 @@ const products = [
     shortDescription: "Smart Energy Controller",
     status: "PUBLISHED",
     displayOrder: 1,
-    imageUrl: "/images/sun5000-series.png",
+    imageUrl: "/image/sun5000-series.jpg",
   },
   {
     categorySlug: "smart-module-controller",
@@ -71,17 +71,17 @@ const products = [
     shortDescription: "Example product for database testing",
     status: "DRAFT",
     displayOrder: 99,
-    imageUrl: "/images/demo-smart-module-controller.png",
+    imageUrl: "/image/demo-smart-module-controller.png",
   },
 ];
 
-// queryRows loads or reads the data required by the next process step.
+// Run a parameterized query inside the current seed transaction.
 const queryRows = async (queryInterface, sql, replacements, transaction) => {
   const [rows] = await queryInterface.sequelize.query(sql, { replacements, transaction });
   return rows;
 };
 
-// upsertCategory converts or prepares input for the next backend process step.
+// Insert a category or refresh its parent and display order when reseeding.
 const upsertCategory = async (queryInterface, values, transaction) => {
   const rows = await queryRows(queryInterface, `
     INSERT INTO ${table("category_huawei")} (parent_id, name, slug, display_order)
@@ -95,7 +95,7 @@ const upsertCategory = async (queryInterface, values, transaction) => {
   return rows[0].category_id;
 };
 
-// upsertProduct converts or prepares input for the next backend process step.
+// Insert a product or update its seeded fields when the model code already exists.
 const upsertProduct = async (queryInterface, values, transaction) => {
   const rows = await queryRows(queryInterface, `
     INSERT INTO ${table("huawei")} (

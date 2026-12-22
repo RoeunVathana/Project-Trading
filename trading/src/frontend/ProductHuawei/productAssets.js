@@ -12,7 +12,6 @@ export const HUAWEI_NAVBAR_PRODUCT_IMAGES = Object.freeze({
   accessories: publicAsset("ci-smartdongle-4g.png"),
 });
 
-// getHuaweiNavbarImage loads or reads the data required by the next process step.
 export const getHuaweiNavbarImage = (productId, solutionId = "") => {
   if (productId === "smart-module-controller"
     && solutionId === "commercial-industrial-solutions") {

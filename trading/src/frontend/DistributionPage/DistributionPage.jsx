@@ -15,14 +15,12 @@ const normalizeMachine = (machine) => ({
   viewCount: Number(machine?.viewCount || 0),
 });
 
-// getAxisMax loads or reads the data required by the next process step.
 const getAxisMax = (value) => {
   if (value <= 0) return 1;
   const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
   return Math.ceil(value / magnitude) * magnitude;
 };
 
-// getChartPoints loads or reads the data required by the next process step.
 const getChartPoints = (values, maxValue) => {
   const step = values.length > 1 ? 500 / (values.length - 1) : 250;
   return values.map((value, index) => ({
@@ -70,7 +68,6 @@ const inventoryData = [
   },
 ];
 
-// DistributionPage renders or coordinates this feature's reusable process.
 const DistributionPage = () => {
   const [topMachines, setTopMachines] = useState([]);
   const [machineLoadError, setMachineLoadError] = useState("");

@@ -49,7 +49,6 @@ const serviceLinks = [
   ["footer.services.corporateReports", "Corporate Reports", "/resources"],
 ];
 
-// FooterColumn renders or coordinates this feature's reusable process.
 const FooterColumn = ({ title, titleKey, links, translate }) => (
   <div className="footer-column">
     <h3>{translate(titleKey, title)}</h3>
@@ -63,7 +62,6 @@ const FooterColumn = ({ title, titleKey, links, translate }) => (
   </div>
 );
 
-// Footer renders or coordinates this feature's reusable process.
 const Footer = () => {
   const { translate: t } = useLanguage();
 

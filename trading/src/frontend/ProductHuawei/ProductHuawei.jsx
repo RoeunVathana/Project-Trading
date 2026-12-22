@@ -32,7 +32,6 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? "—" : date.toISOString().slice(0, 10);
 };
 
-// getCategoryIds loads or reads the data required by the next process step.
 const getCategoryIds = (product) => {
   if (Array.isArray(product?.categoryIds) && product.categoryIds.length) return product.categoryIds;
   if (typeof product?.categoryIds === "string" && product.categoryIds.trim()) {
@@ -46,7 +45,6 @@ const sortHuaweiCategories = (left, right) =>
   Number(left.displayOrder || 0) - Number(right.displayOrder || 0)
   || Number(left.id) - Number(right.id);
 
-// getCategoryParentKey loads or reads the data required by the next process step.
 const getCategoryParentKey = (category) => {
   const parentId = category.parentId;
   return parentId === null || parentId === undefined || parentId === ""
@@ -54,7 +52,6 @@ const getCategoryParentKey = (category) => {
     : String(parentId);
 };
 
-// getPaginationItems loads or reads the data required by the next process step.
 const getPaginationItems = (pageCount, currentPage) => {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
   if (currentPage <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", pageCount];
@@ -194,7 +191,6 @@ const isHybridCoolingESSCategory = (categoryName) => [
 const isAccessoriesCategory = (categoryName) => normalizeCategoryName(categoryName)
   === "accessories";
 
-// getLearnMorePath loads or reads the data required by the next process step.
 const getLearnMorePath = (product) => {
   if (!product?.id) return "";
 
@@ -319,13 +315,11 @@ const normalizeHuaweiProduct = (product, categoriesById = new Map(), imageRows =
   };
 };
 
-// fetchJson loads or reads the data required by the next process step.
 const fetchJson = async (path) => {
   const result = await fetchCachedJson(`${API_BASE_URL}${path}`);
   return result.data;
 };
 
-// HuaweiCatalog renders or coordinates this feature's reusable process.
 const HuaweiCatalog = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -613,7 +607,6 @@ const HuaweiCatalog = () => {
   );
 };
 
-// HuaweiProductDetail renders or coordinates this feature's reusable process.
 const HuaweiProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -758,7 +751,6 @@ const HuaweiProductDetail = () => {
   );
 };
 
-// ProductHuawei renders or coordinates this feature's reusable process.
 const ProductHuawei = () => {
   const { id } = useParams();
   return id ? <HuaweiProductDetail /> : <HuaweiCatalog />;

@@ -13,7 +13,6 @@ const ENDPOINTS = {
 const REFRESH_INTERVAL_SECONDS = 15;
 const REFRESH_INTERVAL_MS = REFRESH_INTERVAL_SECONDS * 1_000;
 const REQUEST_TIMEOUT_MS = 10_000;
-// number renders or coordinates this feature's reusable process.
 const number = (value) => value.toLocaleString();
 
 // createInitialState handles the related user action and updates the feature state.
@@ -24,10 +23,8 @@ const createInitialState = () => ({
   updatedAt: null,
 });
 
-// getKindLabel loads or reads the data required by the next process step.
 const getKindLabel = (kind) => (kind === "products" ? "Product" : "Category");
 
-// Icon renders or coordinates this feature's reusable process.
 const Icon = ({ name }) => (
   <svg
     className="va-icon"
@@ -53,7 +50,6 @@ const Icon = ({ name }) => (
   </svg>
 );
 
-// useViewAnalytics renders or coordinates this feature's reusable process.
 const useViewAnalytics = () => {
   const [analytics, setAnalytics] = useState({
     products: createInitialState(),
@@ -154,7 +150,6 @@ const useViewAnalytics = () => {
   };
 };
 
-// StateMessage renders or coordinates this feature's reusable process.
 const StateMessage = ({ state, kind, onRetry }) => {
   if (state.loading) {
     return (
@@ -189,7 +184,6 @@ const StateMessage = ({ state, kind, onRetry }) => {
   );
 };
 
-// ItemName renders or coordinates this feature's reusable process.
 const ItemName = ({ item, kind, className }) => {
   if (kind === "products") {
     return (
@@ -202,7 +196,6 @@ const ItemName = ({ item, kind, className }) => {
   return <span className={className}>{item.name}</span>;
 };
 
-// getItemMeta loads or reads the data required by the next process step.
 const getItemMeta = (item, kind) => {
   if (kind === "products") return item.categoryName;
 
@@ -210,7 +203,6 @@ const getItemMeta = (item, kind) => {
   return `${number(item.machineCount)} ${productLabel} · ${item.division}`;
 };
 
-// RankingChart renders or coordinates this feature's reusable process.
 const RankingChart = ({ kind, state, onRetry }) => {
   const { maximum, total } = getRankingSummary(state.items);
   const kindLabel = getKindLabel(kind);
@@ -291,7 +283,6 @@ const RankingChart = ({ kind, state, onRetry }) => {
   );
 };
 
-// getRefreshStatus loads or reads the data required by the next process step.
 const getRefreshStatus = (isLoading, hasError, lastUpdated) => {
   if (isLoading) return "Updating views...";
   if (hasError) return "Some view data is unavailable";
@@ -302,7 +293,6 @@ const getRefreshStatus = (isLoading, hasError, lastUpdated) => {
   })}`;
 };
 
-// ViewAnalytics renders or coordinates this feature's reusable process.
 const ViewAnalytics = () => {
   const { products, categories, refresh } = useViewAnalytics();
   const [leaderKind, setLeaderKind] = useState("products");

@@ -99,7 +99,6 @@ const specificationsByModel = {
   ],
 };
 
-// toPublicMediaPath converts or prepares input for the next backend process step.
 const toPublicMediaPath = (value, folder) => {
   if (!value) return null;
   const normalized = String(value).trim().replace(/\\/g, "/");
@@ -108,21 +107,18 @@ const toPublicMediaPath = (value, folder) => {
   return normalized.startsWith("/") ? normalized : `/${normalized}`;
 };
 
-// getSeedMachineMedia loads or reads the data required by the next process step.
 const getSeedMachineMedia = () => ({
   image: toPublicMediaPath(process.env.SEED_IMAGE_PATH, "image"),
   video: toPublicMediaPath(process.env.SEED_VIDEO_PATH, "video"),
   pdf: toPublicMediaPath(process.env.SEED_PDF_PATH, "pdf"),
 });
 
-// selectRows converts or prepares input for the next backend process step.
 const selectRows = (queryInterface, Sequelize, tableName, transaction) =>
   queryInterface.sequelize.query(`SELECT * FROM "${tableName}"`, {
     type: Sequelize.QueryTypes.SELECT,
     transaction,
   });
 
-// insertMissing converts or prepares input for the next backend process step.
 const insertMissing = async (queryInterface, Sequelize, tableName, rows, key, transaction) => {
   if (!rows.length) return 0;
 
@@ -136,7 +132,6 @@ const insertMissing = async (queryInterface, Sequelize, tableName, rows, key, tr
   return missing.length;
 };
 
-// getMachineIds loads or reads the data required by the next process step.
 const getMachineIds = async (queryInterface, Sequelize, transaction) => {
   const machines = await selectRows(queryInterface, Sequelize, "machines", transaction);
   return new Map(machines.map((machine) => [machine.model, machine]));

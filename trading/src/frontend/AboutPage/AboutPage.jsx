@@ -61,7 +61,6 @@ const processSteps = [
   },
 ];
 
-// AboutPage renders or coordinates this feature's reusable process.
 const AboutPage = () => (
   <main className="about-page">
     <section className="about-hero">
