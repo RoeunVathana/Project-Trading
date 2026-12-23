@@ -86,7 +86,7 @@
   --motion-spring: 480ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-page: 640ms cubic-bezier(0.22, 1, 0.36, 1);
   --motion-slow: 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  /* Keep dark mode aligned with the neutral charcoal login experience. */
+  /* Match the original dark theme used by the site. */
   --theme-surface-0: #0c0d0c;
   --theme-surface-1: #171817;
   --theme-home-background: #0c0d0c;
@@ -145,21 +145,21 @@ html[data-site-preview] .site-content-selected {
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --theme-surface-0: #ffffff;
+  --theme-surface-0: #f4f8f6;
   --theme-surface-1: #ffffff;
-  --theme-home-background: #ffffff;
-  --theme-surface-2: #edf2f8;
-  --theme-surface-3: #e3ebf4;
-  --theme-text-strong: #17283b;
-  --theme-text-primary: #35485e;
+  --theme-home-background: #f4f8f6;
+  --theme-surface-2: #e8f0ec;
+  --theme-surface-3: #dce8e1;
+  --theme-text-strong: #183128;
+  --theme-text-primary: #314a40;
   /* Keep secondary text readable on white surfaces and pale panels. */
-  --theme-text-muted: #4d6175;
+  --theme-text-muted: #52695e;
   --theme-accent-text: #075bbb;
   --theme-success-text: #007a4b;
   --theme-cyan-text: #007783;
   --theme-text-on-accent: #ffffff;
   --theme-text-on-bright: #10233c;
-  --theme-border: #d3deea;
+  --theme-border: #d0dfd7;
   --theme-focus: #1769cf;
 }
 

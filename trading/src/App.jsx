@@ -7,7 +7,7 @@ import { Navigate, Route, Routes, useParams, useSearchParams } from "react-route
 import Layout from "./frontend/components/Layout";
 
 // Load public pages only when their routes are opened.
-const NewHome = lazy(() => import("./frontend/NewHomePage/NewHome"));
+const NewHome = lazy(() => import("./frontend/NewHome/NewHome"));
 const ProductPage = lazy(() => import("./frontend/ProductPage/ProductPage"));
 const DistributionPage = lazy(() => import("./frontend/DistributionPage/DistributionPage"));
 const NewPreference = lazy(() => import("./frontend/NewProjectRreference/NewPreference"));

@@ -874,29 +874,60 @@ export const LanguageProvider = ({ children }) => {
   useLayoutEffect(() => {
     let active = true;
     let scheduledFrame = 0;
-    const pendingMutations = [];
+    const pendingAddedNodes = new Set();
+    const pendingTextNodes = new Set();
+    const pendingAttributeTargets = new Map();
+    const root = document.getElementById("root");
 
     const scheduleTranslation = (mutations) => {
-      pendingMutations.push(...mutations);
+      mutations.forEach((mutation) => {
+        if (mutation.type === "characterData") {
+          pendingTextNodes.add(mutation.target);
+        } else if (mutation.type === "attributes") {
+          const attributes = pendingAttributeTargets.get(mutation.target) || new Set();
+          attributes.add(mutation.attributeName);
+          pendingAttributeTargets.set(mutation.target, attributes);
+        } else {
+          mutation.addedNodes.forEach((node) => pendingAddedNodes.add(node));
+        }
+      });
       if (scheduledFrame) return;
       scheduledFrame = window.requestAnimationFrame(() => {
         scheduledFrame = 0;
         if (!active) return;
 
-        const changes = pendingMutations.splice(0);
-        changes.forEach((mutation) => {
-          if (mutation.type === "characterData") {
-            translateTextNode(mutation.target, language);
-          } else if (mutation.type === "attributes") {
-            translateElementAttributes(
-              mutation.target,
-              language,
-              [mutation.attributeName],
-            );
-          } else {
-            mutation.addedNodes.forEach((node) => translateSubtree(node, language));
+        const addedCandidates = new Set(pendingAddedNodes);
+        pendingAddedNodes.clear();
+        const addedRoots = new Set();
+        addedCandidates.forEach((node) => {
+          if (!root?.contains(node)) return;
+          // React can report nested additions in one commit; one ancestor walk translates them all.
+          for (let parent = node.parentNode; parent && parent !== root; parent = parent.parentNode) {
+            if (addedCandidates.has(parent)) return;
+          }
+          addedRoots.add(node);
+        });
+
+        const isInsideAddedRoot = (node) => {
+          for (let current = node; current; current = current.parentNode) {
+            if (addedRoots.has(current)) return true;
+            if (current === root) break;
+          }
+          return false;
+        };
+
+        addedRoots.forEach((node) => translateSubtree(node, language));
+        pendingTextNodes.forEach((node) => {
+          if (root?.contains(node) && !isInsideAddedRoot(node)) translateTextNode(node, language);
+        });
+        pendingTextNodes.clear();
+
+        pendingAttributeTargets.forEach((attributes, element) => {
+          if (root?.contains(element) && !isInsideAddedRoot(element)) {
+            translateElementAttributes(element, language, [...attributes]);
           }
         });
+        pendingAttributeTargets.clear();
       });
     };
 
@@ -912,7 +943,6 @@ export const LanguageProvider = ({ children }) => {
         });
     }
 
-    const root = document.getElementById("root");
     if (!root || typeof MutationObserver === "undefined") {
       return () => {
         active = false;

@@ -26,7 +26,8 @@ function HeroMediaControl({ type, index, record, token, run, save, deleteRecord,
     try {
       const body = new FormData();
       body.append(details.field, file);
-      const result = await requestApi(details.endpoint, { method: 'POST', token, body, timeoutMs: 300_000 });
+      const result = await requestApi(details.endpoint, { method: 'POST', token, body,
+        timeoutMs: type === 'video' ? 300_000 : 120_000 });
       const nextUrl = result.data.url;
       const saved = await run(() => save(payload(nextUrl)), `${details.title} uploaded and saved.`);
       if (saved) setUrl(nextUrl);

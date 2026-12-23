@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from './LanguageContext';
 import { useTheme } from './ThemeContext';
-import { SITE_API_BASE_URL, SITE_CONTENT_SYNC_KEY, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, refreshSiteRecords, rememberAppliedAttribute, setSitePreviewDraft, siteRecords, siteValue, textDescriptor } from '../siteContent';
+import { SITE_API_BASE_URL, SITE_CONTENT_SYNC_KEY, attributeDescriptor, elementPath, imageStyleDescriptor, loadSiteRecords, pageScope, refreshSiteRecords, rememberAppliedAttribute, setSitePreviewDraft, siteRecords, siteValue, styleDescriptor, textDescriptor, visibilityDescriptor } from '../siteContent';
 
 const fontFamilies = {
   system: 'system-ui, sans-serif',
@@ -17,7 +17,8 @@ const cssImageUrl = (value) => {
   const match = value?.match(cssUrlPattern);
   return match ? match[1] ?? match[2] ?? match[3]?.trim() : null;
 };
-const resolveImageUrl = (value) => value?.startsWith('/image/') ? `${SITE_API_BASE_URL}${value}` : value;
+const resolveImageUrl = (value) => value?.startsWith('/image/') || value?.startsWith('/site-video/')
+  ? `${SITE_API_BASE_URL}${value}` : value;
 const replaceCssImage = (source, url) => source.replace(cssUrlPattern, `url(${JSON.stringify(resolveImageUrl(url))})`);
 const imageStyleSources = new WeakMap();
 let pseudoId = 0;
@@ -51,7 +52,9 @@ const applyAttributes = (root, language) => {
       const current = element.getAttribute(attribute);
       if (current !== targetValue) {
         element.setAttribute(attribute, targetValue);
-        if (element.tagName === 'SOURCE' && attribute === 'src') element.parentElement?.load?.();
+        if (attribute === 'src' && ['SOURCE', 'VIDEO'].includes(element.tagName)) {
+          (element.tagName === 'SOURCE' ? element.parentElement : element)?.load?.();
+        }
       }
       rememberAppliedAttribute(element, attribute, targetValue);
     });
@@ -78,12 +81,12 @@ const applyStyles = (root) => {
   root.querySelectorAll('*').forEach((element) => {
     const location = elementPath(element);
     if (!location) return;
-    if (siteValue({ ...location, contentKey: `${location.path}@hidden` }, 'all') === 'true') {
+    if (siteValue(visibilityDescriptor(element), 'all') === 'true') {
       element.style.display = 'none';
     }
-    const fontSize = siteValue({ ...location, contentKey: `${location.path}@style:fontSize` }, 'all');
-    const fontWeight = siteValue({ ...location, contentKey: `${location.path}@style:fontWeight` }, 'all');
-    const color = siteValue({ ...location, contentKey: `${location.path}@style:color` }, 'all');
+    const fontSize = siteValue(styleDescriptor(element, 'fontSize'), 'all');
+    const fontWeight = siteValue(styleDescriptor(element, 'fontWeight'), 'all');
+    const color = siteValue(styleDescriptor(element, 'color'), 'all');
     if (fontSize) element.style.fontSize = fontSize;
     if (fontWeight) element.style.fontWeight = fontWeight;
     if (color) element.style.color = color;
@@ -212,8 +215,12 @@ const applyPageDetails = (language) => {
 
 const listContentFields = (root, language) => {
   const fields = [];
-  const add = (descriptor, value, label) => {
-    if (descriptor) fields.push({ ...descriptor, value, label });
+  const add = (descriptor, value, label, element) => {
+    if (!descriptor) return;
+    const styleKeys = element ? Object.fromEntries(['fontSize', 'fontWeight', 'color']
+      .map((property) => [property, styleDescriptor(element, property).contentKey])) : undefined;
+    const visibilityKey = element ? visibilityDescriptor(element).contentKey : undefined;
+    fields.push({ ...descriptor, value, label, styleKeys, visibilityKey });
   };
   for (const section of editableRoots(root)) {
     const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
@@ -222,7 +229,7 @@ const listContentFields = (root, language) => {
       if (node.nodeValue?.trim()) {
         const descriptor = textDescriptor(node);
         add(descriptor, siteValue(descriptor, language) ?? node.nodeValue,
-          node.parentElement?.tagName.toLowerCase() || 'text');
+          node.parentElement?.tagName.toLowerCase() || 'text', node.parentElement);
       }
       node = walker.nextNode();
     }
@@ -239,7 +246,7 @@ const listContentFields = (root, language) => {
         if (!element.hasAttribute(attribute)) return;
         const descriptor = attributeDescriptor(element, attribute);
         add(descriptor, siteValue(descriptor, ['src', 'href', 'poster'].includes(attribute) ? 'all' : language)
-          ?? element.getAttribute(attribute), `${label} ${attribute}`);
+          ?? element.getAttribute(attribute), `${label} ${attribute}`, element);
       });
       for (let index = 0; index < element.style.length; index += 1) {
         const property = element.style.item(index);
@@ -248,7 +255,7 @@ const listContentFields = (root, language) => {
         const slot = `var:${property}`;
         const source = readImageStyleSource(element, slot, current);
         const descriptor = imageStyleDescriptor(element, slot, source);
-        add(descriptor, siteValue(descriptor, 'all') ?? cssImageUrl(source), `${label} ${property}`);
+        add(descriptor, siteValue(descriptor, 'all') ?? cssImageUrl(source), `${label} ${property}`, element);
       }
       for (const pseudo of ['', 'before', 'after']) {
         const current = getComputedStyle(element, pseudo ? `::${pseudo}` : undefined).backgroundImage;
@@ -257,7 +264,7 @@ const listContentFields = (root, language) => {
         const source = readImageStyleSource(element, slot, current);
         const descriptor = imageStyleDescriptor(element, slot, source);
         add(descriptor, siteValue(descriptor, 'all') ?? cssImageUrl(source),
-          `${label} ${pseudo ? `::${pseudo} ` : ''}cover`);
+          `${label} ${pseudo ? `::${pseudo} ` : ''}cover`, element);
       }
     }
   }
@@ -312,7 +319,15 @@ export default function SiteContentLayer() {
     let scheduleTimer = 0;
     let inventoryTimer = 0;
     let refreshTimer = 0;
+    let refreshInFlight = false;
     let pendingTextRefresh = false;
+    const refreshPublishedContent = () => {
+      if (document.visibilityState === 'hidden' || refreshInFlight) return;
+      refreshInFlight = true;
+      refreshSiteRecords()
+        .catch(() => {})
+        .finally(() => { refreshInFlight = false; });
+    };
     const apply = () => {
       const root = document.getElementById('root');
       if (!root) return;
@@ -342,15 +357,16 @@ export default function SiteContentLayer() {
     schedule();
     const refreshAfterSave = (event) => {
       if (event.key !== SITE_CONTENT_SYNC_KEY || !event.newValue) return;
-      refreshSiteRecords().catch(() => {});
+      refreshPublishedContent();
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'hidden' || refreshTimer) return;
       refreshTimer = window.setTimeout(() => {
         refreshTimer = 0;
-        refreshSiteRecords().catch(() => {});
+        refreshPublishedContent();
       }, 0);
     };
+    const refreshInterval = window.setInterval(refreshPublishedContent, 15_000);
     window.addEventListener('site-content-changed', schedule);
     window.addEventListener('storage', refreshAfterSave);
     window.addEventListener('focus', refreshWhenVisible);
@@ -368,6 +384,7 @@ export default function SiteContentLayer() {
       window.removeEventListener('storage', refreshAfterSave);
       window.removeEventListener('focus', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.clearInterval(refreshInterval);
       window.clearTimeout(scheduleTimer);
       window.clearTimeout(inventoryTimer);
       window.clearTimeout(refreshTimer);
@@ -413,6 +430,7 @@ export default function SiteContentLayer() {
         if (destination.origin !== window.location.origin) return;
         destination.searchParams.set('cmsPreview', '1');
         destination.searchParams.set('cmsLanguage', language);
+        destination.searchParams.set('cmsTheme', theme);
         window.location.assign(destination.href);
         return;
       }
@@ -422,7 +440,10 @@ export default function SiteContentLayer() {
       if (!target) return;
       document.querySelector('.site-content-selected')?.classList.remove('site-content-selected');
       target.element.classList.add('site-content-selected');
-      window.parent.postMessage({ type: 'site-content-select', ...target.descriptor, value: target.value, tag: target.element.tagName }, window.location.origin);
+      const styleKeys = Object.fromEntries(['fontSize', 'fontWeight', 'color']
+        .map((property) => [property, styleDescriptor(target.element, property).contentKey]));
+      window.parent.postMessage({ type: 'site-content-select', ...target.descriptor, value: target.value,
+        tag: target.element.tagName, styleKeys, visibilityKey: visibilityDescriptor(target.element).contentKey }, window.location.origin);
     };
     document.addEventListener('click', onClick, true);
     document.documentElement.dataset.sitePreview = 'true';
@@ -432,7 +453,7 @@ export default function SiteContentLayer() {
       setSitePreviewDraft(null);
       delete document.documentElement.dataset.sitePreview;
     };
-  }, [location.search, language]);
+  }, [location.search, language, theme]);
 
   return null;
 }

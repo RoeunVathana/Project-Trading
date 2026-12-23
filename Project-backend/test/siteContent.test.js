@@ -39,6 +39,17 @@ test('accepts a source-specific cover image edit', async (t) => {
   assert.equal(res.body.success, true);
 });
 
+test('accepts an uploaded video override on a regular public page', async (t) => {
+  t.mock.method(SiteContent, 'findOrCreate', async () => [{ id: 13 }, true]);
+  const res = await save({
+    scope: '/about',
+    contentKey: '0.1@src!deadbeef',
+    language: 'all', kind: 'media', value: '/site-video/demo.mp4',
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.success, true);
+});
+
 test('rejects unsafe URLs and malformed content locations', async () => {
   const base = { scope: '/', contentKey: '0.1@src!deadbeef', language: 'all', kind: 'image' };
   assert.equal((await save({ ...base, value: 'javascript:alert(1)' })).statusCode, 400);

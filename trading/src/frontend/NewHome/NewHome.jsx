@@ -250,21 +250,6 @@ const NewHome = () => {
     <main className="new-home" data-theme={theme}>
       <section className="new-home-hero" aria-labelledby="new-home-hero-title">
         <div className="new-home-hero__background" key={`${activeSlide}:${cover}`} style={{ backgroundImage: coverUrl ? `url(${JSON.stringify(coverUrl)})` : 'none' }} />
-        {playHeroVideo && videoUrl && (
-          <video
-            className="new-home-hero__video"
-            key={`${activeSlide}:${video}`}
-            autoPlay
-            muted
-            playsInline
-            preload="metadata"
-            poster={coverUrl || undefined}
-            aria-hidden="true"
-            onEnded={() => { if (!new URLSearchParams(window.location.search).has('cmsPreview')) setActiveSlide((current) => (current + 1) % heroSlides.length); }}
-          >
-            <source src={videoUrl} />
-          </video>
-        )}
         <div className="new-home-hero__overlay" aria-hidden="true" />
         <div className="new-home-container new-home-hero__inner">
           <div className="new-home-hero__copy" key={slide.label}>
@@ -294,6 +279,21 @@ const NewHome = () => {
             </div>
           </div>
         </div>
+        {playHeroVideo && videoUrl && (
+          <video
+            className="new-home-hero__video"
+            key={`${activeSlide}:${video}`}
+            autoPlay
+            muted
+            playsInline
+            preload="metadata"
+            poster={coverUrl || undefined}
+            aria-hidden="true"
+            onEnded={() => { if (!new URLSearchParams(window.location.search).has('cmsPreview')) setActiveSlide((current) => (current + 1) % heroSlides.length); }}
+          >
+            <source src={videoUrl} />
+          </video>
+        )}
       </section>
 
       <section className="new-home-intro">

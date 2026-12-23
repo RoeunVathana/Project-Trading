@@ -8,6 +8,7 @@ import FontLibrary from './FontLibrary';
 import { PROVINCE_OPTIONS } from '../dashboardConfig';
 import { HUAWEI_NAVBAR_PRODUCT_IMAGES } from '../../frontend/ProductHuawei/productAssets';
 import { useLanguage } from '../../frontend/components/LanguageContext';
+import { useTheme } from '../../frontend/components/ThemeContext';
 import './siteContentEditor.css';
 
 const pages = [
@@ -41,6 +42,17 @@ const huaweiRouteSuffixes = {
 const selectedRecord = (records, selected, language) => records.find((item) =>
   item.scope === selected?.scope && item.contentKey === selected?.contentKey
   && item.language === language);
+const selectedStyleRecord = (records, selected, property) => {
+  if (!selected) return undefined;
+  const currentKey = selected.styleKeys?.[property] || `${selected.path}@style:${property}`;
+  return selectedRecord(records, { ...selected, contentKey: currentKey }, 'all')
+    || selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:${property}` }, 'all');
+};
+const selectedVisibilityRecord = (records, selected) => {
+  if (!selected) return undefined;
+  return selectedRecord(records, { ...selected, contentKey: selected.visibilityKey || `${selected.path}@hidden` }, 'all')
+    || selectedRecord(records, { ...selected, contentKey: `${selected.path}@hidden` }, 'all');
+};
 const fieldSummary = (item) => {
   const value = String(item.value || '').trim().replace(/\s+/g, ' ');
   if (!value) return '(Empty content)';
@@ -53,11 +65,12 @@ const fieldSummary = (item) => {
 
 export default function SiteContentEditor(props) {
   const { language, setLanguage } = useLanguage();
+  const { theme } = useTheme();
   const [page, setPage] = useState('/');
-  return <SiteContentEditorBody key={language} {...props} language={language} setLanguage={setLanguage} page={page} setPage={setPage} />;
+  return <SiteContentEditorBody key={language} {...props} language={language} setLanguage={setLanguage} theme={theme} page={page} setPage={setPage} />;
 }
 
-function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machines = [], huaweiProducts = [], distributionPartners = [], language, setLanguage, page, setPage }) {
+function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machines = [], huaweiProducts = [], distributionPartners = [], language, setLanguage, theme, page, setPage }) {
   const { translateText } = useLanguage();
   const [routeInput, setRouteInput] = useState(page);
   const [previewVersion, setPreviewVersion] = useState(0);
@@ -93,6 +106,18 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     return next;
   }, [token]);
 
+  const applySavedRecord = useCallback((record) => {
+    if (!record?.id) return false;
+    const next = [...records];
+    const index = next.findIndex((item) => item.scope === record.scope
+      && item.contentKey === record.contentKey && item.language === record.language);
+    if (index < 0) next.push(record);
+    else next[index] = record;
+    setRecords(next);
+    replaceSiteRecords(next);
+    return true;
+  }, [records]);
+
   useEffect(() => {
     let active = true;
     requestApi('/api/site-content', { token }).then((result) => {
@@ -126,9 +151,9 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
       setAutoSaveErrorKey('');
       setSelected(item);
       setValue(selectedRecord(siteRecords(), item, item.kind === 'text' || item.kind === 'attribute' ? language : 'all')?.value ?? item.value);
-      setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
-      setElementFontWeight(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontWeight` }, 'all')?.value || '');
-      setElementColor(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:color` }, 'all')?.value || '');
+      setElementFontSize(selectedStyleRecord(siteRecords(), item, 'fontSize')?.value?.replace('px', '') || '');
+      setElementFontWeight(selectedStyleRecord(siteRecords(), item, 'fontWeight')?.value || '');
+      setElementColor(selectedStyleRecord(siteRecords(), item, 'color')?.value || '');
       setNotice('');
     };
     window.addEventListener('message', receive);
@@ -151,10 +176,10 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     target.postMessage({ type: 'site-content-draft', draft }, window.location.origin);
     return () => target.postMessage({ type: 'site-content-draft', draft: null }, window.location.origin);
   }, [selected, value, currentLanguage, hasUnsavedChanges, canPreviewDraft]);
-  const existingFontSize = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontSize` }, 'all');
-  const existingFontWeight = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:fontWeight` }, 'all');
-  const existingColor = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@style:color` }, 'all');
-  const existingVisibility = selected && selectedRecord(records, { ...selected, contentKey: `${selected.path}@hidden` }, 'all');
+  const existingFontSize = selectedStyleRecord(records, selected, 'fontSize');
+  const existingFontWeight = selectedStyleRecord(records, selected, 'fontWeight');
+  const existingColor = selectedStyleRecord(records, selected, 'color');
+  const existingVisibility = selectedVisibilityRecord(records, selected);
   const existingFamily = records.find((item) => item.scope === 'global' && item.contentKey === 'fontFamily' && item.language === language);
   const existingBaseSize = records.find((item) => item.scope === 'global' && item.contentKey === 'baseSize');
   const pageEdits = records.filter((item) =>
@@ -196,12 +221,14 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
       ? ['text', 'attribute'].includes(item.kind) : ['link', 'media'].includes(item.kind));
   const filteredFields = fieldsByType(fieldType).filter((item) =>
     `${item.label} ${item.value}`.toLowerCase().includes(fieldSearch.trim().toLowerCase()));
+  // The iframe owns a separate theme provider, so pass the dashboard theme before it mounts.
   const previewUrl = useMemo(() => {
     const url = new URL(page, window.location.origin);
     url.searchParams.set('cmsPreview', '1');
     url.searchParams.set('cmsLanguage', language);
+    url.searchParams.set('cmsTheme', theme);
     return url.pathname + url.search;
-  }, [page, language]);
+  }, [page, language, theme]);
 
   useEffect(() => {
     if (page === '/') frameRef.current?.contentWindow?.postMessage(
@@ -212,9 +239,9 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     setBusy(true);
     setNotice('');
     try {
-      await work();
+      const result = await work();
       notifySiteContentSaved();
-      await refresh();
+      if (!applySavedRecord(result?.data)) await refresh();
       setPreviewVersion((version) => version + 1);
       setNotice(message);
       return true;
@@ -239,10 +266,10 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
       setBusy(true);
       setNotice('');
       try {
-        await requestApi('/api/site-content', { method: 'PUT', token, body: payload });
+        const result = await requestApi('/api/site-content', { method: 'PUT', token, body: payload });
+        if (!applySavedRecord(result.data)) throw new Error('The API did not return the saved database record.');
         setAutoSaveErrorKey('');
         notifySiteContentSaved();
-        await refresh();
         setPreviewVersion((version) => version + 1);
       } catch (error) {
         setAutoSaveErrorKey(autoSaveDraftKey);
@@ -254,7 +281,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
 
     return () => window.clearTimeout(timer);
   }, [selected, canPreviewDraft, hasUnsavedChanges, canUpdate, busy, autoSaveDraftKey,
-    autoSaveBlocked, currentLanguage, value, token, refresh]);
+    autoSaveBlocked, currentLanguage, value, token, refresh, applySavedRecord]);
   const openRoute = () => {
     try {
       const url = new URL(routeInput, window.location.origin);
@@ -320,7 +347,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
     </div>
     {notice && <p className="site-editor-notice" role="status">{notice}</p>}
     <div className="site-editor-grid">
-      <div className="site-editor-preview"><div className="site-editor-preview-label"><span className="site-editor-preview-dot" />Dashboard preview · Dark by default {hasUnsavedChanges && canPreviewDraft && <span className="site-editor-preview-badge">Unsaved preview</span>}<span>{page}</span></div><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" onLoad={() => {
+      <div className="site-editor-preview"><div className="site-editor-preview-label"><span className="site-editor-preview-dot" />Dashboard preview · {theme === 'dark' ? 'Dark' : 'Light'} mode {hasUnsavedChanges && canPreviewDraft && <span className="site-editor-preview-badge">Unsaved preview</span>}<span>{page}</span></div><iframe key={`${previewUrl}:${previewVersion}`} ref={frameRef} src={previewUrl} title="Public page preview" data-site-content-preview="true" onLoad={() => {
         if (page === '/') frameRef.current?.contentWindow?.postMessage(
           { type: 'site-hero-slide', index: heroSlideIndex }, window.location.origin);
       }} /></div>
@@ -357,12 +384,12 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
               setAutoSaveErrorKey('');
               setSelected({ ...item, tag: item.label });
               setValue(selectedRecord(siteRecords(), item, ['text', 'attribute'].includes(item.kind) ? language : 'all')?.value ?? item.value);
-              setElementFontSize(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontSize` }, 'all')?.value?.replace('px', '') || '');
-              setElementFontWeight(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:fontWeight` }, 'all')?.value || '');
-              setElementColor(selectedRecord(siteRecords(), { ...item, contentKey: `${item.path}@style:color` }, 'all')?.value || '');
+              setElementFontSize(selectedStyleRecord(siteRecords(), item, 'fontSize')?.value?.replace('px', '') || '');
+              setElementFontWeight(selectedStyleRecord(siteRecords(), item, 'fontWeight')?.value || '');
+              setElementColor(selectedStyleRecord(siteRecords(), item, 'color')?.value || '');
             }}>
               {item.kind === 'image' && <img src={item.value?.startsWith('/image/') ? `${SITE_API_BASE_URL}${item.value}` : item.value} alt="" loading="lazy" />}
-              <span><strong title={String(item.value || '')}>{fieldSummary(item)}{selectedRecord(records, { ...item, contentKey: `${item.path}@hidden` }, 'all') && <em className="site-editor-hidden-badge">Removed</em>}</strong><small>{item.kind} · {item.label}</small></span><span className="site-editor-field-chevron" aria-hidden="true">›</span>
+              <span><strong title={String(item.value || '')}>{fieldSummary(item)}{selectedVisibilityRecord(records, item) && <em className="site-editor-hidden-badge">Removed</em>}</strong><small>{item.kind} · {item.label}</small></span><span className="site-editor-field-chevron" aria-hidden="true">›</span>
             </button>) : <p>{!inventoryLoaded ? 'Loading page content...'
               : fieldSearch ? 'No matching items.' : 'No items in this category.'}</p>}
           </div>
@@ -400,11 +427,23 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
               if (!file) return;
               run(async () => {
                 const body = new FormData(); body.append('image', file);
-                const uploaded = await requestApi('/api/site-content/image', { method: 'POST', token, body });
+                const uploaded = await requestApi('/api/site-content/image', { method: 'POST', token, body, timeoutMs: 120_000 });
                 const url = uploaded.data.url;
                 await save({ scope: selected.scope, contentKey: selected.contentKey, language: 'all', kind: 'image', value: url });
                 setValue(url);
               }, 'Image uploaded and saved.');
+            }} /></label>}
+            {selected.kind === 'media' && <label>Upload replacement video<input type="file" accept="video/mp4,video/webm" disabled={!canUpdate || busy} onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              run(async () => {
+                const body = new FormData(); body.append('video', file);
+                const uploaded = await requestApi('/api/site-content/video', { method: 'POST', token, body, timeoutMs: 300_000 });
+                const url = uploaded.data.url;
+                await save({ scope: selected.scope, contentKey: selected.contentKey, language: 'all', kind: 'media', value: url });
+                setValue(url);
+              }, 'Video uploaded and saved.');
+              event.target.value = '';
             }} /></label>}
             <div className="site-editor-actions">
               {existing && <button type="button" className="site-editor-danger" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existing.id), 'Original content restored.')}>Remove edit</button>}
@@ -412,7 +451,7 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
                 ? <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(() => deleteRecord(existingVisibility.id), 'Element restored to the page.')}>Restore to page</button>
                 : <button type="button" className="site-editor-danger" disabled={!canUpdate || busy} onClick={async () => {
                   if (!window.confirm(translateText('Remove this element from the public page? You can restore it later.'))) return;
-                  const success = await run(() => save({ scope: selected.scope, contentKey: `${selected.path}@hidden`, language: 'all', kind: 'visibility', value: 'true' }), 'Element removed from the page.');
+                  const success = await run(() => save({ scope: selected.scope, contentKey: selected.visibilityKey || `${selected.path}@hidden`, language: 'all', kind: 'visibility', value: 'true' }), 'Element removed from the page.');
                   if (success) setSelected(null);
                 }}>Remove from page</button>}
             </div>
@@ -423,9 +462,9 @@ function SiteContentEditorBody({ token, canCreate, canUpdate, canDelete, machine
               <label>Text color<input type="color" value={elementColor || '#ffffff'} onChange={(event) => setElementColor(event.target.value)} aria-label="Text color" /></label>
             </div>
             <button type="button" disabled={!canUpdate || busy || !elementFontSize && !elementFontWeight && !elementColor} onClick={() => run(async () => {
-              if (elementFontSize) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontSize`, language: 'all', kind: 'style', value: `${elementFontSize}px` });
-              if (elementFontWeight) await save({ scope: selected.scope, contentKey: `${selected.path}@style:fontWeight`, language: 'all', kind: 'style', value: elementFontWeight });
-              if (elementColor) await save({ scope: selected.scope, contentKey: `${selected.path}@style:color`, language: 'all', kind: 'style', value: elementColor });
+              if (elementFontSize) await save({ scope: selected.scope, contentKey: selected.styleKeys?.fontSize || `${selected.path}@style:fontSize`, language: 'all', kind: 'style', value: `${elementFontSize}px` });
+              if (elementFontWeight) await save({ scope: selected.scope, contentKey: selected.styleKeys?.fontWeight || `${selected.path}@style:fontWeight`, language: 'all', kind: 'style', value: elementFontWeight });
+              if (elementColor) await save({ scope: selected.scope, contentKey: selected.styleKeys?.color || `${selected.path}@style:color`, language: 'all', kind: 'style', value: elementColor });
             }, 'Text appearance saved.')}>Save text appearance</button>
             {(existingFontSize || existingFontWeight || existingColor) && <button type="button" className="site-editor-secondary" disabled={!canDelete || busy} onClick={() => run(async () => {
               if (existingFontSize) await deleteRecord(existingFontSize.id);

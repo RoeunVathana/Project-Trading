@@ -143,7 +143,7 @@ module.exports = (app) => {
         && kind === (heroMediaMatch[2] === 'video' ? 'media' : 'image'));
       const validKey = isHeroMedia || (kind === 'font' ? /^font:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(contentKey)
         : kind === 'section' ? /^section:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(contentKey)
-        : kind === 'visibility' ? new RegExp(`^${pathKey}@hidden$`).test(contentKey)
+        : kind === 'visibility' ? new RegExp(`^${pathKey}@hidden${sourceKey}$`).test(contentKey)
         : kind === 'setting' ? ['fontFamily', 'baseSize'].includes(contentKey)
         : kind === 'metadata' ? ['title', 'description', 'ogImage'].includes(contentKey)
         : kind === 'text' ? new RegExp(`^${pathKey}#text\\d+${sourceKey}$`).test(contentKey)
@@ -151,7 +151,7 @@ module.exports = (app) => {
             : kind === 'media' ? new RegExp(`^${pathKey}@src${sourceKey}$`).test(contentKey)
             : kind === 'link' ? new RegExp(`^${pathKey}@href${sourceKey}$`).test(contentKey)
               : kind === 'attribute' ? new RegExp(`^${pathKey}@(alt|title|placeholder|aria-label)${sourceKey}$`).test(contentKey)
-                : new RegExp(`^${pathKey}@style:(fontSize|fontWeight|color)$`).test(contentKey));
+              : new RegExp(`^${pathKey}@style:(fontSize|fontWeight|color)${sourceKey}$`).test(contentKey));
       if (!validScope || !validKey || (scope === 'global') !== (kind === 'setting' || kind === 'font')) {
         return res.status(400).json({ success: false, message: 'Invalid content location.' });
       }

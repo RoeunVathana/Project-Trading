@@ -131,6 +131,13 @@ JSON response returns to React
 - Supports JSON and `FormData` requests.
 - Converts failed HTTP responses into JavaScript errors.
 
+## Performance notes
+
+- `frontend/siteContent.js` uses direct record lookup for normal edits and a second index for matching saved edits after a DOM sibling shifts. The fallback checks only records with the same source fingerprint or style key.
+- `frontend/components/LanguageContext.jsx` batches DOM changes into one animation frame. If React adds a parent and its children together, translation walks the new parent once instead of walking each nested node again.
+- `frontend/ProductPage/ProductPage.jsx` memoizes selected category IDs and keys as sets. Each product can then check category membership without scanning the selected filters again.
+- Keep expensive page work inside `useMemo` when its inputs are stable, and keep API work in the shared cache when multiple routes use the same public response.
+
 ## 6. Product page process
 
 File: `trading/src/frontend/ProductPage/ProductPage.jsx`

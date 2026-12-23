@@ -4066,14 +4066,14 @@ img.profile-avatar {
 .dashboard-password-toggle {
   position: absolute;
   top: 50%;
-  right: 9px;
+  right: 7px;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 50%;
   transform: translateY(-50%);
   background: transparent;
   color: var(--theme-text-muted);
@@ -4097,7 +4097,7 @@ img.profile-avatar {
 }
 
 .dashboard-password-toggle.is-visible {
-  background: var(--dash-accent-soft);
+  background: transparent;
   color: var(--dash-accent-strong);
 }
 

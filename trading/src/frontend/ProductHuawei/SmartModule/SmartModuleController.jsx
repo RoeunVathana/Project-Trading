@@ -1,6 +1,7 @@
 // Load and display the Smart Module Controller product page.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLanguage } from "../../components/LanguageContext";
 import { getHuaweiNavbarImage } from "../productAssets";
 import "./SmartModuleController.css";
 
@@ -68,6 +69,8 @@ const featureCards = [
 ];
 
 const SmartModuleController = () => {
+  const { language } = useLanguage();
+  const isKhmer = language === "km";
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -233,8 +236,10 @@ const SmartModuleController = () => {
       </section>
 
       <section className="smart-module-intro smart-module-container" data-scroll-reveal>
-        <h2>More Energy,<br />Power All Your Appliances</h2>
-        <p>{description} All your home appliances, lighting, central air conditioning, and heating, can be powered sufficiently after the installation of the Huawei {title}. Each panel can work to deliver their maximum power, unaffected by partial shading and module failure, and achieve accelerated power generation and higher yields<sup>1</sup>.</p>
+        <h2>{isKhmer ? <>ថាមពលកាន់តែច្រើន<br />ផ្គត់ផ្គង់ឧបករណ៍ប្រើប្រាស់ក្នុងផ្ទះ</> : <>More Energy,<br />Power All Your Appliances</>}</h2>
+        <p>{isKhmer
+          ? "បន្ទាប់ពីដំឡើងឧបករណ៍បញ្ជាម៉ូឌុលឆ្លាតវៃ Huawei ថាមពលដែលផលិតបានអាចផ្គត់ផ្គង់ឧបករណ៍ប្រើប្រាស់ក្នុងផ្ទះ ដូចជា ភ្លើងបំភ្លឺ ម៉ាស៊ីនត្រជាក់ និងឧបករណ៍កម្តៅ។ បន្ទះសូឡានីមួយៗអាចដំណើរការបានពេញសមត្ថភាព ដោយមិនរងផលប៉ះពាល់ពីស្រមោលមួយផ្នែក ឬបញ្ហារបស់បន្ទះផ្សេងទៀត។ វាជួយបង្កើនការផលិតថាមពល និងទទួលបានទិន្នផលខ្ពស់ជាងមុន។"
+          : <>{description} All your home appliances, lighting, central air conditioning, and heating, can be powered sufficiently after the installation of the Huawei {title}. Each panel can work to deliver their maximum power, unaffected by partial shading and module failure, and achieve accelerated power generation and higher yields<sup>1</sup>.</>}</p>
       </section>
 
       <section className="smart-module-story smart-module-story-energy" data-scroll-reveal>
@@ -250,9 +255,11 @@ const SmartModuleController = () => {
         style={{ backgroundImage: `linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.7) 42%, rgba(0, 0, 0, 0.1) 100%), url("${STORY_PANELS_IMAGE}")` }}
       >
         <div className="smart-module-story-copy smart-module-container">
-          <h2>Solar Panels on<br />Every Side</h2>
-          <p>Just make full use of your rooftop by installing solar panels in every available space and creating more green power. The {title} enables solar panels to operate independently without interfering with one another. This allows for flexible installation on the rooftop, fearless of shadows, and maximizes the utilization of the surface area.</p>
-          <strong>An average increase of <b>30%</b><br />installation area</strong>
+          <h2>{isKhmer ? <>ដំឡើងបន្ទះសូឡា<br />នៅគ្រប់ទីតាំងលើដំបូល</> : <>Solar Panels on<br />Every Side</>}</h2>
+          <p>{isKhmer
+            ? "ប្រើប្រាស់ផ្ទៃដំបូលឱ្យបានពេញលេញ ដោយដំឡើងបន្ទះសូឡានៅគ្រប់ចន្លោះដែលអាចប្រើបាន ដើម្បីផលិតថាមពលស្អាតឱ្យបានច្រើន។ ឧបករណ៍បញ្ជាម៉ូឌុលឆ្លាតវៃ Huawei អនុញ្ញាតឱ្យបន្ទះនីមួយៗដំណើរការដោយឯករាជ្យ និងមិនរំខានដល់បន្ទះផ្សេងទៀត។ វាផ្តល់ភាពបត់បែនក្នុងការដំឡើង និងជួយកាត់បន្ថយផលប៉ះពាល់ពីស្រមោល ព្រមទាំងប្រើប្រាស់ផ្ទៃដំបូលបានកាន់តែមានប្រសិទ្ធភាព។"
+            : <>Just make full use of your rooftop by installing solar panels in every available space and creating more green power. The {title} enables solar panels to operate independently without interfering with one another. This allows for flexible installation on the rooftop, fearless of shadows, and maximizes the utilization of the surface area.</>}</p>
+          <strong>{isKhmer ? <>អាចបង្កើនផ្ទៃដំឡើងជាមធ្យម <b>30%</b><br />នៃផ្ទៃដំបូល</> : <>An average increase of <b>30%</b><br />installation area</>}</strong>
         </div>
       </section>
 
@@ -273,8 +280,10 @@ const SmartModuleController = () => {
         style={{ backgroundImage: `linear-gradient(90deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.18)), url("${STORY_SAFETY_IMAGE}")` }}
       >
         <div className="smart-module-story-copy smart-module-container">
-          <h2>Personnel &amp;<br />Property Safety,<br />First Priority</h2>
-          <p>The Huawei {title} brings you a reassuringly ultimate safeguard. In any emergency, the inverter will be switched off instantly, or for any power outage, the rapid shutdown (RSD) of the module voltage will be activated to clear potential risks on a high-voltage rooftop for personnel and firefighting safety.</p>
+          <h2>{isKhmer ? <>សុវត្ថិភាពបុគ្គលិក និងទ្រព្យសម្បត្តិ<br />ជាអាទិភាពចម្បង</> : <>Personnel &amp;<br />Property Safety,<br />First Priority</>}</h2>
+          <p>{isKhmer
+            ? "ឧបករណ៍បញ្ជាម៉ូឌុលឆ្លាតវៃ Huawei ផ្តល់ការការពារដែលអាចទុកចិត្តបាន។ នៅពេលមានអាសន្ន អាំងវឺរទ័រនឹងបិទភ្លាមៗ។ ក្នុងករណីដាច់ចរន្ត ប្រព័ន្ធបិទតង់ស្យុងម៉ូឌុលរហ័ស (RSD) នឹងដំណើរការ ដើម្បីកាត់បន្ថយហានិភ័យលើដំបូលដែលមានតង់ស្យុងខ្ពស់ និងជួយរក្សាសុវត្ថិភាពបុគ្គលិក និងអ្នកពន្លត់អគ្គិភ័យ។"
+            : <>The Huawei {title} brings you a reassuringly ultimate safeguard. In any emergency, the inverter will be switched off instantly, or for any power outage, the rapid shutdown (RSD) of the module voltage will be activated to clear potential risks on a high-voltage rooftop for personnel and firefighting safety.</>}</p>
         </div>
       </section>
 
@@ -295,8 +304,10 @@ const SmartModuleController = () => {
         style={{ backgroundImage: `linear-gradient(90deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.2)), url("${STORY_QUALITY_IMAGE}")` }}
       >
         <div className="smart-module-story-copy smart-module-container">
-          <h2>High Quality<br />Stay Powerful in<br />All Weathers</h2>
-          <p>Harsh environments and climates, including high temperatures, snow, sandstorms, and rainstorms, are no longer concerns. The Huawei {title} endures all the extremes and stands the test of time.</p>
+          <h2>{isKhmer ? <>គុណភាពខ្ពស់<br />ធន់នឹងអាកាសធាតុគ្រប់ប្រភេទ</> : <>High Quality<br />Stay Powerful in<br />All Weathers</>}</h2>
+          <p>{isKhmer
+            ? "បរិស្ថាន និងអាកាសធាតុធ្ងន់ធ្ងរ ដូចជា សីតុណ្ហភាពខ្ពស់ ព្រិល ព្យុះខ្សាច់ និងព្យុះភ្លៀង លែងជាកង្វល់ទៀតហើយ។ ឧបករណ៍បញ្ជាម៉ូឌុលឆ្លាតវៃ Huawei អាចទ្រាំទ្រលក្ខខណ្ឌទាំងនេះ និងដំណើរការបានយូរអង្វែង។"
+            : <>Harsh environments and climates, including high temperatures, snow, sandstorms, and rainstorms, are no longer concerns. The Huawei {title} endures all the extremes and stands the test of time.</>}</p>
         </div>
       </section>
 

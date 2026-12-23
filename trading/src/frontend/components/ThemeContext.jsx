@@ -15,10 +15,13 @@ const ThemeContext = createContext(null);
 const THEME_STORAGE_KEY = "efs-machine-theme";
 const isEditorPreview = () => new URLSearchParams(window.location.search).has("cmsPreview");
 
-// Read the saved theme or return the default dark theme.
+// Read the editor's requested preview theme, then the saved visitor preference.
 const readSavedTheme = () => {
-  // Website editor previews always start in dark mode, independently of the dashboard theme.
-  if (isEditorPreview()) return "dark";
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("cmsPreview")) {
+    const previewTheme = params.get("cmsTheme");
+    return previewTheme === "light" || previewTheme === "dark" ? previewTheme : "dark";
+  }
   try {
     // Read the previously selected theme from localStorage.
     const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);

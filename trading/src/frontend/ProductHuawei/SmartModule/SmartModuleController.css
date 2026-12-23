@@ -601,6 +601,13 @@
   font-weight: 500;
 }
 
+.smart-module-story-copy h2,
+.smart-module-story-copy p,
+.smart-module-story-copy > strong {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+}
+
 .smart-module-story-copy > strong b {
   color: #2fd6a2;
   font-size: 1.5em;

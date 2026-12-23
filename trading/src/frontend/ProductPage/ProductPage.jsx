@@ -510,11 +510,24 @@ const ProductPage = () => {
     [categoryOptions],
   );
 
+  // Resolve selected category IDs once so each product checks two small sets.
+  const selectedCategoryFilters = useMemo(() => {
+    const ids = new Set();
+    const keys = new Set();
+    Object.entries(filters.categories).forEach(([categoryId, isSelected]) => {
+      if (!isSelected) return;
+      ids.add(categoryId);
+      const categoryKey = categoryKeysById.get(categoryId);
+      if (categoryKey) keys.add(categoryKey);
+    });
+    return { ids, keys };
+  }, [filters.categories, categoryKeysById]);
+
   /* =================================================
        CHECK ACTIVE FILTER GROUP
     ================================================= */
 
-  const hasCategoryFilter = Object.values(filters.categories).some(Boolean);
+  const hasCategoryFilter = selectedCategoryFilters.ids.size > 0;
 
   const hasPowerFilter =
     filters.standard || filters.highPower || filters.heavyDuty;
@@ -543,12 +556,8 @@ const ProductPage = () => {
         const productCategoryKey = product.categoryKey || toCategoryKey(product.category);
         const apiCategoryMatch =
           !hasCategoryFilter ||
-          Object.entries(filters.categories).some(
-            ([categoryId, isSelected]) => isSelected && (
-              categoryId === productCategoryId
-              || categoryKeysById.get(categoryId) === productCategoryKey
-            ),
-          );
+          selectedCategoryFilters.ids.has(productCategoryId)
+          || selectedCategoryFilters.keys.has(productCategoryKey);
         const machineTypeMatch =
           !selectedMachineTypeOption ||
           product.machineTypeKey === selectedMachineTypeOption.slug;
@@ -590,13 +599,13 @@ const ProductPage = () => {
   }, [
     randomizedProducts,
     filters,
+    selectedCategoryFilters,
     hasCategoryFilter,
     hasPowerFilter,
     hasPrecisionFilter,
     hasAvailabilityFilter,
     normalizedSearch,
     selectedCategoryKey,
-    categoryKeysById,
     selectedMachineTypeOption,
   ]);
 
