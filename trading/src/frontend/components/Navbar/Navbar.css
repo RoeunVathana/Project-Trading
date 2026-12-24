@@ -2826,21 +2826,36 @@
   }
 
   .navbar-menu {
+    position: fixed;
     top: var(--nav-height);
     right: 0;
-    bottom: 0;
+    bottom: auto;
     left: auto;
-    width: clamp(360px, 44vw, 520px);
+    width: clamp(320px, 44vw, 480px);
     max-width: 100vw;
-    height: auto;
+    height: calc(100dvh - var(--nav-height));
     max-height: calc(100dvh - var(--nav-height));
     padding: 22px clamp(18px, 3vw, 28px) calc(22px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--nav-border-strong);
+    border-top: 0;
+    border-right: 0;
     border-radius: 0 0 0 22px;
+    box-shadow: 0 22px 50px color-mix(in srgb, var(--nav-accent-strong) 18%, transparent);
     transform: translate3d(105%, 0, 0);
   }
 
   .navbar-menu.active {
     transform: translate3d(0, 0, 0);
+  }
+
+  .navbar-backdrop {
+    top: var(--nav-height);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    height: calc(100dvh - var(--nav-height));
   }
 }
 
